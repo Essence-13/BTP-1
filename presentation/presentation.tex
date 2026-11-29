@@ -63,9 +63,9 @@
         \end{column}
         \begin{column}{0.42\textwidth}
             \begin{exampleblock}{The Balking Mechanism}
-                Arriving customer inspects system size $n$:
-                $$\beta_n = \frac{1}{n+1} \quad (\text{Join Probability})$$
-                $$1 - \beta_n = \frac{n}{n+1} \quad (\text{Balk Probability})$$
+                Arriving customer inspects queue occupancy $X(t) = n$:
+                $$b_n = \frac{1}{n+1} \quad (\text{Join Probability})$$
+                $$1 - b_n = \frac{n}{n+1} \quad (\text{Balk Probability})$$
                 \vspace{0.2em}
                 \hrule
                 \vspace{0.4em}
@@ -89,27 +89,25 @@
                 $$N(t) \ge 0, \quad N(t) \in \mathbb{Z}_{\ge 0}, \quad s < t \implies N(s) \le N(t)$$
             \end{block}
             \vspace{0.2em}
-            \begin{block}{Foundational Axioms / Postulates}
+            \begin{block}{Five Foundational Axioms / Postulates}
                 \scriptsize
                 \textbf{1. Initial}: $N(0) = 0$.\\
                 \textbf{2. Independent Increments}: Disjoint intervals independent.\\
                 \textbf{3. Stationary}: Increments depend only on duration $h$.\\
                 \textbf{4. Orderliness}: $P(\text{1 arrival in } h) = \lambda h + o(h)$.\\
                 \textbf{5. No Batch Arrivals}: $P(\ge 2 \text{ in } h) = o(h)$.\\
-                \textbf{6. Zero Arrivals}: $P(0 \text{ in } h) = 1 - \lambda h + o(h)$.
+                $\implies$ \textbf{Zero Arrivals}: $P(0 \text{ in } h) = 1 - \lambda h + o(h)$.
             \end{block}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{alertblock}{Derivation of Poisson Distribution}
+            \begin{alertblock}{Poisson, Exponential Inter-Arrivals \& Markov Property}
                 \scriptsize
-                \textbf{For $n=0$}:
-                $$P_0(t+h) = P_0(t)(1 - \lambda h) + o(h)$$
-                $$\frac{d P_0(t)}{dt} = -\lambda P_0(t) \implies P_0(t) = e^{-\lambda t}$$
-                \textbf{For $n \ge 1$}:
-                $$P_n(t+h) = P_n(t)(1-\lambda h) + P_{n-1}(t)(\lambda h) + o(h)$$
-                $$\frac{d P_n(t)}{dt} + \lambda P_n(t) = \lambda P_{n-1}(t)$$
-                Multiplying by integrating factor $e^{\lambda t}$, by induction:
-                $$P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t} \implies P(X=n) = \frac{\lambda^n e^{-\lambda}}{n!}$$
+                \textbf{For $n=0$}: $\frac{d P_0(t)}{dt} = -\lambda P_0(t) \implies P_0(t) = e^{-\lambda t}$\\
+                \textbf{For $n \ge 1$}: $\frac{d P_n(t)}{dt} + \lambda P_n(t) = \lambda P_{n-1}(t)$\\
+                Integrating factor $e^{\lambda t}$ \& induction yield:
+                $$P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t} \implies A = N(1) \sim \text{Poisson}(\lambda)$$
+                \textbf{Inter-arrivals}: $P(T_1 > t) = P(N(t)=0) = e^{-\lambda t} \implies T_i \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$.\\
+                \textbf{Memorylessness}: $P(T > s+t \mid T > s) = P(T > t)$ (Markov CTMC).
             \end{alertblock}
         \end{column}
     \end{columns}
@@ -119,8 +117,8 @@
 \section{Mathematical Modeling \& Stability}
 % =============================================================
 \begin{frame}{State Transition Diagram: $M/M/1$ with Balking}
-    \begin{block}{Birth-Death Model with Backlog-Dependent Balking}
-        Arrival rate drops as backlog grows: $\lambda_n = \lambda \beta_n = \frac{\lambda}{n+1}$, service rate: $\mu$.
+    \begin{block}{Birth-Death CTMC ($X(t)$ = Queue Occupancy, $M/M/1/\infty/\infty/\text{FCFS}$)}
+        Effective arrival rate drops as backlog grows: $\lambda_n = \lambda b_n = \frac{\lambda}{n+1}$, service rate: $\mu$ (independent, $c=1$).
     \end{block}
     \vspace{0.3em}
     \centering
@@ -170,10 +168,11 @@
     \begin{columns}
         \begin{column}{0.55\textwidth}
             \small
-            \begin{block}{Detailed Balance Across Cut $(n \leftrightarrow n+1)$}
+            \begin{block}{Forward Equations \& Detailed Balance}
+                \scriptsize
+                Kolmogorov forward eqs. ($p_n(t) = P(X(t)=n)$): $p_0'(t) = \mu p_1(t) - \lambda_0 p_0(t)$, $p_n'(t) = \lambda_{n-1}p_{n-1}(t) + \mu p_{n+1}(t) - (\lambda_n + \mu)p_n(t)$. At steady state ($p_n'(t)=0$):
                 $$\lambda_n P_n = \mu P_{n+1} \implies P_{n+1} = \frac{\rho}{n+1} P_n$$
-                Applying recursively from state 0:
-                $$P_n = P_0 \prod_{i=1}^n \frac{\lambda}{i\mu} = P_0 \frac{\rho^n}{n!}$$
+                Applying recursively from state 0: $P_n = P_0 \frac{\rho^n}{n!}$.
             \end{block}
             \begin{alertblock}{Exact Poisson Steady-State}
                 Normalizing via $\sum_{n=0}^\infty P_n = 1$:
@@ -192,8 +191,8 @@
 \begin{frame}{Stationarity \& Unconditional Stability Analysis}
     \footnotesize
     \begin{block}{What Stationarity and Stability Mean}
-        \textbf{Stationary}: Transient probabilities settle to a time-invariant equilibrium $\lim_{t \to \infty} P_n(t) = P_n$ with $\sum_{n=0}^\infty P_n = 1$. \quad
-        \textbf{Stable}: Queue backlog stays bounded ($P_0 > 0$, $\sum P_n / P_0 < \infty$, and finite average backlog $L = \mathbb{E}[N] < \infty$).
+        \textbf{Stationary}: Transient probabilities $p_n(t) = P(X(t)=n)$ settle to a time-invariant equilibrium $\lim_{t \to \infty} p_n(t) = P_n$ with $\sum_{n=0}^\infty P_n = 1$. \quad
+        \textbf{Stable}: Queue backlog stays bounded ($P_0 > 0$, $\sum P_n / P_0 < \infty$, and finite mean backlog $L = \mathbb{E}[X] < \infty$).
     \end{block}
     \vspace{0.1em}
     \begin{columns}
@@ -208,10 +207,10 @@
             \end{block}
         \end{column}
         \begin{column}{0.49\textwidth}
-            \begin{alertblock}{$M/M/1$ with Balking ($\beta_n = \frac{1}{n+1}$)}
+            \begin{alertblock}{$M/M/1$ with Balking ($b_n = \frac{1}{n+1}$)}
                 $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho$$
                 \begin{itemize}
-                    \item Radius of convergence: \textbf{$R = \infty$} for all $\rho < \infty$.
+                    \item Ratio $\frac{\lambda_n}{\mu} = \frac{\rho}{n+1} \to 0 \implies R = \infty$ for all $\rho < \infty$.
                     \item $P_0 = e^{-\rho} > 0$ and mean backlog $L = \rho < \infty$.
                     \item \textbf{Stationary and unconditionally stable} for all $\rho \in (0, \infty)$.
                 \end{itemize}
@@ -230,10 +229,10 @@
                 \footnotesize
                 $$\hat{\rho}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}$$
                 \begin{itemize}
-                    \item Instantaneous computation.
-                    \item Strictly unbiased ($\mathbb{E}[\hat{\rho}] = \rho$).
-                    \item Achieves CRLB: $\text{Var} = \rho/n$.
-                    \item \textbf{Flaw}: No uncertainty bounds; vulnerable to noise.
+                    \item Assumes well-spaced i.i.d. snapshots.
+                    \item Concave max: $\ell''(\rho) = -\frac{y}{\rho^2} < 0$ ($y>0$); $\hat{\rho}=0$ if $y=0$.
+                    \item Unbiased ($\mathbb{E}[\hat{\rho}] = \rho$), achieves CRLB ($\rho/n$).
+                    \item \textbf{Flaw}: No prior / uncertainty bounds; noise-sensitive.
                 \end{itemize}
             \end{block}
         \end{column}

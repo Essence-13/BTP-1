@@ -31,7 +31,7 @@
 
 ### Slide 2: Motivation & The Real-World Phenomenon of Balking
 * **Visual**:
-  * Diagram of a Queue: Arrivals $\to$ Visual Check of Queue Length $n$ $\to$ Branch [Join with prob $\beta_n$ / Balk with prob $1 - \beta_n$].
+  * Diagram of a Queue: Arrivals $\to$ Visual Check of Queue Length $n$ $\to$ Branch [Join with prob $b_n$ / Balk with prob $1 - b_n$].
   * Real-world callout boxes:
     1. **Healthcare Triage**: Walkouts due to ER wait times conceal patient illness severity.
     2. **Cloud/Datacenters**: Ingress gateway dropping incoming TCP syn packets when buffer exceeds limits.
@@ -53,7 +53,7 @@
 * **Time**: 2:30 – 3:30 (1 min)
 * **Speaker Script**:
   > *"Our project addresses three primary research objectives:  
-  > First, to analytically investigate the Markovian birth-death process under state-dependent balking probability $\beta_n = \frac{1}{n+1}$, proving its invariant measure and unconditional stability.  
+  > First, to analytically investigate the Markovian birth-death process under state-dependent joining probability $b_n = \frac{1}{n+1}$, proving its invariant measure and unconditional stability.  
   > Second, to formulate three competing families of estimators: classical MLE, Bayesian estimation across symmetric and asymmetric loss functions, and non-parametric machine learning models.  
   > Third, to conduct a comprehensive empirical evaluation of these methods across varying traffic intensities and sample sizes, stress-testing them under stochastic measurement noise and examining their computational efficiency."*
 
@@ -61,42 +61,42 @@
 
 ### Slide 3B: Theoretical Prerequisites: The Poisson Process
 * **Visual**:
-  * **Counting Process Definition**: $\{N(t), t \ge 0\}$ counts total events in $[0, t]$, non-decreasing with $N(0)=0$.
-  * **Six Foundational Axioms**:
+  * **Counting Process Definition**: $\{N(t), t \ge 0\}$ counts total potential arrivals in $[0, t]$, non-decreasing with $N(0)=0$.
+  * **Five Foundational Axioms**:
     1. $N(0) = 0$.
     2. Independent increments across disjoint intervals.
     3. Stationary increments depending only on duration $h$.
     4. Orderliness: $P(1 \text{ arrival in } h) = \lambda h + o(h)$.
     5. Absence of simultaneous arrivals: $P(\ge 2 \text{ in } h) = o(h)$.
-    6. Zero arrivals in window $h$: $P(0 \text{ in } h) = 1 - \lambda h + o(h)$.
+    $\implies$ Zero arrivals in window $h$: $P(0 \text{ in } h) = 1 - \lambda h + o(h)$.
   * **Differential-Difference Derivation**:
     * $n=0$: $\frac{d P_0(t)}{dt} = -\lambda P_0(t) \implies P_0(t) = e^{-\lambda t}$
     * $n \ge 1$: $\frac{d P_n(t)}{dt} + \lambda P_n(t) = \lambda P_{n-1}(t) \implies P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t}$
-    * Setting $t=1$: $P(X=n) = \frac{\lambda^n e^{-\lambda}}{n!}$
+    * Setting $t=1$: $A = N(1) \sim \text{Poisson}(\lambda)$.
+  * **Inter-Arrival & Markovian Property**:
+    * $P(T_1 > t) = P(N(t)=0) = e^{-\lambda t} \implies T_i \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$; memoryless property ($P(T>s+t \mid T>s)=P(T>t)$) makes queue occupancy $\{X(t), t \ge 0\}$ a CTMC ($M/M/1/\infty/\infty/\text{FCFS}$).
 * **Time**: 3:30 – 4:45 (1.25 min)
 * **Speaker Script**:
   > *"Before modeling customer impatience, let us briefly review the stochastic theoretical prerequisites.  
-  > We define arrivals via a continuous-time counting process $N(t)$. To be a homogeneous Poisson process with rate $\lambda$, the process must satisfy six physical axioms: starting at zero, having independent and stationary increments, orderliness where single arrivals scale with $\lambda h$, and zero probability of simultaneous batch arrivals.  
-  > Setting up the differential equations across an infinitesimal interval $h$, for zero arrivals we obtain $P_0'(t) = -\lambda P_0(t)$, which integrates directly to $e^{-\lambda t}$.  
-  > For $n \ge 1$, arrivals can only transition from state $n$ with no arrivals or state $n-1$ with one arrival. Solving the linear differential-difference equation via an integrating factor $e^{\lambda t}$ and mathematical induction yields the general Poisson distribution $P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t}$."*
+  > We define potential arrivals via a continuous-time counting process $N(t)$. To be a homogeneous Poisson process with rate $\lambda$, the process satisfies five foundational postulates: starting at zero, having independent and stationary increments, orderliness where single arrivals scale with $\lambda h$, and negligible simultaneous batch arrivals—from which zero arrivals in window $h$ follows as $1 - \lambda h + o(h)$.  
+  > Solving the differential-difference equations yields $P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t}$. Moreover, from $P(T_1 > t) = P(N(t)=0) = e^{-\lambda t}$, inter-arrival times are i.i.d. Exponential($\lambda$), whose memoryless property ensures queue occupancy $X(t)$ is a continuous-time Markov birth-death process."*
 
 ---
 
 ### Slide 4: Mathematical Modeling: State Transition Diagram & Detailed Balance
 * **Visual**:
-  * Continuous-Time Birth-Death Diagram: States $(0) \leftrightarrow (1) \leftrightarrow (2) \leftrightarrow \dots \leftrightarrow (n) \leftrightarrow (n+1) \dots$
+  * Continuous-Time Birth-Death CTMC over queue occupancy $\{X(t), t \ge 0\}$: States $(0) \leftrightarrow (1) \leftrightarrow (2) \leftrightarrow \dots \leftrightarrow (n) \leftrightarrow (n+1) \dots$ ($M/M/1/\infty/\infty/\text{FCFS}$)
   * Forward transition rates (Births / Joining): $\lambda_0 = \lambda, \lambda_1 = \lambda/2, \lambda_2 = \lambda/3, \dots, \lambda_n = \frac{\lambda}{n+1}$.
-  * Backward transition rates (Deaths / Services): $\mu_1 = \mu, \mu_2 = \mu, \dots = \mu$.
-  * Balking probability equation: $\beta_n = \frac{1}{n+1}$.
-  * Detailed Balance Equation across cut $(n \leftrightarrow n+1)$: $\lambda_n P_n = \mu P_{n+1} \implies P_{n+1} = \frac{\rho}{n+1} P_n$.
+  * Backward transition rates (Deaths / Services): $\mu_n = \mu$ for $n \ge 1$ (single server, independent of arrivals).
+  * Joining probability equation: $b_n = \frac{1}{n+1}$ (balking probability $1 - b_n = \frac{n}{n+1}$).
+  * Kolmogorov forward equations ($p_n(t) = P(X(t)=n)$) at steady state ($\frac{dp_n}{dt} = 0$) $\implies$ Detailed Balance Equation: $\lambda_n P_n = \mu P_{n+1} \implies P_{n+1} = \frac{\rho}{n+1} P_n$.
 * **Time**: 4:45 – 6:00 (1.25 min)
 * **Speaker Script**:
   > *"Now let us incorporate customer impatience into the queueing dynamics.  
-  > We have a single server with Poisson potential arrivals at rate $\lambda$ and exponential service times at rate $\mu$.  
-  > When an arriving customer observes $n$ customers already in the system, they decide to join with probability $\beta_n = \frac{1}{n+1}$ and balk with probability $\frac{n}{n+1}$.  
-  > Notice the elegance and physical reality of this state diagram:  
-  > When the system is empty ($n=0$), joining probability is $100\%$ ($\lambda_0 = \lambda$). As queue length $n$ grows, the effective arrival rate throttles down as $\frac{\lambda}{n+1}$, while the server operates at constant rate $\mu$.  
-  > Across any cut between adjacent states $n$ and $n+1$, the detailed balance equation requires $\lambda_n P_n = \mu P_{n+1}$. This directly yields the recursive relation $P_{n+1} = \frac{\rho}{n+1} P_n$."*
+  > We have a single server ($c=1$, infinite capacity and FCFS discipline) with Poisson potential arrivals at rate $\lambda$ and independent exponential service times at rate $\mu$.  
+  > When an arriving customer observes $X(t) = n$ customers already in the system, they join with probability $b_n = \frac{1}{n+1}$ and balk with probability $\frac{n}{n+1}$.  
+  > As queue length $n$ grows, the effective arrival rate throttles down as $\frac{\lambda}{n+1}$, while the server operates at constant rate $\mu$.  
+  > Setting the Kolmogorov forward equations to zero in steady state yields the detailed balance relation $\lambda_n P_n = \mu P_{n+1}$, giving $P_{n+1} = \frac{\rho}{n+1} P_n$."*
 
 ---
 
@@ -112,34 +112,35 @@
   > *"Applying this recursive relation from state $0$, the probability of state $n$ simplifies to $P_0 \frac{\rho^n}{n!}$.  
   > When we normalize the distribution by summing all probabilities to 1, we encounter the infinite series $\sum \frac{\rho^n}{n!}$, which is the elementary Taylor series expansion of $e^\rho$.  
   > Therefore, the normalization constant is $P_0 = e^{-\rho}$, yielding the steady-state probability mass function $P_n = \frac{e^{-\rho} \rho^n}{n!}$.  
-  > This is an extraordinary result: under state-dependent balking $\beta_n = \frac{1}{n+1}$, the steady-state occupancy of an $M/M/1$ queue is exactly identical to a Poisson distribution with mean $\rho = \lambda/\mu$!"*
+  > This is an extraordinary result: under state-dependent joining probability $b_n = \frac{1}{n+1}$, the steady-state occupancy of an $M/M/1$ queue is exactly identical to a Poisson distribution with mean $\rho = \lambda/\mu$!"*
 
 ---
 
 ### Slide 5B: Stationarity & Unconditional Stability Analysis
 * **Visual**:
   * **Definitions**:
-    * **Stationary**: $P_n(t) \to P_n$ time-invariant equilibrium with $\sum_{n=0}^\infty P_n = 1$.
-    * **Stable**: Queue backlog stays finite: $P_0 > 0$ (empties regularly), $\sum P_n / P_0 < \infty$, and $L = \mathbb{E}[N] < \infty$.
+    * **Stationary**: $p_n(t) = P(X(t)=n) \to P_n$ time-invariant equilibrium with $\sum_{n=0}^\infty P_n = 1$.
+    * **Stable**: Queue backlog stays finite: $P_0 > 0$ (empties regularly), $\sum P_n / P_0 < \infty$, and $L = \mathbb{E}[X] < \infty$.
   * **Standard $M/M/1$ Queue (No Balking)**:
     $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \rho^n \quad (\text{Geometric Series})$$
     * Converges if and only if $\rho < 1$. If $\rho \ge 1$, series diverges ($P_0 = 0, L = \infty$) and queue explodes.
-  * **$M/M/1$ Queue with Balking ($\beta_n = \frac{1}{n+1}$)**:
+  * **$M/M/1$ Queue with Balking ($b_n = \frac{1}{n+1}$)**:
     $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho \quad (\text{Exponential Series})$$
-    * Radius of convergence $R = \infty$ $\implies$ finite for all $\rho \in (0, \infty)$; $P_0 = e^{-\rho} > 0$ and $L = \rho < \infty$.
+    * Ratio $\frac{\lambda_n}{\mu} = \frac{\rho}{n+1} \to 0 \implies R = \infty$; finite for all $\rho \in (0, \infty)$; $P_0 = e^{-\rho} > 0$ and $L = \rho < \infty$.
 * **Time**: 7:00 – 8:15 (1.25 min)
 * **Speaker Script**:
   > *"Next, let us clarify what stationarity and stability mean mathematically, and prove why the balking queue is unconditionally stable.  
-  > A system is stationary when state probabilities settle to a time-invariant equilibrium summing to 1, and stable when the queue does not grow indefinitely—requiring a strictly positive idle probability $P_0 > 0$ and a finite mean backlog $L < \infty$.  
+  > A system is stationary when transient state probabilities $p_n(t)$ settle to a time-invariant equilibrium summing to 1, and stable when the queue does not grow indefinitely—requiring a strictly positive idle probability $P_0 > 0$ and a finite mean backlog $L < \infty$.  
   > In a standard $M/M/1$ queue without balking, the normalization sum is a geometric series $\sum \rho^n$, which diverges whenever $\rho \ge 1$, giving $P_0=0$ and infinite backlog.  
-  > In our balking queue, the sum is the exponential series $\sum \frac{\rho^n}{n!} = e^\rho$, whose ratio-test limit $|\rho|/(n+1) \to 0$ gives an infinite radius of convergence. Thus, $P_0 = e^{-\rho} > 0$ and mean queue length $L = \rho < \infty$ hold for EVERY finite $\rho \in (0, \infty)$—rendering the queue stationary and unconditionally stable!"*
+  > In our balking queue, the sum is the exponential series $\sum \frac{\rho^n}{n!} = e^\rho$, where $\lambda_n/\mu = \rho/(n+1) \to 0$ gives an infinite radius of convergence. Thus, $P_0 = e^{-\rho} > 0$ and mean queue length $L = \rho < \infty$ hold for EVERY finite $\rho \in (0, \infty)$—rendering the queue stationary and unconditionally stable!"*
 
 ---
 
 ### Slide 6: Classical Paradigm: Maximum Likelihood Estimation (MLE)
 * **Visual**:
+  * Statistical sampling assumption: $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$ from spaced steady-state epochs.
   * Likelihood equation: $L(\rho | X) = \frac{e^{-n\rho} \rho^{\sum x_i}}{\prod x_i!}$
-  * Estimator: $\hat{\rho}_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n x_i = \bar{x}$
+  * Estimator: $\hat{\rho}_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n x_i = \bar{x}$ (with $\ell''(\rho) = -\frac{y}{\rho^2} < 0$ for $y > 0$; $\hat{\rho}=0$ if $y=0$)
   * Statistical properties bullet points:
     * Unbiased: $\mathbb{E}[\hat{\rho}] = \rho$
     * Variance: $\text{Var}(\hat{\rho}) = \frac{\rho}{n}$ (Achieves Cramér-Rao Lower Bound exactly)
@@ -147,7 +148,7 @@
 * **Time**: 6:30 – 8:00 (1.5 min)
 * **Speaker Script**:
   > *"Now, how do we estimate $\rho$ from observations?  
-  > Under the classical framework, if we observe $n$ independent snapshots of queue occupancy $x_1, \dots, x_n$, the log-likelihood function yields the sample mean: $\hat{\rho}_{\text{MLE}} = \bar{x}$.  
+  > Under the classical framework, assuming $n$ sufficiently spaced steady-state snapshots $x_1, \dots, x_n$ form an i.i.d. Poisson($\rho$) sample, differentiating the log-likelihood gives $\hat{\rho}_{\text{MLE}} = \bar{x}$, with negative second derivative $-y/\rho^2 < 0$ confirming a unique global maximum.  
   > Mathematically, the MLE is elegant: it is strictly unbiased and achieves the Cramér-Rao lower bound with variance $\rho/n$.  
   > However, in practical engineering, classical MLE has severe limitations: it provides no mechanism to incorporate prior operational knowledge, provides no exact finite-sample uncertainty distribution, and as we will show later, degrades rapidly when telemetry sensors introduce measurement noise."*
 
@@ -403,7 +404,7 @@
 ### Q1: *"Why does the M/M/1 queue with balking result in an exact Poisson distribution for system state, whereas a standard M/M/1 queue has a Geometric distribution?"*
 * **Answer**:
   > *"In a standard $M/M/1$ queue, arrival rate $\lambda$ is constant regardless of state, so transition balance gives $P_n = \rho^n P_0$, leading to a geometric series $(1-\rho)\rho^n$.  
-  > In our balking model, customer arrival is throttled by joining probability $\beta_n = \frac{1}{n+1}$. Therefore, effective arrival rate at state $n-1$ is $\frac{\lambda}{n}$.  
+  > In our balking model, customer arrival is throttled by joining probability $b_n = \frac{1}{n+1}$. Therefore, effective arrival rate at state $n-1$ is $\frac{\lambda}{n}$.  
   > When we multiply the balance terms, we get $\prod_{i=1}^n \frac{\lambda}{i\mu} = \frac{\rho^n}{n!}$.  
   > When normalized, $\sum \frac{\rho^n}{n!} = e^\rho$, which gives $P_0 = e^{-\rho}$ and $P_n = \frac{e^{-\rho}\rho^n}{n!}$—the exact probability mass function of a Poisson distribution."*
 

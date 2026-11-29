@@ -16,7 +16,7 @@
 
 **Traffic intensity ($\rho = \lambda / \mu$)** is the foundational parameter governing performance, delay, and capacity provisioning in service facilities. However, in practical service systems—such as hospital emergency triage units, telecommunication call centers, and distributed cloud computing clusters—customer behavior departs significantly from idealized Markovian assumptions due to **balking** (the refusal of arriving units to join when observing long queues). Neglecting balking behavior leads to severe underestimation of operational demand and suboptimal resource allocation.
 
-This project delivers a rigorous comparative benchmark of three principal estimation paradigms for an $M/M/1$ queue with **state-dependent balking probability** $\beta_n = \frac{1}{n+1}$:
+This project delivers a rigorous comparative benchmark of three principal estimation paradigms for an $M/M/1$ queue with **state-dependent joining probability** $b_n = \frac{1}{n+1}$ (balking probability $1 - b_n = \frac{n}{n+1}$):
 1. **Classical Maximum Likelihood Estimation (MLE)**;
 2. **Bayesian Statistical Inference** incorporating both informative (Inverted Beta, Gamma) and non-informative (Jeffreys) priors under symmetric (**Squared Error Loss Function - SELF**) and asymmetric (**Precautionary Loss Function - PLF**) penalty regimes, accompanied by **posterior predictive distributions**;
 3. **Data-Driven Supervised Machine Learning** (Linear Regression, Decision Trees, Random Forests, and Multi-Layer Perceptron Neural Networks) operating strictly on **observable queue telemetry** without explicit knowledge of arrival or service rates.
@@ -47,7 +47,7 @@ When customer arrivals balk according to system occupancy $n$, traditional estim
 
 ### 1.2 Project Scope & Objectives
 The primary objectives of this bachelor's project are:
-1. **Mathematical Grounding**: Rigorously model the continuous-time Markovian birth-death process with balking probability $\beta_n = \frac{1}{n+1}$, deriving closed-form stationary probabilities and proving unconditional system stability ($\rho < \infty$).
+1. **Mathematical Grounding**: Rigorously model the continuous-time Markovian birth-death process with joining probability $b_n = \frac{1}{n+1}$, deriving closed-form stationary probabilities and proving unconditional system stability ($\rho < \infty$).
 2. **Multi-Paradigm Estimator Formulation**:
    * Derive the classical Maximum Likelihood Estimator (MLE).
    * Formulate the Bayesian posterior distributions and Bayes estimators under both symmetric (SELF) and asymmetric precautionary (PLF) loss functions across conjugate Gamma, Inverted Beta, and Jeffreys objective priors.
@@ -82,7 +82,7 @@ A continuous-time stochastic process $\{N(t), t \ge 0\}$ is called a **counting 
 4. For $s < t$, the quantity $N(t) - N(s)$ represents the number of events in the interval $(s, t]$.
 
 ### 2.2 Axioms and Postulates of the Poisson Process
-A counting process $\{N(t), t \ge 0\}$ is defined as a **homogeneous Poisson process** with constant arrival rate $\lambda > 0$ if it satisfies six core physical axioms:
+A counting process $\{N(t), t \ge 0\}$ (denoting potential customer arrivals in $[0, t]$) is defined as a **homogeneous Poisson process** with constant arrival rate $\lambda > 0$ if it satisfies five foundational postulates:
 1. **Initial Condition**: $N(0) = 0$ (no events have occurred before the process begins).
 2. **Independent Increments**: The number of arrivals occurring in disjoint time intervals are mutually independent random variables. For any sequence $0 \le t_0 < t_1 < \dots < t_k$:
    $$\{N(t_1) - N(t_0), N(t_2) - N(t_1), \dots, N(t_k) - N(t_{k-1})\} \quad \text{are independent.}$$
@@ -91,10 +91,11 @@ A counting process $\{N(t), t \ge 0\}$ is defined as a **homogeneous Poisson pro
 4. **Orderliness (Single Event in an Infinitesimal Window)**: The probability of exactly one arrival in duration $h$ is strictly proportional to $h$:
    $$P(N(t+h) - N(t) = 1) = \lambda h + o(h) \quad \text{as } h \to 0$$
    where $\lim_{h \to 0} \frac{o(h)}{h} = 0$.
-5. **Absence of Simultaneous Arrivals (No Batch Arrivals)**: The probability of multiple arrivals in duration $h$ is negligible:
+5. **Absence of Simultaneous Arrivals (No Batch Arrivals)**: The probability of two or more arrivals in duration $h$ is negligible:
    $$P(N(t+h) - N(t) \ge 2) = o(h) \quad \text{as } h \to 0$$
-6. **Zero Arrivals in an Infinitesimal Window**: Consequently, by the law of total probability:
-   $$P(N(t+h) - N(t) = 0) = 1 - \lambda h + o(h) \quad \text{as } h \to 0$$
+
+By the law of total probability over the partition $\{0, 1, \ge 2\}$ in an infinitesimal window $h$, Axioms 4 and 5 directly imply the **zero-arrival probability**:
+$$P(N(t+h) - N(t) = 0) = 1 - P(N(t+h) - N(t) = 1) - P(N(t+h) - N(t) \ge 2) = 1 - \lambda h + o(h) \quad \text{as } h \to 0$$
 
 ### 2.3 Step-by-Step Derivation of the Poisson Distribution
 Let $P_n(t) = P(N(t) = n)$ denote the probability that exactly $n$ arrivals occur in $[0, t]$. We formulate a system of differential-difference equations.
@@ -131,26 +132,42 @@ Solving by mathematical induction:
 * **Induction Step**: Assuming $P_{n-1}(t) = \frac{(\lambda t)^{n-1}}{(n-1)!} e^{-\lambda t}$, then:
   $$\frac{d}{dt} \left[ e^{\lambda t} P_n(t) \right] = \frac{\lambda^n t^{n-1}}{(n-1)!} \implies e^{\lambda t} P_n(t) = \frac{\lambda^n t^n}{n!} \implies P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t}$$
 
-For a standard observation interval of unit time ($t=1$), the arrival count $X = N(1)$ satisfies the classical Poisson probability mass function:
-$$P(X = n) = \frac{\lambda^n e^{-\lambda}}{n!}, \quad n = 0, 1, 2, \dots$$
+For a standard observation interval of unit time ($t=1$), the arrival count $A = N(1)$ satisfies the classical Poisson probability mass function:
+$$P(A = n) = \frac{\lambda^n e^{-\lambda}}{n!}, \quad n = 0, 1, 2, \dots$$
+
+### 2.4 Derivation of the Exponential Inter-Arrival Distribution
+Let $T_1$ denote the waiting time until the first arrival in $\{N(t), t \ge 0\}$, and for $i \ge 2$ let $T_i$ denote the elapsed time between the $(i-1)$-th and $i$-th arrivals. Notice that $\{T_1 > t\}$ occurs if and only if zero arrivals occur in $[0, t]$:
+$$P(T_1 > t) = P(N(t) = 0) = P_0(t) = e^{-\lambda t}, \quad t \ge 0$$
+Consequently, the CDF and PDF of $T_1$ are:
+$$F_{T_1}(t) = 1 - e^{-\lambda t}, \qquad f_{T_1}(t) = \lambda e^{-\lambda t}, \quad t \ge 0$$
+By stationary and independent increments, resetting at each arrival epoch shows that inter-arrival times $T_1, T_2, \dots$ are i.i.d. $\text{Exponential}(\lambda)$ with $\mathbb{E}[T_i] = 1/\lambda$ and $\text{Var}(T_i) = 1/\lambda^2$.
+
+### 2.5 Kendall's Notation and the Memoryless (Markov) Property
+In **Kendall's notation** $A/B/c/K/N/D$, $M/M/1$ denotes $M/M/1/\infty/\infty/\text{FCFS}$: Poisson potential arrivals ($M$), exponential service ($M$), single server ($c=1$), infinite capacity ($K=\infty$), infinite calling population ($N=\infty$), and First-Come, First-Served discipline ($\text{FCFS}$). For any $T \sim \text{Exponential}(r)$ and $s, t \ge 0$, the **memoryless property** holds:
+$$P(T > s+t \mid T > s) = \frac{P(T > s+t)}{P(T > s)} = e^{-rt} = P(T > t)$$
+Thus, future queue transitions depend solely on current queue occupancy $X(t) = n$ rather than elapsed ages, ensuring $\{X(t), t \ge 0\}$ is a continuous-time birth-death Markov chain.
 
 ---
 
 ## 3. Mathematical Modeling of the M/M/1 Queue with Balking
 
 ### 3.1 Model Assumptions
-We consider a single-server queueing system governed by the following physical properties:
-1. **Arrival Process**: Primary arrivals follow a homogeneous Poisson process with constant rate parameter $\lambda > 0$.
-2. **Balking Mechanism**: Upon arrival, an incoming customer inspects the total number of customers present in the system, denoted by $n$ (including the customer currently in service). The customer joins the queue with probability $\beta_n$ and departs immediately without receiving service with probability $1 - \beta_n$:
-   $$\beta_n = \frac{1}{n + 1}, \quad 1 - \beta_n = \frac{n}{n + 1}$$
-   *Rationale*: This functional form decreases strictly monotonically from $\beta_0 = 1$ (certainty of joining an empty system) to $\lim_{n \to \infty} \beta_n = 0$. The denominator offset $+1$ reflects the customer's baseline threshold of patience while ensuring mathematical tractability.
+We consider a single-server queueing system governed by nine structural assumptions:
+1. **Potential Arrival Process**: Primary arrivals follow a homogeneous Poisson process $\{N(t), t \ge 0\}$ with baseline rate $\lambda > 0$ (i.i.d. $\text{Exponential}(\lambda)$ inter-arrivals).
+2. **State-Dependent Balking Mechanism**: Upon arrival, an incoming customer inspects the current system occupancy $X(t) = n$ (including any customer in service), joins with probability $b_n$ (equivalently denoted $\beta_n$ in Ammar et al., 2025), and **balks** (leaves without service) with complementary probability $1 - b_n$:
+   $$b_n = \frac{1}{n + 1}, \quad 1 - b_n = \frac{n}{n + 1}$$
+   *Rationale*: This functional form decreases strictly monotonically from $b_0 = 1$ (certainty of joining an empty system) to $\lim_{n \to \infty} b_n = 0$. The denominator offset $+1$ prevents division by zero at $n=0$ and ensures analytical tractability.
 3. **Effective State-Dependent Arrival Rate**:
-   $$\lambda_n = \lambda \beta_n = \frac{\lambda}{n + 1}, \quad n = 0, 1, 2, \dots$$
-4. **Service Process**: Service times are independent and identically distributed (i.i.d.) exponential random variables with rate parameter $\mu > 0$. Service is independent of arrivals.
-5. **System Discipline & Capacity**: First-Come, First-Served (FCFS) with infinite waiting capacity ($M/M/1/\infty$).
+   $$\lambda_n = \lambda b_n = \frac{\lambda}{n + 1}, \quad n = 0, 1, 2, \dots$$
+4. **Service Process**: Service times are i.i.d. $\text{Exponential}(\mu)$ random variables with constant service rate $\mu_n = \mu > 0$ for all $n \ge 1$.
+5. **Arrival–Service Independence**: Potential arrivals and service completions are mutually independent.
+6. **Single Server**: Exactly $c = 1$ server handles customers sequentially.
+7. **Infinite Waiting Capacity**: Queue capacity is unbounded ($K = \infty$); losses occur solely through balking.
+8. **Infinite Calling Population & FCFS Discipline**: Potential arrivals come from an infinite source ($N = \infty$) and accepted customers are served First-Come, First-Served ($\text{FCFS}$).
+9. **Steady-State Observation Regime**: The process operates long enough for transient probabilities $p_n(t) = P(X(t)=n)$ to converge to stationary values $P_n = \lim_{t\to\infty} p_n(t)$.
 
-### 3.2 State Transition Diagram and Detailed Balance Equations
-The system state $N(t)$, representing the number of customers in the system at time $t$, evolves as a continuous-time birth-death Markov process over state space $S = \{0, 1, 2, \dots\}$.
+### 3.2 State Transition Diagram, Forward Equations, and Detailed Balance Equations
+Let $\{X(t), t \ge 0\}$ denote the number of customers in the system at time $t$, with transient state probability $p_n(t) = P(X(t) = n)$ over state space $S = \{0, 1, 2, \dots\}$.
 
 ```
         lambda        lambda/2        lambda/3        lambda/4               lambda/(n+1)
@@ -160,7 +177,11 @@ The system state $N(t)$, representing the number of customers in the system at t
          mu              mu              mu              mu                      mu
 ```
 
-In steady state, the rate of transitions into each state must balance the rate of transitions out of that state. Across any cut between adjacent states $n$ and $n+1$, the **detailed balance equations** hold:
+Over an infinitesimal interval $h$, the transient state probabilities satisfy the **Kolmogorov forward differential-difference equations**:
+$$\frac{d p_0(t)}{dt} = \mu p_1(t) - \lambda_0 p_0(t)$$
+$$\frac{d p_n(t)}{dt} = \lambda_{n-1} p_{n-1}(t) + \mu p_{n+1}(t) - (\lambda_n + \mu) p_n(t), \quad n \ge 1$$
+
+Passing to steady state ($t \to \infty$, $\frac{dp_n}{dt} \to 0$, $p_n(t) \to P_n$), telescoping from state $0$ yields the **detailed balance equations** across every cut between adjacent states $n$ and $n+1$:
 $$\lambda_n P_n = \mu P_{n+1} \implies \frac{\lambda}{n+1} P_n = \mu P_{n+1}, \quad n = 0, 1, 2, \dots$$
 
 Rearranging gives the recursive relation:
@@ -190,27 +211,27 @@ which is identically a **Poisson distribution with parameter $\rho = \lambda/\mu
 
 ### 3.4 Stationarity and Proof of Unconditional Stability
 
-Before establishing unconditional convergence, we clarify the exact meaning of stationarity and stability for a queueing system $\{N(t), t \ge 0\}$:
-* **Stationarity**: A queueing system is **stationary** (in steady state) when the transient probability distribution $P_n(t) = P(N(t)=n)$ converges to a time-invariant equilibrium distribution $\lim_{t \to \infty} P_n(t) = P_n$ satisfying the rate-in = rate-out balance equations and summing to unity ($\sum_{n=0}^\infty P_n = 1$).
-* **Stability**: A queueing system is **stable** when system backlog does not grow without bound as $t \to \infty$—requiring: (i) strictly positive empty-system probability ($P_0 > 0$, meaning the server empties infinitely often), (ii) a finite normalizing series ($\sum_{n=0}^\infty P_n / P_0 < \infty$), and (iii) finite long-run expected customer backlog ($L = \mathbb{E}[N] = \sum_{n=0}^\infty n P_n < \infty$).
+Before establishing unconditional convergence, we clarify the exact meaning of stationarity and stability for a queueing system $\{X(t), t \ge 0\}$:
+* **Stationarity**: A queueing system is **stationary** (in steady state) when the transient probability distribution $p_n(t) = P(X(t)=n)$ converges to a time-invariant equilibrium distribution $\lim_{t \to \infty} p_n(t) = P_n$ satisfying the rate-in = rate-out balance equations and summing to unity ($\sum_{n=0}^\infty P_n = 1$).
+* **Stability**: A queueing system is **stable** when system backlog does not grow without bound as $t \to \infty$—requiring: (i) strictly positive empty-system probability ($P_0 > 0$, meaning the server empties infinitely often), (ii) a finite normalizing series ($\sum_{n=0}^\infty P_n / P_0 < \infty$), and (iii) finite long-run expected customer backlog ($L = \mathbb{E}[X] = \sum_{n=0}^\infty n P_n < \infty$).
 
 In a standard patient $M/M/1$ queue without customer balking, the arrival rate remains constant ($\lambda_n = \lambda$). The steady-state probabilities follow a geometric progression:
 $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \rho^n$$
 This geometric series converges if and only if $\rho < 1$. When $\rho \ge 1$, the geometric series diverges to infinity, meaning the queue backlog explodes without bound and no stationary distribution exists.
 
-In sharp contrast, for the $M/M/1$ queue with balking probability $\beta_n = \frac{1}{n+1}$:
+In sharp contrast, for the $M/M/1$ queue with joining probability $b_n = \frac{1}{n+1}$:
 1. **Convergence of the Total Probability Series**:
    The steady-state sum is given by:
    $$\sum_{n=0}^\infty \frac{\rho^n}{n!} = e^\rho$$
    By the standard ratio test of elementary calculus:
-   $$\lim_{n \to \infty} \left| \frac{\rho^{n+1}/(n+1)!}{\rho^n/n!} \right| = \lim_{n \to \infty} \frac{|\rho|}{n+1} = 0 < 1$$
-   The radius of convergence of the exponential series $e^\rho$ is **infinite** ($R = \infty$). Therefore, $e^\rho$ converges to a strictly positive, finite real number for **every finite value of $\rho \in (0, \infty)$**.
+   $$\lim_{n \to \infty} \frac{\lambda_n}{\mu} = \lim_{n \to \infty} \frac{\rho}{n+1} = 0 < 1$$
+   (dropping strictly below unity once $n > \rho - 1$), so the radius of convergence of the exponential series $e^\rho$ is **infinite** ($R = \infty$). Therefore, $e^\rho$ converges to a strictly positive, finite real number for **every finite value of $\rho \in (0, \infty)$**.
 2. **Strict Positivity of Idle State Probability**:
    $$P_0 = e^{-\rho} > 0, \quad \forall \rho < \infty$$
    Even under severe nominal arrival overload (e.g., $\rho = 10$ or $\lambda = 10\mu$), $P_0 = e^{-10} \approx 4.54 \times 10^{-5} > 0$. The server never permanently saturates.
 3. **Finite Expected Queue Backlog**:
    The expected number of customers in the system $L$ is strictly finite:
-   $$L = \mathbb{E}[N] = \sum_{n=0}^\infty n P_n = \sum_{n=1}^\infty n \frac{e^{-\rho} \rho^n}{n!} = \rho e^{-\rho} \sum_{n=1}^\infty \frac{\rho^{n-1}}{(n-1)!} = \rho e^{-\rho} e^\rho = \rho < \infty$$
+   $$L = \mathbb{E}[X] = \sum_{n=0}^\infty n P_n = \sum_{n=1}^\infty n \frac{e^{-\rho} \rho^n}{n!} = \rho e^{-\rho} \sum_{n=1}^\infty \frac{\rho^{n-1}}{(n-1)!} = \rho e^{-\rho} e^\rho = \rho < \infty$$
    Unlike the standard $M/M/1$ queue where mean backlog $L = \frac{\rho}{1-\rho} \to \infty$ as $\rho \to 1$, here $L = \rho$ grows linearly with traffic intensity and remains finite for all finite $\rho$.
 
 **Physical Intuition**: Because factorials ($n!$) grow far more rapidly than exponential powers ($\rho^n$), customer balking creates an intrinsic, self-regulating throttle that prevents queue explosion under any finite nominal traffic intensity. The system is unconditionally stable for all $\rho \in (0, \infty)$ without requiring $\rho < 1$.
@@ -220,14 +241,17 @@ In sharp contrast, for the $M/M/1$ queue with balking probability $\beta_n = \fr
 ## 4. Parameter Estimation Formulations
 
 ### 4.1 Classical Maximum Likelihood Estimation (MLE)
-Let $X = (x_1, x_2, \dots, x_n)$ denote an independent and identically distributed (i.i.d.) sample of size $n$ drawn from the stationary distribution $P(X = x) = \frac{e^{-\rho} \rho^x}{x!}$.
+**Statistical Sampling Assumption**: While continuous monitoring of $\{X(t), t \ge 0\}$ exhibits temporal autocorrelation at short intervals, classical statistical inference assumes discrete snapshots $X = (x_1, x_2, \dots, x_n)$ are sampled at sufficiently spaced stationary epochs so that $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$ with $P(X = x) = \frac{e^{-\rho} \rho^x}{x!}$.
 
 The sample likelihood function is given by:
 $$L(\rho | X) = \prod_{i=1}^n \frac{e^{-\rho} \rho^{x_i}}{x_i!} = \frac{e^{-n\rho} \rho^{\sum_{i=1}^n x_i}}{\prod_{i=1}^n x_i!}$$
-Defining total observed occupancy $y = \sum_{i=1}^n x_i$:
-$$\ln L(\rho | X) = -n\rho + y \ln \rho - \sum_{i=1}^n \ln(x_i!)$$
-Differentiating with respect to $\rho$ and setting to zero:
-$$\frac{d}{d\rho} \ln L(\rho | X) = -n + \frac{y}{\rho} = 0 \implies \hat{\rho}_{\text{MLE}} = \frac{y}{n} = \bar{x}$$
+Defining total observed occupancy $y = \sum_{i=1}^n x_i$, the log-likelihood $\ell(\rho) = \ln L(\rho | X)$ is:
+$$\ell(\rho) = -n\rho + y \ln \rho - \sum_{i=1}^n \ln(x_i!)$$
+Differentiating with respect to $\rho$ and setting to zero yields the critical point:
+$$\ell'(\rho) = -n + \frac{y}{\rho} = 0 \implies \hat{\rho}_{\text{MLE}} = \frac{y}{n} = \bar{x}$$
+Checking the second derivative confirms strict concavity whenever $y > 0$:
+$$\ell''(\rho) = -\frac{y}{\rho^2} < 0$$
+establishing a unique global maximum at $\bar{x}$, while in the boundary case $y = 0$ (all observations empty), $\ell(\rho) = -n\rho$ attains its boundary maximum at $\hat{\rho}_{\text{MLE}} = 0$.
 
 **Statistical Properties of MLE**:
 * **Unbiasedness**: $\mathbb{E}[\hat{\rho}_{\text{MLE}}] = \frac{1}{n} \sum_{i=1}^n \mathbb{E}[x_i] = \rho$.
@@ -344,7 +368,7 @@ The simulation suite was implemented in Python 3 using NumPy, SciPy, Scikit-Lear
 ```
 +-----------------------------------------------------------------------------------+
 |                           M/M/1 Balking Queue Simulator                           |
-|     Arrivals ~ Poisson(lambda), Balking beta_n = 1/(n+1), Service ~ Exp(mu)       |
+|     Arrivals ~ Poisson(lambda), Joining b_n = 1/(n+1), Service ~ Exp(mu)         |
 +-----------------------------------------+-----------------------------------------+
                                           |
                                           v
@@ -614,7 +638,10 @@ This project has systematically analyzed and benchmarked classical, Bayesian, an
 2. Ammar, S., El-Sherbiny, A., El-Shehawy, S., & Al-Seedy, R. O. (2012). A matrix approach for the transient solution of an M/M/1/N queue with discouraged arrivals and reneging. *International Journal of Computer Mathematics*, 89(4), 482–491.
 3. Baron, O., Krass, D., Sherzer, E., & Senderovich, A. (2024). Supervised machine learning for solving the GI/GI/1 queue. *INFORMS Journal on Computing*.
 4. Bura, G. S., & Sharma, H. (2023). Maximum likelihood and bayesian estimation on M/M/1 queueing model with balking. *Communications in Statistics-Theory and Methods*, 1–29.
-5. Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue. *The Annals of Mathematical Statistics*, 28(4), 1036–1040.
-6. Deepthi, V., & Jose, J. K. (2021). Bayesian inference on M/M/1 queue under asymmetric loss function using Markov chain Monte Carlo method. *Journal of Statistics and Management Systems*, 24(5), 1003–1023.
-7. Haight, F. A. (1957). Queueing with balking. *Biometrika*, 44(3/4), 360–369.
-8. Norstrom, J. G. (1996). The use of precautionary loss functions in risk analysis. *IEEE Transactions on Reliability*, 45(3), 400–403.
+5. Casella, G., & Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury Press.
+6. Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue. *The Annals of Mathematical Statistics*, 28(4), 1036–1040.
+7. Deepthi, V., & Jose, J. K. (2021). Bayesian inference on M/M/1 queue under asymmetric loss function using Markov chain Monte Carlo method. *Journal of Statistics and Management Systems*, 24(5), 1003–1023.
+8. Gross, D., Shortle, J. F., Thompson, J. M., & Harris, C. M. (2008). *Fundamentals of Queueing Theory* (4th ed.). John Wiley & Sons.
+9. Haight, F. A. (1957). Queueing with balking. *Biometrika*, 44(3/4), 360–369.
+10. Norstrom, J. G. (1996). The use of precautionary loss functions in risk analysis. *IEEE Transactions on Reliability*, 45(3), 400–403.
+11. Ross, S. M. (2014). *Introduction to Probability Models* (11th ed.). Academic Press.
