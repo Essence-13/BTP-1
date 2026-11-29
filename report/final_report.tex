@@ -2,7 +2,7 @@
 
 % --- Packages ---
 \usepackage[utf8]{inputenc}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.8in]{geometry}
 \usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -18,6 +18,9 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 
+\setlength{\headheight}{14pt}
+\setcounter{tocdepth}{2}
+
 \hypersetup{
     colorlinks=true,
     linkcolor=blue!70!black,
@@ -31,17 +34,17 @@
 \lhead{B.Tech. Project Report}
 \cfoot{\thepage}
 
-% Wider, clean abstract environment (full page textwidth, breakable across pages)
+% Wider, compact abstract inspired by Mid-Sem report
 \renewenvironment{abstract}{%
     \begin{center}
-        \large\bfseries Abstract
+        \normalsize\bfseries Abstract
     \end{center}
-    \vspace{-0.4em}
+    \vspace{-0.5em}
     \begingroup
-    \small\setlength{\parskip}{0.45em}\noindent
+    \small\setlength{\parskip}{0.35em}\noindent
 }{%
     \par\endgroup
-    \vspace{0.6em}
+    \vspace{0.3em}
 }
 
 \title{\textbf{\Large Benchmarking Parametric, Bayesian, and Machine Learning Estimators for Congestion Analysis in Impatient Queueing Systems}\\[0.4em]
@@ -65,23 +68,16 @@
 \maketitle
 
 \begin{abstract}
-\textbf{Traffic intensity ($\rho = \lambda / \mu$)} is the fundamental metric governing backlog, waiting latency, and server utilization in stochastic service systems. In practical environments—including hospital emergency triage, telecommunication contact centers, and distributed microservices—customer behavior departs substantially from standard infinite-queue models due to \textbf{balking} (the refusal of arrivals to join long queues). Neglecting balking behavior produces severe underestimation of customer arrival pressure and suboptimal resource allocation.
+This report develops and benchmarks statistical and machine learning frameworks for estimating \textbf{traffic intensity ($\rho = \lambda/\mu$)} in an $M/M/1$ queue with \textbf{customer balking}, extending our mid-semester analytical and Maximum Likelihood baseline. Potential arrivals follow a Poisson process at rate $\lambda$, service times are exponential at rate $\mu$, and arriving customers inspecting backlog $n$ join with probability $b_n = \frac{1}{n+1}$. Flow balance yields a stationary $\text{Poisson}(\rho)$ occupancy distribution stable for every finite $\rho < \infty$.
 
-This project presents a rigorous comparative benchmark of three principal estimation paradigms for a single-server Markovian queue ($M/M/1$) with \textbf{state-dependent joining probability} $b_n = \frac{1}{n+1}$ (balking probability $1 - b_n = \frac{n}{n+1}$):
-(1) \textbf{Classical Maximum Likelihood Estimation (MLE)};
-(2) \textbf{Bayesian Statistical Inference} across conjugate Gamma, Inverted Beta, and objective Jeffreys priors under both symmetric (\textbf{Squared Error Loss Function — SELF}) and asymmetric (\textbf{Precautionary Loss Function — PLF}) penalties, alongside \textbf{posterior predictive distributions};
-(3) \textbf{Data-Driven Machine Learning} (Linear Regression, Decision Trees, Random Forests, and Multi-Layer Perceptrons) operating strictly on \textbf{observable temporal telemetry} without explicit knowledge of arrival or service rates.
-
-Through extensive Monte Carlo experiments ($5,000$ replications for classical and Bayesian evaluation across $n \in \{10, 20, 50, 100, 200\}$ and $\rho \in \{0.2, 0.5, 0.8\}$, alongside $2,000$ sequences per condition for ML training and evaluation and $1,500$ trials per stress-test condition), we establish that:
-(a) Classical MLE achieves strict \textbf{asymptotic $\mathcal{O}(1/n)$ consistency} and instant sub-millisecond execution, but under-covers in small samples and degrades sharply under sensor noise;
-(b) Bayesian inference provides \textbf{exact posterior credible intervals} maintaining $\ge 93\%$ empirical coverage even at $n=10$, where tuned Gamma and Inverted Beta priors under SELF reduce small-sample MSE, while PLF delivers \textbf{precautionary positive bias} to shield mission-critical infrastructure against under-provisioning;
-(c) Machine learning models, particularly Neural Networks ($\text{MSE} = 0.0242$ at $\rho=0.5, n=10$) and Random Forests ($\text{MSE} = 0.55 \times 10^{-3}$ at $\rho=0.5, n=200$), outperform classical methods on observable sequences and display strong \textbf{noise resilience} to additive measurement perturbations.
-Finally, an \textbf{operational decision framework} and future extensions—including \textbf{customer reneging} and multi-server queues—are synthesized to guide queue management system design.
+Using discrete stationary samples and $5,000$-replication Monte Carlo benchmarks against Ammar, Das, and Al Harbi (2025), we contrast \textbf{Classical MLE}, \textbf{Bayesian estimation} (Gamma, Jeffreys, and Inverted Beta priors under symmetric \textbf{SELF} and asymmetric \textbf{PLF} losses), and four \textbf{Machine Learning} regressors trained on observable telemetry. Classical MLE replicates the paper within $5\%$ MSE ($0.00\%$ deviation by $n=200$) but under-covers in small samples ($86.0\%\text{--}89.5\%$ at $n=10$) and suffers a $+5,070\%$ MSE surge under Poisson sensor noise ($\lambda_{\text{noise}}=0.5$). Bayesian intervals maintain $\ge 93.1\%$ coverage with PLF providing a protective positive bias, while Neural Networks and Random Forests cut noisy MLE error by $67.4\%$ ($0.0839$ vs.\ $0.2570$) and reach $0.55 \times 10^{-3}$ MSE at $n=200$, culminating in a deployment guide and future extensions including \textbf{customer reneging}.
 \end{abstract}
 
 \newpage
 \tableofcontents
-\newpage
+\vspace{0.8em}
+\hrule
+\vspace{0.6em}
 
 % ========================================================
 \section{Introduction and Problem Formulation}
@@ -110,173 +106,35 @@ The objectives of this project are:
     \begin{itemize}
         \item Classical Maximum Likelihood Estimation (MLE);
         \item Bayesian inference under Gamma, Jeffreys, and Inverted Beta priors across both symmetric (SELF) and precautionary (PLF) loss functions;
-        \item Supervised machine learning algorithms (Linear Regression, Decision Trees, Random Forests, Neural Networks) operating strictly on observable temporal telemetry.
+        \item Supervised machine learning algorithms (Linear Regression, Decision Trees, Random Forests, Neural Networks) operating strictly on observable queue data.
     \end{itemize}
-    \item Execute comprehensive Monte Carlo simulation benchmarks assessing Mean Squared Error (MSE), estimation bias, 95\% credible/confidence interval coverage, robustness to stochastic measurement noise, and execution latency.
+    \item Execute comprehensive Monte Carlo benchmarks assessing Mean Squared Error (MSE), estimation bias, 95\% credible/confidence interval coverage, noise robustness, and execution latency.
     \item Formulate an engineering decision matrix for selecting optimal estimation architectures in practical applications.
 \end{enumerate}
 
 % ========================================================
-\section{Theoretical Prerequisites: The Poisson Process}
-% ========================================================
-A stochastic process $\{N(t), t \ge 0\}$ is called a \textbf{counting process} if $N(t)$ represents the total number of events that have occurred up to time $t$. A counting process satisfies $N(t) \ge 0$, takes integer values, and is non-decreasing in time: $N(s) \le N(t)$ for $s < t$.
-
-\subsection{Axioms and Postulates of the Poisson Process}
-A counting process $\{N(t), t \ge 0\}$ (denoting potential customer arrivals in $[0, t]$) is a \textbf{homogeneous Poisson process} with constant arrival rate $\lambda > 0$ if it satisfies five foundational postulates:
-\begin{enumerate}
-    \item \textbf{Initial Condition}: At time zero, no events have occurred:
-    \begin{equation}
-    N(0) = 0
-    \end{equation}
-    \item \textbf{Independent Increments}: The number of arrivals occurring in non-overlapping time intervals are mutually independent random variables. That is, for any sequence of times $0 \le t_0 < t_1 < t_2 < \dots < t_k$, the increments
-    \begin{equation}
-    N(t_1) - N(t_0), \ N(t_2) - N(t_1), \ \dots, \ N(t_k) - N(t_{k-1})
-    \end{equation}
-    are mutually independent.
-    \item \textbf{Stationary Increments}: The probability distribution of the number of arrivals in any interval depends solely on the length of the interval $h$, not on the starting time $t$:
-    \begin{equation}
-    P(N(t+h) - N(t) = k) = P(N(h) - N(0) = k), \quad \forall t \ge 0, h > 0
-    \end{equation}
-    \item \textbf{Orderliness (Single Event in an Infinitesimal Window)}: The probability of exactly one arrival occurring in an infinitesimal interval of duration $h$ is proportional to $h$:
-    \begin{equation}
-    P(N(t+h) - N(t) = 1) = \lambda h + o(h) \quad \text{as } h \to 0
-    \end{equation}
-    where $o(h)$ represents a remainder term such that $\lim_{h \to 0} \frac{o(h)}{h} = 0$.
-    \item \textbf{Absence of Simultaneous Arrivals}: The probability of two or more arrivals occurring simultaneously in an infinitesimal window $h$ is negligible:
-    \begin{equation}
-    P(N(t+h) - N(t) \ge 2) = o(h) \quad \text{as } h \to 0
-    \end{equation}
-\end{enumerate}
-By the law of total probability over the partition $\{0, 1, \ge 2\}$ in an infinitesimal window $h$, Axioms~4 and~5 directly imply the \textbf{zero-arrival probability}:
-\begin{align}
-P(N(t+h) - N(t) = 0) &= 1 - P(N(t+h)-N(t)=1) - P(N(t+h)-N(t)\ge 2) \nonumber \\
-&= 1 - \lambda h + o(h) \quad \text{as } h \to 0
-\end{align}
-
-\subsection{Derivation of the Poisson Distribution from Axioms}
-Let $P_n(t) = P(N(t) = n)$ denote the probability that exactly $n$ arrivals occur in the time interval $[0, t]$. We formulate a system of differential-difference equations governing $P_n(t)$.
-
-\subsubsection{Case 1: Derivation for $n = 0$}
-For zero arrivals in interval $[0, t+h]$, by the independent increments axiom:
-\begin{align}
-P_0(t+h) &= P(N(t) = 0 \text{ and } N(t+h) - N(t) = 0) \nonumber \\
-&= P_0(t) \cdot [1 - \lambda h + o(h)] \nonumber \\
-&= P_0(t) - \lambda h P_0(t) + o(h)
-\end{align}
-Subtracting $P_0(t)$ from both sides and dividing by $h$:
-\begin{equation}
-\frac{P_0(t+h) - P_0(t)}{h} = -\lambda P_0(t) + \frac{o(h)}{h}
-\end{equation}
-Taking the limit as $h \to 0$ yields the ordinary differential equation:
-\begin{equation}
-\frac{d P_0(t)}{dt} = -\lambda P_0(t)
-\end{equation}
-Applying the initial condition $P_0(0) = P(N(0)=0) = 1$, we solve this separable equation:
-\begin{equation}
-\frac{d P_0(t)}{P_0(t)} = -\lambda dt \implies \ln P_0(t) = -\lambda t + C \implies P_0(t) = e^{-\lambda t}
-\end{equation}
-
-\subsubsection{Case 2: General Derivation for $n \ge 1$}
-For $n \ge 1$, an arrival count of $n$ by time $t+h$ can occur through mutually exclusive paths:
-\begin{enumerate}
-    \item $n$ arrivals by time $t$, and $0$ arrivals in $[t, t+h]$;
-    \item $n-1$ arrivals by time $t$, and $1$ arrival in $[t, t+h]$;
-    \item $n-k$ arrivals by time $t$, and $k \ge 2$ arrivals in $[t, t+h]$ (probability is $o(h)$).
-\end{enumerate}
-Expressing this mathematically:
-\begin{align}
-P_n(t+h) &= P_n(t)[1 - \lambda h + o(h)] + P_{n-1}(t)[\lambda h + o(h)] + o(h) \nonumber \\
-&= P_n(t) - \lambda h P_n(t) + \lambda h P_{n-1}(t) + o(h)
-\end{align}
-Rearranging terms and dividing by $h$:
-\begin{equation}
-\frac{P_n(t+h) - P_n(t)}{h} = -\lambda P_n(t) + \lambda P_{n-1}(t) + \frac{o(h)}{h}
-\end{equation}
-Taking the limit as $h \to 0$ yields the fundamental differential-difference equation:
-\begin{equation}
-\frac{d P_n(t)}{dt} + \lambda P_n(t) = \lambda P_{n-1}(t), \quad n = 1, 2, 3, \dots
-\end{equation}
-To solve this linear first-order differential equation, we multiply by the integrating factor $e^{\lambda t}$:
-\begin{equation}
-e^{\lambda t} \frac{d P_n(t)}{dt} + \lambda e^{\lambda t} P_n(t) = \lambda e^{\lambda t} P_{n-1}(t) \implies \frac{d}{dt} \left[ e^{\lambda t} P_n(t) \right] = \lambda e^{\lambda t} P_{n-1}(t)
-\end{equation}
-
-We now solve for $P_n(t)$ by mathematical induction:
-\begin{itemize}
-    \item \textbf{Base Case ($n = 1$)}: Since $P_0(t) = e^{-\lambda t}$:
-    \begin{equation}
-    \frac{d}{dt} \left[ e^{\lambda t} P_1(t) \right] = \lambda e^{\lambda t} e^{-\lambda t} = \lambda
-    \end{equation}
-    Integrating both sides with initial condition $P_1(0) = 0$:
-    \begin{equation}
-    e^{\lambda t} P_1(t) = \lambda t \implies P_1(t) = (\lambda t) e^{-\lambda t}
-    \end{equation}
-    \item \textbf{Induction Step}: Assume that $P_{n-1}(t) = \frac{(\lambda t)^{n-1}}{(n-1)!} e^{-\lambda t}$ holds for $n-1$. Then:
-    \begin{equation}
-    \frac{d}{dt} \left[ e^{\lambda t} P_n(t) \right] = \lambda e^{\lambda t} \left[ \frac{(\lambda t)^{n-1}}{(n-1)!} e^{-\lambda t} \right] = \frac{\lambda^n t^{n-1}}{(n-1)!}
-    \end{equation}
-    Integrating both sides with $P_n(0) = 0$:
-    \begin{equation}
-    e^{\lambda t} P_n(t) = \int_0^t \frac{\lambda^n s^{n-1}}{(n-1)!} ds = \frac{\lambda^n t^n}{n!}
-    \end{equation}
-    Dividing by $e^{\lambda t}$ yields the general solution:
-    \begin{equation}
-    P_n(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t}, \quad n = 0, 1, 2, \dots
-    \end{equation}
-\end{itemize}
-For a fixed observation window of unit time $t=1$, the random variable $A = N(1)$ represents the total number of arrivals, whose probability mass function is the classical \textbf{Poisson distribution}:
-\begin{equation}
-P(A = n) = \frac{\lambda^n e^{-\lambda}}{n!}, \quad n = 0, 1, 2, \dots
-\end{equation}
-
-\subsection{Derivation of the Exponential Inter-Arrival Distribution}
-Let $T_1$ denote the waiting time until the first event of $\{N(t), t \ge 0\}$, and for $i \ge 2$ let $T_i$ denote the elapsed time between the $(i-1)$-th and $i$-th arrivals. Notice that $\{T_1 > t\}$ occurs if and only if zero arrivals occur in $[0, t]$:
-\begin{equation}
-P(T_1 > t) = P(N(t) = 0) = P_0(t) = e^{-\lambda t}, \quad t \ge 0
-\end{equation}
-Consequently, the cumulative distribution function (CDF) and probability density function (PDF) of $T_1$ are:
-\begin{equation}
-F_{T_1}(t) = P(T_1 \le t) = 1 - e^{-\lambda t}, \qquad f_{T_1}(t) = \frac{d}{dt} F_{T_1}(t) = \lambda e^{-\lambda t}, \quad t \ge 0
-\end{equation}
-By the stationary and independent increments postulates, conditioning on the arrival epoch of the $(i-1)$-th customer resets the process identically, establishing that the inter-arrival times $T_1, T_2, \dots$ are i.i.d. $\text{Exponential}(\lambda)$ random variables with $\mathbb{E}[T_i] = \frac{1}{\lambda}$ and $\text{Var}(T_i) = \frac{1}{\lambda^2}$ \cite{ross2014}.
-
-\subsection{Kendall's Notation and the Memoryless (Markov) Property}
-In standard queueing taxonomy \cite{gross2008}, a queueing system is classified under \textbf{Kendall's notation} $A/B/c/K/N/D$, where $A$ is the arrival process ($M$: Markovian/Poisson), $B$ is the service time distribution ($M$: Exponential), $c$ is the number of parallel servers ($1$), $K$ is system capacity ($\infty$), $N$ is calling population size ($\infty$), and $D$ is service discipline ($\text{FCFS}$). Thus $M/M/1$ denotes $M/M/1/\infty/\infty/\text{FCFS}$.
-
-This model relies on the unique \textbf{memoryless property} of the exponential distribution: for any $T \sim \text{Exponential}(r)$ and $s, t \ge 0$,
-\begin{equation}
-P(T > s + t \mid T > s) = \frac{P(T > s + t)}{P(T > s)} = \frac{e^{-r(s+t)}}{e^{-rs}} = e^{-rt} = P(T > t)
-\end{equation}
-Because remaining inter-arrival and service times do not depend on their elapsed durations, future transitions of the queue occupancy $\{X(t), t \ge 0\}$ depend solely on the current state $X(t) = n$, making $\{X(t), t \ge 0\}$ a continuous-time Markov chain (CTMC) birth-death process.
-
-% ========================================================
-\section{Mathematical Modeling of the M/M/1 Queue with Balking}
+\section{Stochastic Foundations and Queueing Model}
 \label{sec:modeling}
 % ========================================================
 
-\subsection{Model Assumptions}
-Consider a single-server Markovian queueing system governed by nine formal structural assumptions \cite{haight1957,ammar2025,gross2008}:
-\begin{enumerate}
-    \item \textbf{Potential Arrival Process}: Customers arrive sequentially according to a homogeneous Poisson process $\{N(t), t \ge 0\}$ with constant baseline rate $\lambda > 0$ (equivalently, i.i.d. $\text{Exponential}(\lambda)$ inter-arrival times).
-    \item \textbf{State-Dependent Balking Mechanism}: An arriving customer observes the current system occupancy $X(t) = n$ (including the customer in service) and joins with probability
-    \begin{equation}
-    b_n = \frac{1}{n+1}, \quad n = 0, 1, 2, \dots
-    \end{equation}
-    (equivalently denoted $\beta_n$ in \cite{ammar2025}), or \textbf{balks} (departs immediately without service) with complementary probability $1 - b_n = \frac{n}{n+1}$.
-    \item \textbf{Effective State-Dependent Arrival Rate}: Thinning the potential Poisson stream by $b_n$ gives state-dependent birth rates
-    \begin{equation}
-    \lambda_n = \lambda b_n = \frac{\lambda}{n+1}, \quad n = 0, 1, 2, \dots
-    \end{equation}
-    \item \textbf{Service Process}: Service times are i.i.d. $\text{Exponential}(\mu)$ random variables with constant service rate $\mu_n = \mu > 0$ whenever $n \ge 1$.
-    \item \textbf{Arrival--Service Independence}: Potential inter-arrival times and service durations are mutually independent stochastic sequences.
-    \item \textbf{Single Server}: Exactly $c = 1$ server processes customers sequentially.
-    \item \textbf{Infinite Waiting Capacity}: There is no physical buffer limit ($K = \infty$); departures prior to service occur strictly from customer balking.
-    \item \textbf{Infinite Calling Population \& FCFS Discipline}: Potential arrivals originate from an infinite source ($N = \infty$) and accepted customers are served on a First-Come, First-Served (FCFS) basis.
-    \item \textbf{Steady-State Regime}: The system operates long enough to reach statistical equilibrium, where transient probabilities converge to time-invariant steady-state values $P_n = \lim_{t \to \infty} p_n(t)$.
-\end{enumerate}
+\subsection{Poisson Potential Arrivals and Exponential Inter-Arrivals}
+Following Ross~\cite{ross2014} and our mid-semester development, potential customer arrivals up to time $t$ are modeled by a homogeneous Poisson counting process $\{N(t), t \ge 0\}$ with constant rate $\lambda > 0$, governed by five postulates: (1)~$N(0)=0$; (2)~independent increments on disjoint intervals; (3)~stationary increments depending only on duration $h$; (4)~orderliness $P(N(t+h)-N(t)=1) = \lambda h + o(h)$; and (5)~absence of simultaneous arrivals $P(N(t+h)-N(t)\ge 2) = o(h)$ as $h\to 0$ (which implies zero-arrival probability $1-\lambda h+o(h)$). Solving the resulting rate equations over $[0,t]$ yields the classical Poisson distribution \cite{ross2014}:
+\begin{equation}
+P(N(t) = n) = \frac{(\lambda t)^n e^{-\lambda t}}{n!}, \quad n = 0, 1, 2, \dots
+\end{equation}
+Because zero arrivals occur in $[0,t]$ if and only if the first inter-arrival time exceeds $t$, $P(T_1 > t) = P(N(t)=0) = e^{-\lambda t}$, showing that inter-arrival times are i.i.d.\ $\text{Exponential}(\lambda)$ with mean $1/\lambda$ \cite{ross2014}. Together with exponential service durations, the memoryless property ensures the queue occupancy $\{X(t), t \ge 0\}$ evolves as a continuous-time birth-death Markov process \cite{ross2014,gross2008}.
 
-\subsection{State Transition Diagram, Forward Equations, and Balance Equations}
-Let $\{X(t), t \ge 0\}$ denote the number of customers present in the queueing system at time $t$, with transient state probability $p_n(t) = P(X(t) = n)$. The system state evolves as a continuous-time birth-death process on state space $S = \{0, 1, 2, \dots\}$, as illustrated in Figure~\ref{fig:state_diagram}.
+\subsection{Model Assumptions and State-Transition Diagram}
+Following Gross et al.~\cite{gross2008}, Haight~\cite{haight1957}, and Ammar et al.~\cite{ammar2025}, the single-server $M/M/1$ queue with balking satisfies:
+(1)~Poisson potential arrivals $\{N(t), t \ge 0\}$ at rate $\lambda > 0$;
+(2)~state-dependent joining probability $b_n = \frac{1}{n+1}$ (equivalently denoted $\beta_n$ in \cite{ammar2025}) and complementary balking probability $1 - b_n = \frac{n}{n+1}$ upon observing occupancy $X(t)=n$;
+(3)~effective arrival rate $\lambda_n = \lambda b_n = \frac{\lambda}{n+1}$;
+(4)~i.i.d.\ $\text{Exponential}(\mu)$ service times with constant rate $\mu_n = \mu > 0$ for $n \ge 1$;
+(5)~mutual independence between arrivals and service;
+(6)~a single server;
+(7)~infinite waiting space;
+(8)~infinite calling population with First-Come, First-Served (FCFS) discipline; and
+(9)~operation in the steady-state regime. The resulting birth-death state transitions appear in Figure~\ref{fig:state_diagram}.
 
 \begin{figure}[H]
 \centering
@@ -319,70 +177,17 @@ Let $\{X(t), t \ge 0\}$ denote the number of customers present in the queueing s
 \label{fig:state_diagram}
 \end{figure}
 
-Over an infinitesimal interval $[t, t+h]$, the transient state probabilities $p_n(t) = P(X(t)=n)$ satisfy the \textbf{Kolmogorov forward differential-difference equations}:
-\begin{align}
-\frac{d p_0(t)}{dt} &= \mu p_1(t) - \lambda_0 p_0(t) \\
-\frac{d p_n(t)}{dt} &= \lambda_{n-1} p_{n-1}(t) + \mu p_{n+1}(t) - (\lambda_n + \mu) p_n(t), \quad n \ge 1
-\end{align}
-Passing to steady state ($t \to \infty$), where $\lim_{t \to \infty} p_n(t) = P_n$ and $\frac{d p_n(t)}{dt} \to 0$, yields the global balance equations $\mu P_1 = \lambda_0 P_0$ and $(\lambda_n + \mu) P_n = \lambda_{n-1} P_{n-1} + \mu P_{n+1}$. By induction across adjacent cuts between states $n$ and $n+1$, these reduce to the \textbf{detailed balance equations}:
+\subsection{Forward Equations, Stationary Distribution, and Stability}
+Following Gross et al.~\cite{gross2008} and our mid-semester formulation, let $p_n(t) = P(X(t)=n)$. Balancing probability flow into and out of each state gives $\frac{d p_0(t)}{dt} = \mu p_1(t) - \lambda_0 p_0(t)$ and $\frac{d p_n(t)}{dt} = \lambda_{n-1} p_{n-1}(t) + \mu p_{n+1}(t) - (\lambda_n + \mu) p_n(t)$ for $n \ge 1$. At stationarity ($\lim_{t\to\infty} p_n(t) = P_n$ with $\frac{dp_n(t)}{dt} = 0$), rate-in equals rate-out across adjacent cuts gives the \textbf{stationary balance equations}:
 \begin{equation}
-\lambda_n P_n = \mu P_{n+1} \implies \frac{\lambda}{n+1} P_n = \mu P_{n+1}, \quad n = 0, 1, 2, \dots
+\lambda_n P_n = \mu P_{n+1} \implies P_{n+1} = \frac{\rho}{n+1} P_n \implies P_n = P_0 \frac{\rho^n}{n!}, \quad \rho = \frac{\lambda}{\mu}
 \end{equation}
-Solving for $P_{n+1}$ in terms of $P_n$:
+Normalizing via $\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho = 1$ yields $P_0 = e^{-\rho}$ and hence the exact stationary Poisson occupancy distribution \cite{gross2008,ammar2025}:
 \begin{equation}
-P_{n+1} = \frac{\lambda}{\mu (n+1)} P_n = \frac{\rho}{n+1} P_n
+P_n = P(X = n) = \frac{e^{-\rho} \rho^n}{n!}, \quad n = 0, 1, 2, \dots \qquad (X \sim \text{Poisson}(\rho)).
 \end{equation}
-where $\rho = \lambda / \mu$ is the baseline traffic intensity. Applying this relationship recursively from $n=0$:
-\begin{align}
-P_1 &= \rho P_0 \nonumber \\
-P_2 &= \frac{\rho}{2} P_1 = \frac{\rho^2}{2!} P_0 \nonumber \\
-P_3 &= \frac{\rho}{3} P_2 = \frac{\rho^3}{3!} P_0 \nonumber \\
-&\;\;\vdots \nonumber \\
-P_n &= P_0 \frac{\rho^n}{n!}, \quad n = 0, 1, 2, \dots
-\end{align}
 
-\subsection{Normalization and Steady-State Poisson Distribution}
-To determine $P_0$, we apply the law of total probability:
-\begin{equation}
-\sum_{n=0}^\infty P_n = 1 \implies P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = 1
-\end{equation}
-Recognizing that $\sum_{n=0}^\infty \frac{\rho^n}{n!} = e^\rho$ via the Maclaurin series expansion of the exponential function:
-\begin{equation}
-P_0 e^\rho = 1 \implies P_0 = e^{-\rho}
-\end{equation}
-Substituting $P_0$ back yields the explicit steady-state distribution of customer occupancy:
-\begin{equation}
-P_n = \frac{e^{-\rho} \rho^n}{n!}, \quad n = 0, 1, 2, \dots
-\end{equation}
-which is identically a \textbf{Poisson distribution with parameter $\rho = \lambda/\mu$}.
-
-\subsection{Stationarity and Proof of Unconditional Stability}
-Before analyzing the series condition, we define the two fundamental asymptotic properties of a queueing process $\{X(t), t \ge 0\}$:
-\begin{itemize}
-    \item \textbf{What it means for a system to be Stationary}: A queueing system is \textbf{stationary} (in steady state) if the transient probability $p_n(t) = P(X(t) = n)$ of observing $n$ customers at time $t$ settles to a time-invariant equilibrium distribution $\lim_{t \to \infty} p_n(t) = P_n$ for all $n \ge 0$, where the sequence $\{P_n\}_{n=0}^\infty$ forms a valid probability distribution summing to unity ($\sum_{n=0}^\infty P_n = 1$) and satisfies the rate-in equals rate-out balance equations.
-    \item \textbf{What it means for a system to be Stable}: A queueing system is \textbf{stable} if customer occupancy does not grow unboundedly over time. Mathematically, stability requires: (i) the empty-system probability is strictly positive ($P_0 > 0$, ensuring the server clears its backlog infinitely often rather than saturating permanently), (ii) the normalization sum converges to a finite value ($\sum_{n=0}^\infty P_n / P_0 < \infty$), and (iii) the long-run expected number of customers in the system $L = \mathbb{E}[X] = \sum_{n=0}^\infty n P_n$ is strictly finite ($L < \infty$).
-\end{itemize}
-
-In a standard patient $M/M/1$ queue without balking, the arrival rate remains a constant $\lambda$. The steady-state probabilities follow a geometric progression:
-\begin{equation}
-\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \rho^n
-\end{equation}
-This geometric series converges if and only if $\rho < 1$. When $\rho \ge 1$, the sum diverges to infinity, yielding $P_0 = 0$ and $L = \infty$: the queue backlog explodes without bound and no stationary distribution exists.
-
-In sharp contrast, for the $M/M/1$ queue with joining probability $b_n = \frac{1}{n+1}$:
-\begin{enumerate}
-    \item The normalizing probability series is governed by:
-    \begin{equation}
-    \sum_{n=0}^\infty \frac{\rho^n}{n!} = e^\rho
-    \end{equation}
-    By the ratio test of calculus, $\lim_{n \to \infty} \frac{\lambda_n}{\mu} = \lim_{n \to \infty} \frac{\rho}{n+1} = 0 < 1$ (which drops strictly below unity once $n > \rho - 1$), so the radius of convergence of $e^\rho$ is \textbf{infinite} ($R = \infty$). Therefore, the sum converges to a finite real number for \textbf{every finite value of $\rho \in (0, \infty)$}, guaranteeing that a unique stationary distribution exists for all $\rho < \infty$.
-    \item The empty-system probability $P_0 = e^{-\rho}$ is strictly positive and non-zero for all $\rho < \infty$, so the system regularly empties and never saturates permanently.
-    \item The expected number of customers in the system $L$ is strictly finite:
-    \begin{equation}
-    L = \mathbb{E}[X] = \sum_{n=0}^\infty n P_n = \sum_{n=1}^\infty n \frac{e^{-\rho} \rho^n}{n!} = \rho e^{-\rho} \sum_{n=1}^\infty \frac{\rho^{n-1}}{(n-1)!} = \rho e^{-\rho} e^\rho = \rho < \infty
-    \end{equation}
-\end{enumerate}
-Consequently, the system is \textbf{stationary and unconditionally stable for all finite traffic intensities $\rho < \infty$}. Even when the nominal arrival rate far exceeds the service rate ($\lambda \gg \mu$), customer reluctance to join long lines acts as an automatic negative feedback mechanism that naturally caps queue growth, preventing congestion collapse.
+\textbf{What Stationarity and Stability Mean}: A queueing system is \textbf{stationary} when $p_n(t) \to P_n$ converges to a time-invariant distribution satisfying flow balance with $\sum_{n=0}^\infty P_n = 1$, and \textbf{stable} when occupancy does not grow unboundedly ($P_0 > 0$, finite normalizing sum, and finite mean backlog $L = \mathbb{E}[X] < \infty$). Whereas a patient $M/M/1$ queue forms a geometric series $\sum \rho^n$ converging only for $\rho < 1$, balking forces $\lim_{n\to\infty} \frac{\lambda_n}{\mu} = \lim_{n\to\infty} \frac{\rho}{n+1} = 0 < 1$, producing the exponential series $\sum \frac{\rho^n}{n!} = e^\rho$ with infinite radius of convergence ($R = \infty$), $P_0 = e^{-\rho} > 0$, and $L = \mathbb{E}[X] = \rho < \infty$ \cite{gross2008,ammar2025}. Hence the system is \textbf{stationary and unconditionally stable for all finite $\rho < \infty$}.
 
 % ========================================================
 \section{Parameter Estimation Paradigms}
@@ -402,7 +207,7 @@ Setting the first derivative with respect to $\rho$ to zero yields the critical 
 \begin{equation}
 \ell'(\rho) = -n + \frac{y}{\rho} = 0 \implies \hat{\rho}_{\text{MLE}} = \frac{y}{n} = \bar{x}
 \end{equation}
-To verify optimality \cite{casella2002}, the second derivative satisfies
+To verify optimality \cite{ross2014}, the second derivative satisfies
 \begin{equation}
 \ell''(\rho) = -\frac{y}{\rho^2} < 0 \quad \text{whenever } y = \sum_{i=1}^n x_i > 0,
 \end{equation}
@@ -459,29 +264,22 @@ Rather than assuming known parametric forms, machine learning algorithms estimat
 \label{sec:results}
 % ========================================================
 
-\subsection{Convergence of Classical MLE}
-Figure~\ref{fig:mle_conv} displays the Mean Squared Error (MSE) trajectory of the MLE across traffic intensities $\rho \in \{0.2, 0.5, 0.8\}$ as sample size $n$ increases from 10 to 200.
-
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{figures/fig1_mle_convergence.png}
-    \caption{Maximum Likelihood Estimator (MLE) MSE convergence across sample sizes.}
-    \label{fig:mle_conv}
+    \begin{subfigure}[b]{0.47\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig1_mle_convergence.png}
+        \caption{Classical MLE $\mathcal{O}(1/n)$ convergence.}
+        \label{fig:mle_conv}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig2_bayesian_loss_functions.png}
+        \caption{Bayesian Gamma(1,1) SELF vs.\ PLF ($\rho = 0.2$).}
+        \label{fig:bayes_loss}
+    \end{subfigure}
+    \caption{Baseline estimator scaling and Bayesian loss trade-offs: (a) MLE MSE decreases monotonically as $\rho/n$; (b) PLF maintains a positive safety bias against underestimation relative to SELF.}
 \end{figure}
-
-The empirical MSE scales strictly as $\mathcal{O}(1/n)$, confirming the theoretical variance $\text{Var}(\bar{x}) = \rho/n$. At $\rho=0.8$, the error is four times higher than at $\rho=0.2$, reflecting the expanded Poisson dispersion under heavy traffic.
-
-\subsection{Bayesian Loss Function Comparison: SELF vs. PLF}
-Figure~\ref{fig:bayes_loss} demonstrates the fundamental distinction between symmetric SELF and asymmetric PLF penalties for the Gamma(1,1) prior at $\rho = 0.2$.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth]{figures/fig2_bayesian_loss_functions.png}
-    \caption{Bayesian Gamma(1,1) prior estimation under SELF vs. PLF at $\rho = 0.2$: MSE (left) and Estimation Bias (right).}
-    \label{fig:bayes_loss}
-\end{figure}
-
-While SELF achieves lower MSE across all sample sizes (e.g., $0.0216$ vs. $0.0297$ at $n=10$), PLF introduces a deliberate positive bias at small sample sizes ($+0.1136$, yielding mean estimate $0.3136$ at $n=10$, compared to $+0.0721$ under SELF). This intentional conservatism ensures that service providers never underestimate queue congestion in risk-sensitive environments.
+The empirical MLE MSE scales strictly as $\mathcal{O}(1/n)$, matching $\text{Var}(\bar{x}) = \rho/n$, while under Gamma(1,1) at $\rho=0.2, n=10$, SELF achieves lower MSE ($0.0216$ vs.\ $0.0297$) whereas PLF adds a deliberate precautionary bias ($+0.1136$ vs.\ $+0.0721$).
 
 \subsection{Graphical Contrast of Three Priors and Two Loss Functions}
 A central methodological question in Bayesian queueing analysis is why multiple prior families and multiple loss functions are necessary rather than relying on a single specification. Figure~\ref{fig:priors_loss} and Table~\ref{tab:bayes_priors_summary} contrast all three prior families—objective Jeffreys, conjugate Gamma, and heavy-tailed Inverted Beta—under both SELF and PLF in the challenging small-sample regime ($n = 10$).
@@ -594,20 +392,27 @@ Figure~\ref{fig:scaling_feat} illustrates how machine learning estimation errors
 
 The Random Forest assigns 97.6\% of total split importance to Mean Queue Length ($\bar{x}$), while allocating the remaining 2.4\% across higher-order distributional and temporal signals—specifically Skewness Proxy (0.9\%), Lag-1 Autocorrelation (0.4\%), Max Queue Length (0.3\%), and State Difference Variance (0.2\%)—which supply the non-linear adjustments around $\bar{x}$ that reduce MSE below linear and first-moment baselines.
 
-\subsection{Predictive Distribution and Robustness Stress Testing}
-Figure~\ref{fig:pred_dist} shows the predictive queue distribution, while Figure~\ref{fig:robustness} summarizes model performance under Poisson measurement noise ($\lambda_{\text{noise}} \in \{0.1, 0.3, 0.5\}$) and customer balking shifts (10\% to 30\%).
-
+\subsection{Predictive Distribution, Robustness Stress Testing, and Latency}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{figures/fig6_predictive_distribution.png}
-    \caption{Simulated vs. ML-predicted queue occupancy distribution ($\rho = 0.8$).}
-    \label{fig:pred_dist}
+    \begin{subfigure}[b]{0.47\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig6_predictive_distribution.png}
+        \caption{Predicted vs.\ empirical occupancy ($\rho = 0.8$).}
+        \label{fig:pred_dist}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig8_computational_efficiency.png}
+        \caption{Batch runtime across sample sizes.}
+        \label{fig:runtime}
+    \end{subfigure}
+    \caption{Operational validation: (a) ML-predicted queue distribution matches simulated $\text{Poisson}(0.8)$ occupancy; (b) Sub-millisecond execution of MLE, ML, and analytic Bayes vs.\ numerical quadrature.}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig7_robustness_analysis.png}
-    \caption{Robustness analysis under Poisson measurement noise and balking shifts ($\rho = 0.5, n = 100$). Classical MLE is explicitly compared against Bayesian SELF and machine learning regressors.}
+    \includegraphics[width=0.82\textwidth]{figures/fig7_robustness_analysis.png}
+    \caption{Robustness analysis under Poisson measurement noise ($\lambda_{\text{noise}} \in \{0.1, 0.3, 0.5\}$) and balking shifts (10\%--30\%) at $\rho = 0.5, n = 100$.}
     \label{fig:robustness}
 \end{figure}
 
@@ -619,7 +424,7 @@ In sharp contrast, data-driven machine learning models exhibit exceptional resil
 To rigorously validate our research findings against the primary literature, we directly compare the empirical results obtained from our $5,000$-replication Monte Carlo simulation suite against the published findings in Ammar, Das, and Al Harbi (2025).
 
 \subsubsection{1. Classical Maximum Likelihood Estimation Replication}
-Table~\ref{tab:paper_vs_sim_mle} contrasts the point estimates and Mean Squared Errors reported in Table~1 of the core paper against our independent simulation results across all 15 experimental conditions ($n \in \{10, 20, 50, 100, 200\}$ and $\rho \in \{0.2, 0.5, 0.8\}$).
+Table~\ref{tab:paper_vs_sim_mle} contrasts the point estimates and Mean Squared Errors reported in Table~1 of the core paper against our independent simulation results across all 15 experimental configurations ($n \in \{10, 20, 50, 100, 200\}$, $\rho \in \{0.2, 0.5, 0.8\}$).
 
 \begin{table}[H]
 \centering
@@ -688,17 +493,7 @@ Figure~\ref{fig:paper_vs_sim} visually synthesizes this comparison:
     \item \textbf{Panel (b)}: Confirms the core thesis of the paper: machine learning models operating strictly on observable queue sequences consistently outperform classical MLE and Bayesian baselines. In both the paper and our simulation, deep Neural Networks and Random Forests achieve the lowest Mean Squared Error.
 \end{itemize}
 
-\subsection{Computational Efficiency Benchmarking}
-Figure~\ref{fig:runtime} displays the computational latency required to generate 1,000 parameter predictions across sample sizes $n \in \{50, 100, 200\}$.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\textwidth]{figures/fig8_computational_efficiency.png}
-    \caption{Computational runtime across estimation paradigms.}
-    \label{fig:runtime}
-\end{figure}
-
-Classical MLE and analytical Bayesian Gamma updates require $< 0.3\text{ ms}$, while Neural Network inference executes in $0.05\text{ ms}$ per batch. Non-conjugate Bayesian quadrature (Inverted Beta) takes approximately $1.9\text{ seconds}$, underscoring the efficiency advantage of ML models for real-time control.
+Concluding the latency comparison in Figure~\ref{fig:runtime}, Classical MLE ($0.019\text{ ms}$) and analytical Bayesian Gamma updates ($0.29\text{ ms}$) execute sub-millisecond per $1,000$-batch at $n=200$, Neural Network inference runs in $0.051\text{ ms}$, and Random Forest runs in $0.536\text{ ms}$, whereas numerical quadrature for Inverted Beta requires $1.91\text{ seconds}$.
 
 % ========================================================
 \section{Discussion: The Accuracy--Interpretability Trade-off}
@@ -736,7 +531,7 @@ This project delivered a comprehensive comparative study of classical, Bayesian,
 
 \textbf{Verification of Project Objectives (Section~1.2)}:
 \begin{itemize}
-    \item \textit{Objective 1 (Mathematical Formulation \& Stability)}: Met in Section~\ref{sec:modeling} via Poisson axioms, state transition modeling, stationary balance derivation, and formal stability and stationarity proof ($\rho < \infty$).
+    \item \textit{Objective 1 (Mathematical Formulation \& Stability)}: Met in Section~\ref{sec:modeling} via Poisson postulates \cite{ross2014}, birth-death flow balance \cite{gross2008}, stationary $\text{Poisson}(\rho)$ derivation, and formal stability proof ($\rho < \infty$).
     \item \textit{Objective 2 (Multi-Paradigm Estimators)}: Met in Section~\ref{sec:estimators} for Classical MLE, Bayesian priors (Gamma, Jeffreys, Inverted Beta under SELF/PLF plus posterior predictive distributions), and supervised ML models.
     \item \textit{Objective 3 (Monte Carlo Benchmarks)}: Met in Section~\ref{sec:results} across MSE (Figures~\ref{fig:mle_conv}, \ref{fig:priors_loss}, \ref{fig:ml_comp}), estimation bias (Figures~\ref{fig:bayes_loss}, \ref{fig:priors_loss}, \ref{fig:ci_coverage}), 95\% CI/CrI coverage and interval widths (Figure~\ref{fig:ci_coverage}, Table~\ref{tab:mse_bias_coverage}), sensor noise and balking robustness (Figure~\ref{fig:robustness}), and execution runtime (Figure~\ref{fig:runtime}).
     \item \textit{Objective 4 (Engineering Decision Matrix)}: Met in Section~\ref{sec:discussion} and the guidelines below.
@@ -765,7 +560,6 @@ While this study provides a comprehensive benchmark for stationary $M/M/1$ queue
 \begin{thebibliography}{99}
 \bibitem{ammar2025} Ammar, S. I., Das, D., \& Al Harbi, Y. F. (2025). Classical Bayesian, and Machine Learning Approaches for Traffic Intensity Estimation in M/M/1 Queues with Balking. \textit{Applied Soft Computing}, ASOC 114495.
 \bibitem{baron2024} Baron, O., Krass, D., Sherzer, E., \& Senderovich, A. (2024). Supervised machine learning for solving the GI/GI/1 queue. \textit{INFORMS Journal on Computing}.
-\bibitem{casella2002} Casella, G., \& Berger, R. L. (2002). \textit{Statistical Inference} (2nd ed.). Duxbury Press.
 \bibitem{clarke1957} Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue. \textit{The Annals of Mathematical Statistics}, 28(4), 1036--1040.
 \bibitem{gross2008} Gross, D., Shortle, J. F., Thompson, J. M., \& Harris, C. M. (2008). \textit{Fundamentals of Queueing Theory} (4th ed.). John Wiley \& Sons.
 \bibitem{haight1957} Haight, F. A. (1957). Queueing with balking. \textit{Biometrika}, 44(3/4), 360--369.
@@ -779,7 +573,7 @@ While this study provides a comprehensive benchmark for stationary $M/M/1$ queue
 \section{Complete Paper vs. Simulation Contrast (Paper Tables 1--16)}
 \label{app:paper_tables}
 % ========================================================
-This appendix systematically reproduces every numerical table published in Ammar, Das, and Al Harbi (2025) (Tables~1--16) alongside our independent Python Monte Carlo and machine learning simulation results. Complete script-to-table provenance is documented separately in \texttt{TABLE\_GENERATION\_GUIDE.md}. Figures~\ref{fig:app_bayes} and~\ref{fig:app_ml} summarize these comparisons visually.
+This appendix systematically reproduces every numerical table published in Ammar, Das, and Al Harbi (2025) (Tables~1--16) alongside our independent Python Monte Carlo and machine learning simulation results. Full script-to-table provenance appears in \texttt{TABLE\_GENERATION\_GUIDE.md}, and Figures~\ref{fig:app_bayes}--\ref{fig:app_ml} summarize these comparisons visually.
 
 \subsection{Classical MLE and Bayesian Priors (Paper Tables 1--9)}
 
