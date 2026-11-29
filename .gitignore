@@ -1,0 +1,38 @@
+# Virtual environments (both directories and symlinks)
+venv
+venv/
+.venv
+.venv/
+env/
+ENV/
+
+# Python cache / build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Standalone compiler binaries (e.g., tectonic ~60MB binary)
+bin/
+
+# LaTeX intermediate & build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.xdv
+*.bbl
+*.blg
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

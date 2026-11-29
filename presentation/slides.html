@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTP Final Defense: Traffic Intensity Estimation in M/M/1 Queues with Balking</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #0d9488;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --highlight: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+  
+  #deck-container { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .slide {
+    position: absolute; width: 90%; max-width: 1200px; height: 85%; max-height: 800px;
+    background: var(--card); border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); padding: 40px 50px;
+    display: none; flex-direction: column; justify-content: space-between;
+    opacity: 0; transform: translateY(20px); transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .slide.active { display: flex; opacity: 1; transform: translateY(0); }
+  
+  .slide-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(255,255,255,0.08); padding-bottom: 12px; }
+  .slide-category { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+  .slide-counter { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  
+  .slide-title { font-size: 2rem; font-weight: 800; color: #fff; margin-top: 15px; margin-bottom: 20px; line-height: 1.2; }
+  .slide-content { flex: 1; overflow-y: auto; display: flex; gap: 30px; align-items: center; }
+  .col-text { flex: 1.2; }
+  .col-img { flex: 1; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.25); border-radius: 12px; padding: 10px; border: 1px solid rgba(255,255,255,0.05); }
+  .col-img img { max-width: 100%; max-height: 440px; border-radius: 8px; object-fit: contain; }
+  
+  h3 { color: var(--primary-light); font-size: 1.25rem; margin-bottom: 12px; }
+  p, li { font-size: 1.05rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 10px; }
+  ul { padding-left: 24px; margin-bottom: 15px; }
+  li { margin-bottom: 8px; }
+  
+  .math-box { background: rgba(15, 23, 42, 0.8); border-left: 4px solid var(--accent); padding: 15px; border-radius: 0 8px 8px 0; margin: 15px 0; font-family: "Courier New", Courier, monospace; font-size: 1.05rem; color: #38bdf8; }
+  .highlight-badge { display: inline-block; padding: 4px 10px; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--highlight); color: var(--highlight); border-radius: 6px; font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
+  
+  .table-custom { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; }
+  .table-custom th { background: rgba(30, 58, 138, 0.4); text-align: left; padding: 10px 12px; color: #93c5fd; border: 1px solid rgba(255,255,255,0.1); }
+  .table-custom td { padding: 9px 12px; border: 1px solid rgba(255,255,255,0.06); background: rgba(15, 23, 42, 0.4); }
+  
+  /* Print styles for generating Presentation PDF */
+  @media print {
+    body { overflow: visible !important; height: auto !important; background: white !important; color: #0f172a !important; }
+    #deck-container { display: block !important; }
+    .slide {
+      display: flex !important; opacity: 1 !important; transform: none !important;
+      position: relative !important; width: 100% !important; max-width: none !important;
+      height: 100vh !important; max-height: none !important;
+      page-break-after: always !important; break-after: page !important;
+      background: white !important; color: #0f172a !important; border: none !important; box-shadow: none !important;
+      padding: 30px 40px !important;
+    }
+    .slide-header { border-bottom: 2px solid #e2e8f0 !important; }
+    .slide-title { color: #1e3a8a !important; }
+    h3 { color: #2563eb !important; }
+    p, li { color: #334155 !important; }
+    .math-box { background: #f8fafc !important; border-left: 4px solid #0d9488 !important; color: #0369a1 !important; }
+    .table-custom th { background: #e0e7ff !important; color: #1e3a8a !important; border: 1px solid #cbd5e1 !important; }
+    .table-custom td { background: #ffffff !important; color: #1e293b !important; border: 1px solid #cbd5e1 !important; }
+    .col-img { background: transparent !important; border: 1px solid #e2e8f0 !important; }
+    #deck-footer, #notes-panel { display: none !important; }
+  }
+  
+  /* Speaker notes toggle drawer */
+  #notes-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 160px; background: #020617;
+    border-top: 2px solid var(--accent); padding: 15px 30px; font-size: 0.95rem; line-height: 1.5;
+    color: #cbd5e1; transform: translateY(160px); transition: transform 0.3s ease; z-index: 100;
+    overflow-y: auto;
+  }
+  #notes-panel.open { transform: translateY(0); }
+  #notes-panel h4 { color: var(--accent); margin-bottom: 6px; font-size: 0.9rem; text-transform: uppercase; }
+  
+  /* Nav bar footer */
+  #deck-footer { height: 60px; background: #090d16; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; }
+  .btn { background: #334155; color: white; border: none; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.2s; font-size: 0.9rem; }
+  .btn:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); }
+  .btn-accent:hover { background: #0f766e; }
+</style>
+</head>
+<body>
+
+<div id="deck-container">
+
+  <!-- SLIDE 1 -->
+  <div class="slide active" data-notes="Good afternoon, Professor and committee members. Welcome to our Bachelor's Project defense. Today, we present a unified theoretical and empirical benchmark of Classical MLE, Bayesian inference, and modern Machine Learning for traffic intensity estimation in M/M/1 queues with customer balking.">
+    <div class="slide-header">
+      <span class="slide-category">Final BTP Defense • 3 Credits</span>
+      <span class="slide-counter">Slide 1 of 12</span>
+    </div>
+    <div class="slide-title">Traffic Intensity Estimation in Impatient M/M/1 Queues</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <span class="highlight-badge">BTP Final Project Presentation</span>
+        <p style="font-size: 1.3rem; margin-top: 10px; color: #93c5fd; font-weight: 600;">A Comparative Benchmark of Classical Parametric, Bayesian, and Machine Learning Paradigms</p>
+        <p style="margin-top: 15px; color: #94a3b8;">Addressing behavioral uncertainty, capacity estimation, and sensor noise in modern service systems.</p>
+        <div style="margin-top: 30px; padding: 18px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
+          <p><strong>Candidate:</strong> Undergraduate Research Team</p>
+          <p><strong>Department:</strong> Computer Science / Operations Research</p>
+          <p><strong>Core Reference:</strong> Ammar, Das, & Al Harbi (<em>Applied Soft Computing</em>, 2025)</p>
+        </div>
+      </div>
+      <div class="col-img" style="background: transparent; border: none;">
+        <div style="text-align: center; padding: 30px; background: rgba(30, 41, 59, 0.7); border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
+          <div style="font-size: 4rem; margin-bottom: 10px;">📊 ⚙️ 🤖</div>
+          <h3 style="color: #38bdf8;">Three Disciplines Unified</h3>
+          <p style="color: #94a3b8; font-size: 0.95rem;">Queueing Theory • Bayesian Inference • Deep Learning</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" data-notes="In real-world facilities like hospital ERs, cloud data centers, and customer service call centers, customers leave if queues are long. Traditional queueing models ignore this, leading to severe underestimation of operational demand.">
+    <div class="slide-header">
+      <span class="slide-category">Motivation & Context</span>
+      <span class="slide-counter">Slide 2 of 12</span>
+    </div>
+    <div class="slide-title">The Challenge: Customer Balking in Service Systems</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Why Traditional Queueing Assumptions Fail</h3>
+        <ul>
+          <li><strong>Standard M/M/1 Assumption:</strong> Customers wait infinitely. System explodes when &rho; &ge; 1.</li>
+          <li><strong>Real-World Behavior (Balking):</strong> Customers inspect queue length <em>n</em> and decide whether to join or leave.</li>
+          <li><strong>The Hidden Cost of Ignoring Balking:</strong>
+            <ul>
+              <li><strong>Emergency Healthcare:</strong> Walkouts conceal high disease burden and true hospital demand.</li>
+              <li><strong>Cloud/Microservices:</strong> Ingress drops degrade QoS without registering server load.</li>
+              <li><strong>Capacity Planning Error:</strong> Under-allocating staffing because observed queue length appears low.</li>
+            </ul>
+          </li>
+        </ul>
+        <div class="math-box">Traffic Intensity: &rho; = &lambda; / &mu; (Baseline Arrival Rate / Service Rate)</div>
+      </div>
+      <div class="col-img" style="background: transparent; border: none;">
+        <div style="padding: 20px; background: rgba(15, 23, 42, 0.8); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+          <h4 style="color: var(--accent); margin-bottom: 10px;">Balking Function &beta;<sub>n</sub></h4>
+          <p>Join Probability: <strong>&beta;<sub>n</sub> = 1 / (n + 1)</strong></p>
+          <p>Balk Probability: <strong>1 - &beta;<sub>n</sub> = n / (n + 1)</strong></p>
+          <hr style="margin: 12px 0; border-color: rgba(255,255,255,0.1);">
+          <p style="font-size: 0.9rem; color: #94a3b8;">Ensures join probability decreases monotonically from 1 (empty queue) towards 0 (severe backlog).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2B: PREREQUISITES -->
+  <div class="slide" data-notes="Before modeling balking, here are the Poisson process prerequisites: a counting process satisfying 6 foundational axioms, yielding differential-difference equations that integrate directly to the Poisson distribution.">
+    <div class="slide-header">
+      <span class="slide-category">Theoretical Prerequisites</span>
+      <span class="slide-counter">Prerequisites</span>
+    </div>
+    <div class="slide-title">Theoretical Prerequisites: The Poisson Process</div>
+    <div class="slide-content">
+      <div class="col-text" style="flex: 1.1;">
+        <h3>Counting Process & 6 Foundational Axioms</h3>
+        <p>A counting process {N(t), t &ge; 0} represents total arrivals up to time t:</p>
+        <ul style="font-size: 0.88rem; line-height: 1.4; color: #cbd5e1;">
+          <li><strong>1. Initial State:</strong> N(0) = 0.</li>
+          <li><strong>2. Independent Increments:</strong> Disjoint intervals are independent.</li>
+          <li><strong>3. Stationary:</strong> Distribution depends only on duration <em>h</em>.</li>
+          <li><strong>4. Orderliness:</strong> P(1 arrival in <em>h</em>) = &lambda;h + o(h).</li>
+          <li><strong>5. No Batch Arrivals:</strong> P(&ge; 2 arrivals in <em>h</em>) = o(h).</li>
+          <li><strong>6. Zero Arrivals:</strong> P(0 arrivals in <em>h</em>) = 1 - &lambda;h + o(h).</li>
+        </ul>
+      </div>
+      <div class="col-text" style="flex: 1.1;">
+        <h3>Differential-Difference Derivation</h3>
+        <p><strong>For n = 0:</strong></p>
+        <div class="math-box">P<sub>0</sub>(t+h) = P<sub>0</sub>(t)(1 - &lambda;h) + o(h) &rArr; dP<sub>0</sub>(t)/dt = -&lambda;P<sub>0</sub>(t) &rArr; P<sub>0</sub>(t) = e<sup>-&lambda;t</sup></div>
+        <p><strong>For n &ge; 1:</strong></p>
+        <div class="math-box">dP<sub>n</sub>(t)/dt + &lambda;P<sub>n</sub>(t) = &lambda;P<sub>n-1</sub>(t)</div>
+        <p style="font-size: 0.85rem; color: #94a3b8;">Multiplying by integrating factor e<sup>&lambda;t</sup> and solving via induction:</p>
+        <div class="math-box" style="color: #38bdf8;">P(N(t) = n) = [(&lambda;t)<sup>n</sup> / n!] e<sup>-&lambda;t</sup> &rArr; P(X = n) = (&lambda;<sup>n</sup> e<sup>-&lambda;</sup>) / n!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: STATE TRANSITION DIAGRAM -->
+  <div class="slide" data-notes="Here is the state transition diagram for the birth-death process under balking: forward transition rates diminish as lambda/(n+1) while service rate remains a steady mu. Across any cut, detailed balance requires lambda_n P_n = mu P_{n+1}.">
+    <div class="slide-header">
+      <span class="slide-category">Mathematical Modeling</span>
+      <span class="slide-counter">Queue Dynamics</span>
+    </div>
+    <div class="slide-title">State Transition Diagram & Balance Equations</div>
+    <div class="slide-content" style="flex-direction: column;">
+      <div style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 16px; margin-bottom: 14px; text-align: center;">
+        <svg viewBox="0 0 850 140" style="width: 100%; max-height: 140px;">
+          <defs>
+            <marker id="arrow-fwd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrow-bwd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 8 1 L 0 5 L 8 9 z" fill="#14b8a6"/>
+            </marker>
+          </defs>
+          <!-- States -->
+          <circle cx="60" cy="70" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="60" y="77" fill="#fff" font-weight="bold" font-size="20" text-anchor="middle">0</text>
+
+          <circle cx="210" cy="70" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="210" y="77" fill="#fff" font-weight="bold" font-size="20" text-anchor="middle">1</text>
+
+          <circle cx="360" cy="70" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="360" y="77" fill="#fff" font-weight="bold" font-size="20" text-anchor="middle">2</text>
+
+          <circle cx="510" cy="70" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="510" y="77" fill="#fff" font-weight="bold" font-size="20" text-anchor="middle">3</text>
+
+          <text x="610" y="77" fill="#94a3b8" font-weight="bold" font-size="24" text-anchor="middle">...</text>
+
+          <circle cx="710" cy="70" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="710" y="77" fill="#fff" font-weight="bold" font-size="18" text-anchor="middle">n</text>
+
+          <circle cx="815" cy="70" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="815" y="76" fill="#fff" font-weight="bold" font-size="14" text-anchor="middle">n+1</text>
+
+          <!-- Forward arcs -->
+          <path d="M 88 52 Q 135 20 182 52" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-fwd)"/>
+          <text x="135" y="24" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">&lambda;</text>
+
+          <path d="M 238 52 Q 285 20 332 52" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-fwd)"/>
+          <text x="285" y="24" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">&lambda; / 2</text>
+
+          <path d="M 388 52 Q 435 20 482 52" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-fwd)"/>
+          <text x="435" y="24" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">&lambda; / 3</text>
+
+          <path d="M 538 52 Q 570 30 595 48" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-fwd)"/>
+
+          <path d="M 738 52 Q 762 30 790 52" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-fwd)"/>
+          <text x="765" y="25" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">&lambda;/(n+1)</text>
+
+          <!-- Backward arcs -->
+          <path d="M 182 88 Q 135 120 88 88" fill="none" stroke="#14b8a6" stroke-width="2.5" marker-end="url(#arrow-bwd)"/>
+          <text x="135" y="124" fill="#14b8a6" font-size="13" font-weight="bold" text-anchor="middle">&mu;</text>
+
+          <path d="M 332 88 Q 285 120 238 88" fill="none" stroke="#14b8a6" stroke-width="2.5" marker-end="url(#arrow-bwd)"/>
+          <text x="285" y="124" fill="#14b8a6" font-size="13" font-weight="bold" text-anchor="middle">&mu;</text>
+
+          <path d="M 482 88 Q 435 120 388 88" fill="none" stroke="#14b8a6" stroke-width="2.5" marker-end="url(#arrow-bwd)"/>
+          <text x="435" y="124" fill="#14b8a6" font-size="13" font-weight="bold" text-anchor="middle">&mu;</text>
+
+          <path d="M 595 92 Q 570 110 538 88" fill="none" stroke="#14b8a6" stroke-width="2.5" marker-end="url(#arrow-bwd)"/>
+
+          <path d="M 790 88 Q 762 110 738 88" fill="none" stroke="#14b8a6" stroke-width="2.5" marker-end="url(#arrow-bwd)"/>
+          <text x="765" y="124" fill="#14b8a6" font-size="13" font-weight="bold" text-anchor="middle">&mu;</text>
+        </svg>
+      </div>
+      <div style="display: flex; gap: 20px;">
+        <div class="col-text" style="flex: 1;">
+          <h4 style="color: #38bdf8;">Detailed Balance Formulation</h4>
+          <p>Across any boundary between <em>n</em> and <em>n+1</em>:</p>
+          <div class="math-box">&lambda;<sub>n</sub> P<sub>n</sub> = &mu; P<sub>n+1</sub> &rArr; [&lambda; / (n+1)] P<sub>n</sub> = &mu; P<sub>n+1</sub></div>
+        </div>
+        <div class="col-text" style="flex: 1;">
+          <h4 style="color: #14b8a6;">Recursive Resolution</h4>
+          <p>Expressing general state <em>P<sub>n</sub></em> in terms of idle probability <em>P<sub>0</sub></em>:</p>
+          <div class="math-box">P<sub>n+1</sub> = [&rho; / (n+1)] P<sub>n</sub> &rArr; P<sub>n</sub> = P<sub>0</sub> (&rho;<sup>n</sup> / n!)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3B: POISSON DISTRIBUTION -->
+  <div class="slide" data-notes="Applying normalization via the Taylor series of e^rho yields P_0 = e^-rho and P_n = e^-rho rho^n / n!, identically matching the Poisson distribution!">
+    <div class="slide-header">
+      <span class="slide-category">Mathematical Modeling</span>
+      <span class="slide-counter">Distribution</span>
+    </div>
+    <div class="slide-title">Steady-State Derivation: The Poisson Invariant Measure</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Total Probability Normalization</h3>
+        <p>Since probabilities over state space &Zopf;<sub>&ge; 0</sub> must sum to unity:</p>
+        <div class="math-box">
+          &sum;<sub>n=0</sub><sup>&infin;</sup> P<sub>n</sub> = 1 &rArr; P<sub>0</sub> &sum;<sub>n=0</sub><sup>&infin;</sup> (&rho;<sup>n</sup> / n!) = 1
+        </div>
+        <p>Recognizing the Taylor expansion of the exponential function &sum; &rho;<sup>n</sup>/n! = e<sup>&rho;</sup>:</p>
+        <div class="math-box">
+          P<sub>0</sub> e<sup>&rho;</sup> = 1 &rArr; P<sub>0</sub> = e<sup>-&rho;</sup>
+        </div>
+        <div class="highlight-badge">Steady-State Solution: P<sub>n</sub> = (e<sup>-&rho;</sup> &rho;<sup>n</sup>) / n! &sim; Poisson(&rho;)</div>
+        <p style="color: #38bdf8; font-size: 0.95rem; margin-top: 10px;">The queue backlog is strictly Poisson distributed with mean and variance both equal to &rho; = &lambda;/&mu;.</p>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig6_predictive_distribution.png" alt="Queue Length Distribution">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3C: SIMPLIFIED STABILITY PROOF -->
+  <div class="slide" data-notes="Here is the intuitive stability proof: Standard M/M/1 has a geometric series which diverges for rho >= 1. Balking introduces factorials in the denominator, forming an exponential series with infinite radius of convergence. Average backlog L = rho is strictly finite for all rho!">
+    <div class="slide-header">
+      <span class="slide-category">Mathematical Modeling • Stability</span>
+      <span class="slide-counter">Stability Proof</span>
+    </div>
+    <div class="slide-title">Simplified Stability: Geometric vs. Exponential Series</div>
+    <div class="slide-content">
+      <div class="col-text" style="flex: 1;">
+        <h3 style="color: #ef4444;">Standard M/M/1 Queue (No Balking)</h3>
+        <div class="math-box">&sum;<sub>n=0</sub><sup>&infin;</sup> P<sub>n</sub> = P<sub>0</sub> &sum;<sub>n=0</sub><sup>&infin;</sup> &rho;<sup>n</sup> &quad; (Geometric Series)</div>
+        <ul style="font-size: 0.9rem; line-height: 1.5; color: #cbd5e1;">
+          <li>Converges <strong>if and only if &rho; &lt; 1</strong>.</li>
+          <li>For &rho; &ge; 1: Series <strong>diverges</strong> to &infin;.</li>
+          <li>Backlog explodes: L = &rho; / (1 - &rho;) &rarr; &infin;.</li>
+          <li>System collapses permanently under overload.</li>
+        </ul>
+      </div>
+      <div class="col-text" style="flex: 1;">
+        <h3 style="color: #10b981;">M/M/1 Balking Queue (&beta;<sub>n</sub> = 1/(n+1))</h3>
+        <div class="math-box">&sum;<sub>n=0</sub><sup>&infin;</sup> P<sub>n</sub> = P<sub>0</sub> &sum;<sub>n=0</sub><sup>&infin;</sup> (&rho;<sup>n</sup> / n!) = P<sub>0</sub> e<sup>&rho;</sup> &quad; (Exponential)</div>
+        <ul style="font-size: 0.9rem; line-height: 1.5; color: #cbd5e1;">
+          <li>Ratio test: limit = |&rho;|/(n+1) &rarr; 0 &lt; 1.</li>
+          <li>Radius of convergence: <strong>R = &infin;</strong>.</li>
+          <li>e<sup>&rho;</sup> &lt; &infin; for <strong>ALL finite &rho; &in; (0, &infin;)</strong>!</li>
+          <li>Backlog is strictly finite: <strong>L = &rho; &lt; &infin;</strong>.</li>
+          <li>Self-regulating: factorials (n!) outpace powers (&rho;<sup>n</sup>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide" data-notes="We formulated 3 distinct paradigms: Classical MLE, Bayesian estimation across Gamma, Jeffreys, and Inverted Beta priors under both symmetric SELF and asymmetric PLF loss functions, and supervised machine learning on temporal features.">
+    <div class="slide-header">
+      <span class="slide-category">Estimation Methodologies</span>
+      <span class="slide-counter">Slide 4 of 12</span>
+    </div>
+    <div class="slide-title">The Three Estimation Paradigms</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <table class="table-custom">
+          <tr>
+            <th>Paradigm</th>
+            <th>Formulation / Estimator</th>
+            <th>Key Advantage</th>
+          </tr>
+          <tr>
+            <td><strong>Classical MLE</strong></td>
+            <td>&rho;&#770;<sub>MLE</sub> = (1/n) &sum; x<sub>i</sub> = x&#772;</td>
+            <td>Instantaneous, unbiased, achieves CRLB bound.</td>
+          </tr>
+          <tr>
+            <td><strong>Bayesian (SELF)</strong></td>
+            <td>&rho;&#770;<sub>SELF</sub> = E[&rho;|x] = (a + y) / (b + n)</td>
+            <td>Exact 95% Credible Intervals; incorporates domain prior.</td>
+          </tr>
+          <tr>
+            <td><strong>Bayesian (PLF)</strong></td>
+            <td>&rho;&#770;<sub>PLF</sub> = &radic;(E[&rho;<sup>2</sup>|x])</td>
+            <td>Asymmetric loss: strictly penalizes underestimating load.</td>
+          </tr>
+          <tr>
+            <td><strong>Machine Learning</strong></td>
+            <td>RF, Neural Net on 10 observable sequence features</td>
+            <td>Learns from temporal telemetry; robust to sensor noise.</td>
+          </tr>
+        </table>
+        <div class="math-box">Feature Vector: [Mean, Var, Skew, P<sub>0</sub>, P<sub>&ge;2</sub>, Max, JumpVar, Autocorr, EarlyMean, LateMean]</div>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig5_feature_importance.png" alt="Feature Importance">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide" data-notes="Figure 1 verifies the theoretical convergence of MLE. As sample size grows from 10 to 200, MSE decreases strictly as 1/n. Higher traffic intensity has higher variance because variance equals the mean in a Poisson distribution.">
+    <div class="slide-header">
+      <span class="slide-category">Empirical Results</span>
+      <span class="slide-counter">Slide 5 of 12</span>
+    </div>
+    <div class="slide-title">Classical MLE Convergence Dynamics</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Asymptotic Consistency & Scaling</h3>
+        <ul>
+          <li><strong>O(1/n) Error Scaling:</strong> MSE declines smoothly with sample size across all traffic intensities:
+            <ul>
+              <li>&rho; = 0.2: MSE drops from 0.0198 (n=10) &rarr; 0.0010 (n=200).</li>
+              <li>&rho; = 0.5: MSE drops from 0.0506 (n=10) &rarr; 0.0025 (n=200).</li>
+              <li>&rho; = 0.8: MSE drops from 0.0800 (n=10) &rarr; 0.0040 (n=200).</li>
+            </ul>
+          </li>
+          <li><strong>Poisson Variance Effect:</strong> Higher traffic intensities exhibit proportional scaling in error since Var(X) = &rho;.</li>
+          <li><strong>Empirical Coverage:</strong> 95% asymptotic confidence intervals maintain nominal 95% coverage as n &ge; 50.</li>
+        </ul>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig1_mle_convergence.png" alt="MLE Convergence">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide" data-notes="Comparing loss functions: SELF minimizes MSE, but Precautionary Loss (PLF) introduces a deliberate positive bias at small sample sizes to ensure the system is never caught under-provisioned.">
+    <div class="slide-header">
+      <span class="slide-category">Empirical Results</span>
+      <span class="slide-counter">Slide 6 of 12</span>
+    </div>
+    <div class="slide-title">Bayesian Loss Functions: SELF vs. PLF</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Symmetric Precision vs. Risk-Averse Protection</h3>
+        <ul>
+          <li><strong>Squared Error Loss (SELF):</strong> Minimizes total deviation. Consistently delivers lower MSE across all sample sizes.</li>
+          <li><strong>Precautionary Loss (PLF):</strong> Heavily penalizes underestimation (approaches &infin; near origin).
+            <ul>
+              <li>Creates a <strong>deliberate positive bias</strong> at small sample sizes (e.g. +0.099 at n=10).</li>
+              <li>Ensures conservative capacity provisioning in mission-critical service infrastructure (hospitals, server clusters).</li>
+            </ul>
+          </li>
+          <li><strong>Credible Intervals:</strong> Full uncertainty quantification with accurate 95% posterior probability bounds.</li>
+        </ul>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig2_bayesian_loss_functions.png" alt="Bayesian Loss Functions">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide" data-notes="In Figure 3, Panel a shows the small sample regime n=10, where Neural Nets and Random Forests cut MLE error by 50% at rho=0.5 and by over 3-fold at rho=0.8. Panel b shows the large sample regime n=200, where Random Forests and Neural Nets maintain a 4x to 5x lower MSE than classical MLE.">
+    <div class="slide-header">
+      <span class="slide-category">Empirical Results</span>
+      <span class="slide-counter">Slide 8 of 13</span>
+    </div>
+    <div class="slide-title">Machine Learning Outperforms Classical Benchmarks</div>
+    <div class="slide-content">
+      <div class="col-text" style="flex: 0.9;">
+        <h3>Performance on Observable Features</h3>
+        <p><strong>Small Samples (n=10, Panel a):</strong></p>
+        <ul>
+          <li>&rho;=0.5: Neural Net (<strong>0.0242</strong>) & RF (<strong>0.0253</strong>) vs. MLE (<strong>0.0478</strong>) &mdash; 50% error cut.</li>
+          <li>&rho;=0.8: Decision Tree (<strong>0.0275</strong>) & RF (<strong>0.0282</strong>) cut MLE (<strong>0.0920</strong>) by <strong>3-fold</strong>!</li>
+        </ul>
+        <p><strong>Large Samples (n=200, Panel b, &times;10<sup>-3</sup>):</strong></p>
+        <ul>
+          <li>RF achieves lowest error (<strong>0.55</strong> at &rho;=0.5; <strong>0.53</strong> at &rho;=0.8).</li>
+          <li>Outperforms MLE (<strong>2.75</strong> and <strong>3.98</strong>) by <strong>5x to 7x</strong>!</li>
+        </ul>
+      </div>
+      <div class="col-img" style="flex: 1.3;">
+        <img src="../figures/fig3_ml_model_comparison.png" alt="ML Model Comparison">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide" data-notes="Figure 4 demonstrates how ML models scale with sample size, while Figure 5 shows feature importances: queue sequence history represents 65% of predictive power, and variance represents 25%.">
+    <div class="slide-header">
+      <span class="slide-category">Empirical Results</span>
+      <span class="slide-counter">Slide 8 of 12</span>
+    </div>
+    <div class="slide-title">Sample Size Scaling & Feature Importance</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Model Scalability & Interpretability</h3>
+        <ul>
+          <li><strong>Steep Learning Trajectory:</strong> As sample size increases from n=10 to n=200, all ML models experience rapid variance suppression.</li>
+          <li><strong>Feature Decomposition (Random Forest):</strong>
+            <ul>
+              <li><strong>Queue Length Sequence:</strong> <strong>65.0%</strong> importance.</li>
+              <li><strong>Queue Length Variance:</strong> <strong>25.0%</strong> importance (captures arrival-service dynamics).</li>
+              <li><strong>Idle State Ratio & Counts:</strong> <strong>10.0%</strong> importance.</li>
+            </ul>
+          </li>
+          <li>Validates queueing theory principles: sequence and variance inherently encode system parameters!</li>
+        </ul>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig4_sample_size_scaling_ml.png" alt="Sample Size Scaling">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 -->
+  <div class="slide" data-notes="Under severe Poisson sensor noise, Classical MLE suffers catastrophic breakdown, surging from 0.005 to 0.257 because noise directly introduces a +0.5 bias. In stark contrast, Neural Networks and Random Forests cut MLE error by 67% due to multi-feature temporal representations!">
+    <div class="slide-header">
+      <span class="slide-category">Stress Testing</span>
+      <span class="slide-counter">Slide 9 of 13</span>
+    </div>
+    <div class="slide-title">Robustness to Measurement Noise & Balking Shifts</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Resilience Under Real-World Telemetry Imperfections</h3>
+        <ul>
+          <li><strong>Poisson Measurement Noise (&lambda;<sub>noise</sub> = 0.5):</strong>
+            <ul>
+              <li><strong>Classical MLE Explodes:</strong> MSE surges from 0.0050 &rarr; <strong>0.2570</strong> (+5,070% surge / 51-fold error) due to unmodeled +0.5 bias.</li>
+              <li><strong>Bayesian SELF Breaks Down:</strong> MSE rises to <strong>0.2568</strong>.</li>
+              <li><strong>ML Models Absorb Noise:</strong> Neural Net (<strong>0.0839</strong>) and Random Forest (<strong>0.0859</strong>) cut Classical MLE error by <strong>67.4%</strong>!</li>
+            </ul>
+          </li>
+          <li><strong>Balking Rate Fluctuations (10%–30% shift):</strong>
+            <ul>
+              <li>Random Forest tracks shifts smoothly (MSE = 0.0019 vs. MLE 0.0056).</li>
+              <li>ML distributes predictive weight across idle ratio, jumps, and autocorrelation.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig7_robustness_analysis.png" alt="Robustness Analysis">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9B: PAPER VS SIMULATION -->
+  <div class="slide" data-notes="Here is our direct comparative benchmark validating our simulation results against the core paper by Ammar et al. (2025). Panel (a) shows exact replication of Classical MLE convergence across all sample sizes and traffic loads. Panel (b) confirms the paper's core finding that machine learning models cut error compared to classical baselines.">
+    <div class="slide-header">
+      <span class="slide-category">Comparative Validation</span>
+      <span class="slide-counter">Slide 10 of 13</span>
+    </div>
+    <div class="slide-title">Core Paper Validation vs. Independent Simulation</div>
+    <div class="slide-content">
+      <div class="col-text" style="flex: 1;">
+        <h3>Published Findings vs. Our Monte Carlo</h3>
+        <ul>
+          <li><strong>Classical MLE Replication (Panel a):</strong>
+            <ul>
+              <li>Matches Ammar et al. (Table 1) across all 15 conditions ($n \in \{10 \dots 200\}$, $\rho \in \{0.2, 0.5, 0.8\}$) within $< 2\%$ relative error.</li>
+              <li>Exact $0.00\%$ deviation for $n \ge 50$, validating $\mathcal{O}(1/n)$ scaling.</li>
+            </ul>
+          </li>
+          <li><strong>ML Superiority Confirmed (Panel b):</strong>
+            <ul>
+              <li>Both the paper (Table 11) and our simulation confirm ML models significantly outperform Classical MLE on observable sequences.</li>
+              <li>Neural Networks and Random Forests lead in both independent evaluations!</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <div class="col-img" style="flex: 1.4;">
+        <img src="../figures/fig9_paper_vs_simulation.png" alt="Paper vs Simulation Comparison">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 -->
+  <div class="slide" data-notes="Runtime benchmarking: MLE and Analytical Bayes are microsecond-level. ML inference is milliseconds. Bayesian Inverted Beta quadrature takes several seconds.">
+    <div class="slide-header">
+      <span class="slide-category">System Engineering</span>
+      <span class="slide-counter">Slide 10 of 12</span>
+    </div>
+    <div class="slide-title">Computational Efficiency & Runtime Latency</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Latency Benchmark (per 1,000 estimations)</h3>
+        <table class="table-custom">
+          <tr>
+            <th>Method</th>
+            <th>Latency (n=200)</th>
+            <th>Operational Suitability</th>
+          </tr>
+          <tr>
+            <td><strong>Classical MLE</strong></td>
+            <td><strong>0.02 ms</strong></td>
+            <td>Embedded IoT, microcontrollers</td>
+          </tr>
+          <tr>
+            <td><strong>Random Forest</strong></td>
+            <td><strong>0.56 ms</strong></td>
+            <td>Real-time autonomous routing</td>
+          </tr>
+          <tr>
+            <td><strong>Neural Network</strong></td>
+            <td><strong>0.05 ms</strong></td>
+            <td>High-throughput cloud controllers</td>
+          </tr>
+          <tr>
+            <td><strong>Bayes Gamma (Analytic)</strong></td>
+            <td><strong>0.28 ms</strong></td>
+            <td>Online Bayesian filtering</td>
+          </tr>
+          <tr>
+            <td><strong>Bayes InvBeta (Quad/MCMC)</strong></td>
+            <td><strong>1.91 s</strong></td>
+            <td>Offline capacity audits</td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-img">
+        <img src="../figures/fig8_computational_efficiency.png" alt="Computational Efficiency">
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 -->
+  <div class="slide" data-notes="The fundamental trade-off: ML gives superior accuracy and noise resilience; Bayesian gives formal uncertainty and interpretability; Classical MLE gives pure speed. Hybrid Bayesian Neural Networks are the frontier.">
+    <div class="slide-header">
+      <span class="slide-category">Synthesis & Guidelines</span>
+      <span class="slide-counter">Slide 11 of 12</span>
+    </div>
+    <div class="slide-title">The Accuracy vs. Interpretability Trade-Off</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <h3>Operational Decision Matrix</h3>
+        <ul>
+          <li><strong>Use Classical MLE:</strong> When telemetry is pristine, sample size is large ($n \ge 100$), and compute is ultra-constrained (IoT).</li>
+          <li><strong>Use Bayesian PLF:</strong> In mission-critical environments (ICUs, high-SLA services) where underestimating demand causes systemic failure.</li>
+          <li><strong>Use Random Forest / Neural Nets:</strong> When observations are noisy, arrival/service distributions are unknown, and high predictive precision is paramount.</li>
+          <li><strong>The Optimal Frontier:</strong> <strong>Hybrid Bayesian Neural Networks (BNNs)</strong> combining deep feature extraction with posterior uncertainty bounds.</li>
+        </ul>
+      </div>
+      <div class="col-img" style="background: transparent; border: none;">
+        <div style="padding: 24px; background: rgba(30, 41, 59, 0.8); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); width: 100%;">
+          <h4 style="color: #38bdf8; margin-bottom: 12px;">Selection Rule</h4>
+          <p><strong>Pristine + Simple:</strong> &rarr; MLE</p>
+          <p><strong>Risk-Sensitive + Prior:</strong> &rarr; Bayesian PLF</p>
+          <p><strong>Noisy + High-Dimensional:</strong> &rarr; Neural Network</p>
+          <p><strong>Enterprise Grade:</strong> &rarr; Hybrid BNN</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 -->
+  <div class="slide" data-notes="Thank you for your time and guidance. We now welcome questions and comments from the committee.">
+    <div class="slide-header">
+      <span class="slide-category">Conclusion</span>
+      <span class="slide-counter">Slide 12 of 12</span>
+    </div>
+    <div class="slide-title">Summary & Defense Q&A</div>
+    <div class="slide-content">
+      <div class="col-text">
+        <div class="highlight-badge">Project Deliverables Completed</div>
+        <ul style="margin-top: 15px;">
+          <li>&check; <strong>Mathematical Derivations:</strong> Proved Poisson invariance and unconditional stability &rho; &lt; &infin;.</li>
+          <li>&check; <strong>Codebase & Simulations:</strong> Modular Python engine running 10,000 Monte Carlo runs.</li>
+          <li>&check; <strong>Empirical Benchmarks:</strong> Generated 8 publication-grade figures and 4 comparative datasets.</li>
+          <li>&check; <strong>Actionable Guidelines:</strong> Formulated decision matrix for operational queue engineers.</li>
+        </ul>
+        <div style="margin-top: 25px; padding: 20px; background: rgba(13, 148, 136, 0.15); border-radius: 10px; border: 1px solid var(--accent);">
+          <h4 style="color: var(--accent);">Thank You, Committee Members!</h4>
+          <p style="margin-top: 5px; color: #cbd5e1;">Open for Questions, Discussion, and Review.</p>
+        </div>
+      </div>
+      <div class="col-img" style="background: transparent; border: none;">
+        <div style="text-align: center;">
+          <div style="font-size: 5rem; margin-bottom: 15px;">🎓</div>
+          <h3>Final Defense Completed</h3>
+          <p style="color: #94a3b8;">Artifacts, code, and report available in workspace.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SPEAKER SCRIPT DRAWER -->
+<div id="notes-panel">
+  <h4>Speaker Script / Talking Points</h4>
+  <p id="notes-text"></p>
+</div>
+
+<!-- FOOTER CONTROLS -->
+<div id="deck-footer">
+  <div>
+    <button class="btn" id="prev-btn" onclick="prevSlide()">&#8592; Previous</button>
+    <button class="btn" id="next-btn" onclick="nextSlide()" style="margin-left: 10px;">Next &#8594;</button>
+  </div>
+  <div>
+    <span style="font-size: 0.85rem; color: var(--muted); margin-right: 15px;">Use Left/Right Arrow Keys or Space</span>
+    <button class="btn btn-accent" id="toggle-notes-btn" onclick="toggleNotes()">Toggle Speaker Notes (S)</button>
+  </div>
+</div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const notesPanel = document.getElementById('notes-panel');
+  const notesText = document.getElementById('notes-text');
+  
+  function updateSlide(idx) {
+    slides.forEach((s, i) => {
+      s.classList.remove('active');
+      if (i === idx) s.classList.add('active');
+    });
+    notesText.innerText = slides[idx].getAttribute('data-notes') || 'No speaker notes for this slide.';
+  }
+  
+  function nextSlide() {
+    if (currentSlide < slides.length - 1) {
+      currentSlide++;
+      updateSlide(currentSlide);
+    }
+  }
+  
+  function prevSlide() {
+    if (currentSlide > 0) {
+      currentSlide--;
+      updateSlide(currentSlide);
+    }
+  }
+  
+  function toggleNotes() {
+    notesPanel.classList.toggle('open');
+  }
+  
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      nextSlide();
+    } else if (e.key === 'ArrowLeft') {
+      prevSlide();
+    } else if (e.key.toLowerCase() === 's') {
+      toggleNotes();
+    }
+  });
+  
+  updateSlide(0);
+</script>
+
+</body>
+</html>

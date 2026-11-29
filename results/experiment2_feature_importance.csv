@@ -1,0 +1,11 @@
+feature,importance
+Mean Queue Length,0.9764301583770829
+Skewness Proxy,0.008745799604405113
+Autocorrelation Proxy,0.004088183100162726
+Max Queue Length,0.0027404168015534337
+State Difference Variance,0.0024870660617093625
+Late Rolling Mean,0.0014188532173351205
+Early Rolling Mean,0.0014080863786138326
+P0 Idle Probability,0.000998174019244282
+Queue Length Variance,0.0008980224854252112
+Congestion Probability (>=2),0.0007852399544679444

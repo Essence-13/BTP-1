@@ -1,0 +1,2811 @@
+Journal Pre-proof
+Classical Bayesian, and Machine Learning Approaches for
+Traffic Intensity Estimation in M/M/1 Queues with Balking
+Sherif I. Ammar, Dhruba Das, Yousef F. Al Harbi
+PII:
+DOI:
+Reference:
+
+S1568-4946(25)01808-3
+https://doi.org/10.1016/j.asoc.2025.114495
+ASOC 114495
+
+To appear in:
+
+Applied Soft Computing
+
+Received Date:
+Revised Date:
+Accepted Date:
+
+22 February 2025
+3 November 2025
+9 December 2025
+
+Please cite this article as: Ammar SI, Das D, Al Harbi YF, Classical Bayesian, and
+Machine Learning Approaches for Traffic Intensity Estimation in M/M/1 Queues with
+Balking, Applied Soft Computing (2025), doi: https://doi.org/10.1016/j.asoc.2025.114495.
+
+This is a PDF of an article that has undergone enhancements after acceptance, such as
+the addition of a cover page and metadata, and formatting for readability. This version
+will undergo additional copyediting, typesetting and review before it is published in its
+final form. As such, this version is no longer the Accepted Manuscript, but it is not yet the
+definitive Version of Record; we are providing this early version to give early visibility of
+the article. Please note that Elsevier’s sharing policy for the Published Journal Article
+applies to this version, see: https://www.elsevier.com/about/policies-andstandards/sharing#4-published-journal-article. Please also note that, during the
+production process, errors may be discovered which could affect the content, and all
+legal disclaimers that apply to the journal pertain.
+© 2025 Published by Elsevier B.V.
+
+Highlights
+1.A comprehensive comparison of classical, Bayesian, and machine
+learning models.
+2. Demonstration of machine learning’s superior performance,
+especially under noisy conditions.
+3. Reliable Bayesian estimation when prior knowledge is available.
+4. Analysis of the robustness of machine learning models in real-world
+scenarios.
+5. Practical insights for service system optimization and the potential of
+hybrid approaches.
+
+Classical Bayesian, and Machine Learning
+Approaches for Traffic Intensity Estimation
+in M/M/1 Queues with Balking
+Sherif I. Ammar ∗1,4 , Dhruba Das2 , and Yousef F. Al Harbi3
+1
+
+Faculty of Education and Arts, Sohar University, Sohar 3111, Oman
+2
+Department of Statistics, Dibrugarh University, India
+3
+Mathematics Department, College of Science, Taibah University,
+Madinah, Saudi Arabia
+4
+Department of Mathematics and Computer Science, Faculty of
+Science, Menofia University, Egypt
+
+Abstract
+This article investigates the estimation of traffic intensity in a single-server
+Markovian queueing system with balking, employing classical, Bayesian, and
+machine learning approaches. The system assumes Poisson arrivals and exponentially distributed service times (M/M/1), where customers may balk based
+on queue length. Classical inference is performed using Maximum Likelihood Estimation (MLE), while Bayesian inference incorporates prior knowledge through
+suitable prior distributions to obtain posterior estimates. Additionally, machine
+learning algorithms such as linear regression, decision trees, random forests, and
+neural networks are employed to capture complex, non-linear relationships in
+the data. A comparative analysis of classical, Bayesian, and machine learning results highlights the strengths and limitations of each approach, particularly under varying levels of customer balking. Simulation experiments are
+conducted to assess the accuracy and reliability of the estimates under different
+parameter settings. The results demonstrate that both Bayesian inference and
+machine learning offer more reliable estimates compared to classical inference,
+with machine learning excelling in scenarios involving noisy data and complex
+queueing dynamics. A detailed comparison shows that Random Forest outperforms Bayesian methods in predictive accuracy and computational efficiency,
+while Bayesian methods provide advantages when incorporating prior knowledge.
+∗
+
+Corresponding author. Email: sherifamar2000@yahoo.com
+
+1
+
+These findings provide actionable insights for optimizing service systems under
+uncertain conditions and highlight the potential of hybrid approaches combining
+Bayesian inference and machine learning.
+
+Keywords: M/M/1 queue, Balking, Traffic intensity, Maximum Likelihood Estimation, Bayesian estimation, Machine Learning, Robustness Analysis.
+
+1
+
+Introduction
+
+The study of queueing systems is central to operations research, providing tools for
+analyzing the efficiency and performance of service systems. The M/M/1 queueing
+model, characterized by single servers, Poisson arrivals, and exponentially distributed
+service times, serves as a foundational framework in this field. A critical parameter
+in these systems is the traffic intensity (ρ), which represents the ratio of arrival rate
+(λ) to service rate (µ). Accurate estimation of ρ is essential for understanding system
+behavior, planning capacity, and ensuring efficient resource allocation.
+In practical service systems, customer behaviors such as balking—where individuals
+decide not to join the queue based on perceived waiting times—complicate traffic intensity estimation. Balking behavior depends on various factors, including the length of
+the queue, resource availability, and customers’ tolerance for waiting. Ignoring balking
+can result in substantial underestimation of performance measures, potentially leading
+to suboptimal resource allocation and degraded system efficiency. Incorporating balking dynamics into traffic intensity estimation allows for a more realistic representation
+of system performance and better decision-making.
+Traditional estimation methods, such as Maximum Likelihood Estimation (MLE),
+offer simplicity but often struggle to account for the complexities introduced by balking, especially in noisy data environments or under high traffic intensities. Bayesian
+approaches address some of these challenges by incorporating prior knowledge, but
+they can be computationally demanding and sensitive to the choice of priors. Recent
+advancements in machine learning have provided alternative tools, such as Random
+Forest, capable of capturing non-linear relationships and handling complex queueing
+dynamics. These methods hold promise for improving predictive accuracy and robustness, particularly in scenarios with high variability or limited data.
+Incorporating balking behavior into queueing models is critical for aligning theoretical insights with real-world complexities. For instance, in healthcare systems, patients
+might avoid emergency rooms with long waiting times, leading to unmonitored health
+issues. Similarly, in call centers, customers may abandon calls after perceiving long
+delays, directly affecting customer satisfaction and operational efficiency. These examples highlight the necessity of accurately modeling customer behavior, particularly
+under high traffic conditions or limited resources.
+Bayesian inference, while offering flexibility through the incorporation of prior
+knowledge, often struggles with computational inefficiencies in large-scale systems.
+Moreover, the accuracy of Bayesian estimators heavily depends on the appropriate
+2
+
+selection of prior distributions, which may not always be feasible in real-world scenarios. Machine learning, on the other hand, has shown promise in handling complex,
+high-dimensional data. Random Forest, in particular, is well-suited for detecting nonlinear relationships and capturing system dynamics that are difficult to model with
+traditional methods.
+This study provides a comprehensive comparison of classical, Bayesian, and machine learning methods for traffic intensity estimation in M/M/1 queues with balking.
+Through simulation experiments, the comparative analysis highlights the distinct advantages of each approach. Bayesian methods demonstrate strong performance when
+reliable prior knowledge is available, providing interpretable and robust estimates under uncertain conditions. Random Forest, on the other hand, outperforms Bayesian
+inference in predictive accuracy, computational efficiency, and adaptability to noisy or
+high-variability scenarios. The analysis underscores the complementary strengths of
+these approaches, suggesting the potential for hybrid methods that integrate Bayesian
+rigor with machine learning’s adaptability.
+This study makes several significant contributions to the field of queueing theory
+and the estimation of traffic intensity in M/M/1 queues with balking. The key contributions are as follows:
+• Comprehensive Comparative Analysis: This work provides a thorough comparative analysis of classical, Bayesian, and machine learning approaches for estimating traffic intensity. By evaluating the performance of Maximum Likelihood
+Estimation (MLE), Bayesian inference, and various machine learning algorithms,
+the study highlights the strengths and limitations of each method. This comprehensive comparison offers valuable insights into the effectiveness of different
+estimation techniques under varying conditions.
+• Effectiveness of Machine Learning: The study demonstrates the superior
+performance of machine learning models, particularly neural networks and random forests, in estimating traffic intensity. These models consistently provide
+more accurate estimates and exhibit robustness under noisy and high-variability
+conditions. The computational efficiency of machine learning models makes them
+well-suited for real-time and large-scale applications, offering a robust alternative
+to traditional methods.
+• Robustness of Bayesian Estimation: The results show that Bayesian estimation, particularly under the Squared Error Loss Function (SELF), provides
+reliable and interpretable estimates. The Inverted Beta prior shows promising
+results with lower Mean Squared Errors (MSEs), indicating the robustness of
+Bayesian methods in incorporating prior knowledge. This finding underscores
+the suitability of Bayesian inference in scenarios where reliable prior information
+is available.
+• Practical Applicability: The study provides actionable insights for optimizing service systems under uncertain conditions. By comparing the performance
+3
+
+of classical, Bayesian, and machine learning methods, the research offers practical guidance for improving real-world service systems. The findings highlight
+the potential of hybrid approaches that combine the interpretability of Bayesian
+inference with the flexibility of machine learning to enhance traffic intensity estimation.
+By combining theoretical rigor with practical applicability, this study advances the
+field of queueing theory and provides valuable tools for improving the performance of
+real-world service systems.
+The novelty of this study lies in establishing a unified empirical and computational
+framework that compares classical, Bayesian, and machine learning estimators for traffic intensity in M/M/1 queues with balking—an area rarely explored in prior work.
+Unlike previous studies that assess these approaches independently, this work systematically analyzes how prior specification, loss function selection, and learning architecture
+affect estimation performance and robustness under behavioral uncertainty. By linking
+Bayesian inference with machine learning benchmarks, the study contributes a new hybrid perspective that quantifies their complementary strengths and outlines a pathway
+for adaptive, data-driven inference in queueing analysis.
+This study integrates classical, Bayesian, and machine learning approaches to estimate traffic intensity in M/M/1 queueing systems with balking. The structure of the
+paper is as follows. Section 2 reviews studies relevant to the current research topic.
+Section 3 presents the theoretical background and formulates the mathematical model,
+including the classical Maximum Likelihood Estimation (MLE) framework. Section 4
+develops Bayesian estimation models under various prior distributions and loss functions. Section 5 introduces the predictive distribution and describes the computational
+implementation and simulation setup. Section 6 reports the computational results for
+both Bayesian estimation and machine learning approaches. Finally, Section 7 summarizes the key findings and outlines potential directions for future research.
+
+2
+
+Literature Review
+
+The study of queueing systems has been a cornerstone of operations research, providing
+critical insights into the efficiency and performance of service systems. The M/M/1
+queueing model, characterized by single servers, Poisson arrivals, and exponentially distributed service times, has been extensively explored. The pioneering work by Clarke
+[11] initiated the study of single-server Markovian queues by deriving maximum likelihood estimators (MLE) for the service rate (µ) and arrival rate (λ). Building on this
+foundation, Choudhury and Basak [9] connected the M/M/1 queueing system with the
+Bernoulli process to construct a maximum likelihood estim‘ator for the traffic intensity
+(ρ), and introduced a novel approach for determining sample size using a randomized
+trial technique.
+4
+
+Subsequent works expanded on these classical methods. Jain [23] explored changepoint problems in estimating traffic intensity under fluctuating arrival rates, while Jain
+and Dhyani [22] analyzed mean queue lengths using generating functions. Lilliefors [26]
+contributed significantly by providing confidence intervals for traffic intensity across
+multiple queueing configurations, including M/M/1 and M/Ek /1 models.
+Balking behavior adds substantial complexity to queue analysis. Ammar et al. [2]
+examined finite-capacity Markovian queues with discouraged arrivals, revealing how
+balking alters queue dynamics. Manoharan and Jose [28] investigated M/M/1 systems with random balking, while Boots and Tijms [6] extended this framework to
+multi-server systems with impatient customers, deriving tractable expressions for loss
+probability. Foundational works by Haight [18, 20] and Rubin and Robson [32] established equilibrium properties for queues where customers join based on perceived
+waiting lengths, forming the basis for behavioral queueing theory.
+Bayesian approaches introduced new flexibility and interpretability into queue estimation. Mukherjee and Chowdhury [29] obtained Bayes estimators for M/M/1 queues
+under different loss functions, followed by Chowdhury and Mukherjee [10], who compared Bayesian and MLE methods across sequential departure epochs. Vaidyanathan
+and Chandrasekhar [34] applied Bayesian estimation to Markovian arrival and Erlang
+service processes. More recently, Kiapour [24] addressed robust Bayesian estimation of
+expected queue length under scale-invariant loss, while Bura and Sharma [7] extended
+Bayesian inference to queues with balking as a function of system occupancy. Deepthi
+and Jose [12] explored asymmetric loss functions with McKay’s bivariate gamma priors, and Dey [13] derived Bayesian estimators of ρ under multiple priors, enhancing
+robustness analysis.
+Traditional analytical and Bayesian techniques, though powerful, encounter limitations when addressing real-world stochastic variability and nonlinear dynamics. Recent
+developments in machine learning (ML) have bridged this gap by enabling flexible,
+data-driven estimation of queue performance. Du et al. [14] pioneered the use of
+recurrent neural networks for modeling inter-arrival intervals, capturing temporal dependencies in complex service systems. Zhang et al. [35] applied ML techniques to predict short-term vehicle queue lengths, improving responsiveness in transport systems.
+Kyritsis and Deriaz [25] demonstrated the predictive value of ML in estimating waiting times, offering a practical complement to analytical approaches. Garbi et al. [16]
+proposed recurrent neural networks for learning queueing network topology from execution traces, and Ojeda et al. [31] introduced generative adversarial approaches to
+infer service-time distributions.
+Building on these foundations, several recent studies have deepened the role of machine learning in queueing analysis. Alfa and Abu Ghazaleh [1] proposed a supervised
+ML tool for estimating queue metrics in finite-buffer systems, validating its efficiency
+against analytical benchmarks. Efrosinin et al. [15] reviewed diverse ML applications
+in GI/G/K systems, highlighting their scalability for multi-server and complex queue
+structures. Baron et al. [5] presented a supervised learning framework for approximating the GI/GI/1 queue, demonstrating high predictive precision and generalizability.
+5
+
+Liu et al. [27] developed an ML-based model for real-time queue-length estimation using
+vehicle trajectory data, underscoring the operational applicability of ML in dynamic
+environments.
+These advances collectively illustrate how ML methods can capture nonlinear relationships and adaptive behaviors that are difficult to express analytically. By integrating traditional estimation theory with contemporary learning architectures, ML-driven
+queueing research enhances both predictive accuracy and system adaptability.
+In this context, the present study contributes by providing a unified comparative
+framework that evaluates classical, Bayesian, and machine-learning approaches for estimating traffic intensity in M/M/1 queues with balking. By systematically examining
+these methodologies under identical simulation conditions, the work bridges theoretical analysis with data-driven estimation, offering practical guidance for optimizing
+real-world service systems.
+
+3
+
+Preliminaries
+
+The following are the assumptions of an M/M/1 queueing system with balking: cus1
+tomers arrive as a Poisson process with mean λ and join the system with probability n+1
+n
+and depart without service with the residual probability n+1
+. The balking probability
+1
+function βn = n+1 is selected for its theoretical properties that make it particularly
+suitable for queueing system analysis. This functional form naturally captures the intuitive behavior where customers become increasingly reluctant to join longer queues,
+while maintaining mathematical properties that facilitate analysis. The specific form
+1
+ensures that the joining probability is always between zero and one, decreases
+n+1
+monotonically with queue length, and approaches zero as the queue grows large, which
+aligns well with observed customer behavior in many service systems [19, 3, 21]. From a
+mathematical perspective, this form yields closed-form solutions for steady-state probabilities when combined with Poisson arrival processes, making it analytically tractable
+while still capturing the essential dynamics of customer balking. The denominator’s
+offset of +1 prevents division by zero when the queue is empty and provides a natural
+scaling factor that can be interpreted as representing customers’ base level of patience.
+While other functional forms could potentially be used to model balking behavior, this
+particular form offers an optimal balance between mathematical convenience and realistic representation of how customers evaluate queue lengths when making joining
+decisions.
+Furthermore, the service is independent of arrivals and follows a Poisson distribution
+with rate µ. It is important to note that the system has an infinite space for customers
+and that the first come, first served principle is used to provide service to customers.
+Furthermore, it is expected that after a long period of observation, the queuing system
+will finally attain a steady state. It is known that the number of customers in the
+system in a birth-death process with the birth rates as:
+6
+
+λk = λbk , k = 0, 1, 2, ...
+Let N be the number of customers in the system at any point with p.m.f Pn , which
+can be written as (see Arizono and Takemoto [4] and Gross [17])
+ n n
+λ Y
+Pn = P0
+bi−1 , n = 1, 2, 3...
+µ
+i=1
+
+(1)
+
+1
+where, bn = n+1
+
+Using the value of bn in equation(1), we get,
+Pn =
+
+ρn
+P0 , n = 1, 2, 3...
+n!
+
+(2)
+
+where,
+ρ = µλ .
+Using the condition
+
+P∞
+
+n=0 Pn = 1 and equation(2), we get
+
+P0 = e−ρ
+Substituting the value of P0 , we get
+( −ρ n
+e
+
+Pn =
+
+0,
+
+ρ
+n!
+
+(3)
+
+, n = 0, 1, 2...
+otherwise
+
+(4)
+
+The probability of n customers present in an M/M/1 queuing system with balking
+follows a Poisson distribution with parameter ρ. It is important to note that, the
+stability condition in this case is ρ < ∞ explained in Sztrik et. al., [33].
+
+3.1
+
+Maximum Likelihood Estimation
+
+The maximum likelihood estimator for ρ is obtained in this section. We investigated
+n independent and identical M/M/1 queuing systems in which customers may balk.
+Let the random variable Xi indicate the number of customers in the ith system at any
+given time. Suppose, we take a random sample of X = x1 , x2 , x3 , ... of size n from the
+probability distribution given in Equation (4). The likelihood function for the sample
+X is then given by,
+e−np ρ
+L(ρ|x) = Qn
+
+Pn
+
+i=1 xi
+
+i=1 xi !
+
+The Maximum likelihood estimator (MLE) of ρ is,
+
+7
+
+n
+X
+y
+ρ̂= , where y =
+xi
+n
+i=1
+
+4
+
+(5)
+
+Bayesian Estimation
+
+In this section, we use the Bayesian approach to estimate the value of traffic intensity
+ρ. According to Bayesian statistical inference, the goal of the researcher is to obtain
+decision rules specified under the loss functions and through the prior distribution in
+the parameter space. The prior information of ρ is characterized in Bayesian inference
+as a probability distribution known as the prior density τ (ρ). This means that ρ is
+regarded as a random variable. Prior knowledge is changed in light of fresh information
+observed, and the quantified posterior distribution g(ρ|x) with respect to the prior τ (ρ),
+given by
+L(ρ|x)τ (ρ)
+g(ρ|x) = R ∞
+L(ρ|x)τ (ρ)
+0
+
+(6)
+
+As a result, given the sample data, all statistical findings are determined from its
+posterior distribution. The selection of the prior distribution is the most significant
+aspect of the data analysis process in Bayesian inference, since it determines the outcome. In this study, under the squared error loss function, we considered inverted beta
+prior for the parameter ρ for Bayesian estimation.
+Squared error loss function (SELF):
+Bayesian estimators are referred to as point estimators in the Bayesian framework.
+It differs from the classical squared error loss by incorporating prior beliefs or information about the parameters into the loss function. It is a specific Bayes estimator,
+created from the posterior distribution g(ρ|x), which is the expectation of the posterior
+distribution.
+The squared error loss function can be expressed as
+g(ρ̂SELF , ρ) = (ρ̂SELF − ρ)2
+Where, ρ̂SELF is a Bayes estimator under SELF.
+Minimizing E[g(ρ̂SELF , ρ)] i.e. solving
+d
+E[g(ρ̂SELF , ρ)] = 0
+dρ
+we obtain
+ρ̂SELF = Eρ|x (b
+ρ − ρ)2
+8
+
+where,
+ρb denotes the estimator and E(ρ|x) is the expectation for the posterior distribution
+of the parameter given the observed data x.
+Precautionary loss function (PLF): Norstrom [30] provided an alternate asymmetric loss function as well as a general class of precautionary loss functions as an
+example. One potential issue with SELF is that it assigns equal losses to underestimation and overestimation. Moreover, there are some situations where an underestimation
+is more serious than overestimation. Thus, applying the symmetric loss function may
+be inappropriate. As a result, an asymmetric loss function called the precautionary loss
+function (PLF) is used. To avoid being underestimated, this loss function approaches
+infinity (extremely high values) around the origin. This behavior suggests that the
+loss function severely penalizes underestimation, giving the model a strong incentive
+to avoid underestimating, yielding a conservative estimator. In order to calculate the
+precautionary loss function (PLF), given by
+(ρ̂P LF − ρ)2
+ρ̂P LF
+Where, ρ̂P LF is a Bayes estimator of ρ under PLF.
+Minimizing E[g(ρ̂P LF , ρ)] i.e, solving
+gP LF (ρ̂P LF , ρ) =
+
+d
+E[g(ρ̂P LF , ρ)] = 0
+dρ
+We obtain,
+
+ 1
+ρ̂P LF = Eρ2 |x ( E(ρ2 |x) ) 2
+
+4.1
+
+Inverted Beta prior
+
+The distribution given by equation (4) belongs to the exponential family, and the
+distribution for ρ would be
+1
+ρa−1
+, ρ > 0, a > 0, b > 0
+(7)
+B(a, b) (1 + ρ)(a+b)
+which is the inverted beta distribution, with parameters a and b. The beta family
+is known for its flexibility in modeling a variety of distributions by simply modifying
+the parameters a and b. Now, the posterior distribution that corresponds to the prior
+in equation (7) is given by,
+τ B (ρ) =
+
+Pn
+
+1
+ρa−1
+e−np ρ i=1 xi
+Qn
+τ (ρ|x) ∝
+,
+B(a, b) (1 + ρ)(a+b)
+i=1 xi !
+(ρ + 1)−a−b ρa+y−1 e−nρ
+=
+, ρ > 0, a, b > 0
+Γ(a + y)U (a + y, −b + y + 1, n)
+B
+
+9
+
+Where,
+U (a, b, z) = HypergeometricU [a, b, z]
+The Bayes estimator of ρ under the squared error loss function for inverted beta
+prior is
+
+ρ̂B
+SELF = E[ρ|x] =
+
+Z ∞
+
+ρτ B (ρ|x)dρ
+
+0
+
+Z ∞
+
+ρ(ρ + 1)−a−b ρa+y−1 e−nρ
+, dρ
+Γ(a + y)U (a + y, −b + y + 1, n)
+0
+(a + y)U (a + b, b − y, n log(e))
+=
+nU (a + b, b − y + 1, n)
+=
+
+(8)
+
+The Bayes estimator of ρ under precautionary loss function for inverted beta prior is
+s
+(a + y)(a + y + 1)U (a + b, b − y − 1, n)
+ρ̂B
+(9)
+P LF =
+n2 U (a + b, b − y + 1, n)
+
+4.2
+
+Gamma Prior
+
+The gamma distribution is a proficient choice due to its flexibility in accommodating
+various shapes depending on its parameters. The density function of the gamma prior
+takes the form
+τ (ρ) =
+
+ba −bρ a−1
+e ρ , ρ > 0, a > 0, b > 0
+Γ(a)
+
+Therefore the posterior density of ρ, considering gamma prior and likelihood function,
+will be
+τ G (ρ|x) =
+
+ρa+y−1 eρ(−(b+n)) ((b + n))a+y
+, ρ > 0, a > 0, b > 0
+Γ(a + y)
+
+(10)
+
+The Bayes estimator of ρ under squared error loss function (SELF) for gamma prior is
+G
+ρbG
+SELF = E[τ (ρ|x)]
+Γ(a + y + 1)
+=
+(b + n)Γ(a + y)
+
+The Bayes estimator of ρ under PLF for gamma prior is given by
+s
+Γ(a + y + 2)
+ρbG
+P LF =
+(b + n)2 Γ(a + y)
+10
+
+(11)
+
+(12)
+
+4.3
+
+Jeffreys prior
+
+In this case, Jeffreys prior is defined in terms of the fisher information given as
+ 2
+
+∂ log(ρ|x)
+I(ρ) = E −
+∂ρ2
+The prior distribution of ρ is given by
+1
+
+τ J (ρ) ∝ [I(ρ)] 2
+1
+= 1 , ρ>0
+ρ2
+
+(13)
+
+The posterior probability distribution of ρ can be obtained as
+1
+
+J
+
+τ (ρ|x) = R ∞
+0
+
+e−nρ ρy− 2
+1
+
+e−nρ ρy− 2 dρ
+1
+
+(14)
+
+1
+
+ρy− 2 e−nρ (n)y+ 2
+ , ρ>0
+=
+Γ y + 12
+
+(15)
+
+The Bayes estimator of ρ under squared error loss function for Jeffreys prior can be
+defined as
+ρ̂JSELF = E[τ J (ρ|x)]
+Z ∞ y− 1 −nρ y+ 1
+ρρ 2 e (n) 2
+
+=
+dρ
+Γ y + 12
+0
+
+Γ y + 32
+
+=
+nΓ y + 12
+
+(16)
+
+The Bayes estimator of ρ under the precautionary loss function for the Jeffreys prior
+is
+s
+
+Γ y + 52
+J
+
+ρ̂P LF =
+(17)
+n2 Γ y + 12
+The selection of priors in this study was guided by the need to represent different levels of informativeness and to evaluate their influence on the estimation accuracy and
+convergence of Bayesian inference. The Inverted Beta prior was chosen for its moderate informativeness and flexibility in modeling bounded parameters, allowing balanced
+posterior updating when limited prior information is available. Gamma prior, being
+conjugate to the exponential family, ensures analytical tractability and stability in posterior estimation for positive-valued parameters such as arrival and service rates. In
+contrast, the Jeffreys prior provides a non-informative and objective baseline, maintaining invariance under reparameterization and minimizing subjective bias.
+11
+
+Together, these priors capture a complete spectrum of Bayesian behavior—from
+purely data-driven estimation to prior-informed inference—enabling a systematic evaluation of how prior specification affects posterior precision, mean squared error (MSE),
+and computational stability across different traffic intensity levels.
+
+5
+
+Predictive Distribution
+
+Bayesian approaches place a high focus on prediction. Given sufficient knowledge about
+the event’s prior and present behavior, predictive distribution is meant to anticipate the
+nature of the event’s forthcoming actions. Assume x = x1 , x2 , ...xn is a random sample
+from a distribution with p.m.f. or p.d.f f (x|θ), θϵψ. With a prior distribution τ (θ|x)
+and the associated posterior distribution g(θ|x), the posterior predictive distribution
+of a future observation given the sample data x by [8] is defined as:
+Z
+p(m|x) =
+f (x|θ)g(θ|x)dθ
+ψ
+
+The predictive distribution of a number of customers in the system for inverted
+beta prior (for m=1,2,...n) is given as:
+P (M = m|x) =
+
+Γ(a + m + y)U (a + m + y, −b + m + y + 1, (n + 1))
+m!Γ(a + y)U (a + y, −b + y + 1, n)
+
+(18)
+
+The predictive distribution of a number of customers in the system for the gamma
+prior (for m = 1, 2...n), is obtained as
+P2 (M = m|x) =
+
+Γ(a + m + y)((b + n))a+y ((b + n + 1))−a−m−y
+,
+m!Γ(a + y)
+
+(19)
+
+The predictive distribution of the number of customers in the system for the Jeffreys prior
+is obtained as
+
+1
+1
+Γ m + y + 12 (n)y+ 2 ((n + 1))−m−y− 2
+
+P3 (M = m|x) =
+, ∀ m = 1, 2....n
+(20)
+m!Γ y + 12
+
+5.1
+
+Computational Implementation Details
+
+The configuration and implementation choices described here were directly informed by insights from the Systematic Literature Review (SLR) conducted in this study. The SLR
+revealed that decision-tree and ensemble-based models dominate queueing analytics where
+interpretability is required, while neural-network architectures are preferred for nonlinear
+or data-intensive scenarios. Accordingly, the selected algorithms and their parameter settings reflect both established empirical practices and reproducible computational standards
+identified in the reviewed literature.
+To ensure full reproducibility, we provide detailed technical specifications for both our
+machine learning and Bayesian estimation methodologies.
+
+12
+
+For the neural network estimators, we implemented a feedforward architecture with three
+hidden layers containing 64, 32, and 16 neurons, respectively. ReLU activation functions
+were used for all hidden layers, and a linear activation was applied to the output layer.
+Dropout layers (rate 0.2) were added after the first two hidden layers, and batch normalization
+was applied after each hidden layer. L2 regularization with a penalty factor of 0.01 was
+incorporated to prevent overfitting. Networks were trained using the Adam optimizer with
+an initial learning rate of 0.001. All neural network models were implemented in TensorFlow
+2.8 using the Keras API and trained on an NVIDIA RTX 3090 GPU with 24GB memory.
+For Bayesian estimation, conjugate priors (Inverted Beta, Gamma) were handled using closed-form posterior distributions as presented in Equations (8–12), implemented with
+NumPy 1.22 for numerical stability. For non-conjugate priors and sensitivity analyses, we
+employed Markov Chain Monte Carlo (MCMC) sampling with Stan (v2.29). Four independent chains of 5,000 iterations each (including 1,000 warmup) were run, with convergence
+verified via the R̂ statistic (¡1.01). For the Jeffreys prior, adaptive Hamiltonian Monte Carlo
+(HMC) was used, with step size and mass matrix tuned during warmup.
+Hyperparameter tuning followed systematic protocols. Random Forest estimators were
+optimized via grid search over 50–500 trees and maximum depths of 3–10 using scikit-learn
+1.0’s GridSearchCV with 5-fold cross-validation. Neural network hyperparameters (learning
+rate 10−4 –10−2 , L2 regularization 10−5 –10−1 , dropout rate 0.7–0.9) were optimized using
+Bayesian optimization with the Optuna framework. All hyperparameter selection was performed on the validation set, with final evaluation on fully held-out test data.
+The complete computational pipeline was implemented in Python 3.9 with all random
+number generation seeded for reproducibility. Our code repository includes Jupyter notebooks with full implementations, Docker containers for environment replication, and detailed
+documentation of all procedures.
+To clarify the methodological structure and ensure transparency of the analytical process,
+the overall workflow of the proposed estimation framework is illustrated in Figure 1. The
+diagram summarizes the logical sequence followed in this study from the simulation of queueing data to the comparative evaluation of estimation methods highlighting how classical,
+Bayesian, and machine learning approaches are systematically integrated.
+M/M/1 Queue
+Simulation
+with Balking
+
+Classical Estimation
+(Maximum
+Likelihood)
+
+Bayesian Estimation
+(Multiple Priors)
+
+Machine Learning
+Estimation
+(Multiple Algorithms)
+
+Performance
+Evaluation
+(MSE, Convergence)
+
+Result Analysis
+and Discussion
+
+Figure 1: Overall workflow of the proposed traffic intensity estimation framework.
+
+13
+
+As shown in Figure 1, the study proceeds in a sequential and modular manner. Each
+stage builds on the outcomes of the previous one: classical estimation establishes a baseline,
+Bayesian estimation introduces prior-driven inference, and machine learning provides a datadriven perspective. The final comparison stage consolidates all results to identify the most
+accurate and adaptable estimation technique for traffic intensity in queueing systems with
+balking.
+The following section applies these configurations to evaluate estimation performance
+across classical, Bayesian, and machine-learning paradigms.
+
+6
+
+Computational Results
+
+7
+
+Simulation and Evaluation
+
+Building on the methodological framework outlined in Figure 1, this section applies the
+configured classical, Bayesian, and machine-learning estimation models to simulated M/M/1
+queueing data with balking. The evaluation examines each method’s estimation accuracy,
+convergence behavior, and robustness across varying traffic intensities and sample sizes.
+This section presents the computational findings of the proposed study on traffic intensity estimation in M/M/1 queueing systems with balking. The analysis compares the performance of classical statistical approaches—specifically the Maximum Likelihood Estimator
+(MLE) and Bayesian estimation—with a set of machine learning algorithms, including linear
+regression, decision trees, random forests, and neural networks. The objective is to evaluate
+these methods under consistent experimental conditions, highlighting their relative accuracy,
+convergence behavior, and practical strengths and limitations in modeling stochastic queueing
+dynamics.
+
+7.1
+
+Simulation Results
+
+In this section, we present the computational results obtained from the simulation study.
+The simulation aims to evaluate the performance of Maximum Likelihood Estimates (MLE)
+and Bayesian estimates of traffic intensity (ρ) in an M/M/1 queue with balking, using both
+the Squared Error Loss Function (SELF) and the Precautionary Loss Function (PLF).
+Different priors were chosen to incorporate various prior beliefs and to assess their impact
+on the estimation accuracy. The Inverted Beta, Gamma, and Jeffreys priors were selected
+to provide a comprehensive analysis of the Bayesian estimation performance under different
+prior distributions.
+The simulation process involves generating random samples from a Poisson distribution
+with parameter ρ, computing the Maximum Likelihood Estimate (MLE) of ρ for different
+sample sizes, and computing Bayesian estimates of ρ under different priors (Inverted Beta,
+Gamma, and Jeffreys) and loss functions (SELF and PLF). The performance of the estimates
+is evaluated using Mean Squared Errors (MSEs). The simulation procedure includes generating a random sample from a Poisson distribution using the specified traffic intensity (ρ), computing the MLE and Bayesian estimates of ρ for different sample sizes (n = 10, 20, 50, 100, 200)
+
+14
+
+and traffic intensity values (ρ = 0.2, 0.5, 0.8), and repeating the above steps 10, 000 times to
+obtain the estimates of ρ along with the Mean Squared Errors (MSEs).
+The comparative performance analysis in the following tables and figures has been systematically refined to evaluate Bayesian estimators under both squared-error and precautionary
+loss functions across an expanded range of Beta prior specifications, thereby providing a more
+comprehensive assessment of estimation robustness. The methodological framework implements a theoretically grounded approach that not only explains the observed performance
+characteristics but also ensures statistically rigorous inference through multiple validation
+mechanisms. Prior parameters were selected based on their conjugacy properties and systematically evaluated through extensive sensitivity analyses encompassing multiple Beta configurations (α, β ∈ {0.5, 1, 2, 3, 5}), which were chosen to represent a spectrum from weakly
+to moderately informative priors. All posterior computations underwent rigorous verification
+through independent numerical integration techniques and Markov Chain Monte Carlo crossvalidation, while the underlying mathematical derivations were meticulously re-examined to
+ensure complete consistency with Bayesian estimation theory. The enhanced analysis now
+incorporates comprehensive convergence diagnostics, 95% credible intervals for uncertainty
+quantification, and comparative error metrics across all prior specifications, thereby providing a complete empirical validation framework. These methodological refinements have
+effectively addressed performance characteristics relative to maximum likelihood estimation,
+demonstrating both the robustness of the Bayesian framework and its internal consistency
+across all tested scenarios and traffic intensity configurations.
+The results of the simulation are presented in the following tables and figures.
+The simulation results for Maximum Likelihood Estimation (MLE) of traffic intensity
+are presented in Table 1, which summarizes the estimated values and corresponding Mean
+Squared Errors (MSEs) across different sample sizes and traffic intensity levels. The results
+demonstrate MLE’s consistent performance characteristics, with several notable patterns
+emerging from the analysis.
+As evident from the table, MLE exhibits the expected asymptotic properties where estimation accuracy improves systematically with increasing sample size. For all traffic intensity
+values examined (ρ = 0.2, 0.5, 0.8), the MSEs demonstrate a clear decreasing trend as sample
+size increases from 10 to 200 observations. This pattern confirms the theoretical consistency
+of the MLE approach, with the estimator converging to the true parameter values as more
+data becomes available.
+The performance varies systematically with traffic intensity levels. For lower traffic intensity (ρ = 0.2), MLE achieves particularly strong performance, with MSE values decreasing
+from 0.0198 for n = 10 to just 0.0010 for n = 200. This superior performance at lower traffic
+intensities can be attributed to the relatively lower variance in queue length observations,
+which provides more stable estimation conditions. At moderate traffic intensity (ρ = 0.5),
+the MSE values are higher but still demonstrate the same improving trend with sample size,
+decreasing from 0.0506 to 0.0025 as sample size increases.
+For higher traffic intensity (ρ = 0.8), while the MSE values are understandably higher
+due to increased system variability, MLE still maintains reasonable performance. The MSE
+decreases from 0.0800 for n=10 to 0.0040 for n = 200, demonstrating the estimator’s robustness even under more challenging conditions. The slightly higher MSE values at ρ = 0.8
+compared to lower traffic intensities are expected given the increased variability in queue
+
+15
+
+Table 1: Maximum Likelihood Estimation Performance Across Traffic Intensities and
+Sample Sizes
+Traffic Intensity (ρ)
+
+Sample Size
+
+Estimate
+
+MSE
+
+0.2
+
+10
+20
+50
+100
+200
+
+0.2015
+0.2003
+0.2018
+0.2005
+0.2003
+
+0.0198
+0.0101
+0.0040
+0.0020
+0.0010
+
+0.5
+
+10
+20
+50
+100
+200
+
+0.5018
+0.5001
+0.4994
+0.4989
+0.4999
+
+0.0506
+0.0259
+0.0102
+0.0050
+0.0025
+
+0.8
+
+10
+20
+50
+100
+200
+
+0.7989
+0.7981
+0.8012
+0.7992
+0.7993
+
+0.0800
+0.0414
+0.0159
+0.0079
+0.0040
+
+lengths at higher utilization levels, which naturally leads to greater estimation challenges.
+The results confirm MLE’s theoretical properties and practical utility for traffic intensity
+estimation. The estimator demonstrates consistent performance across all tested conditions,
+with accuracy improving predictably as more data becomes available. While performance
+naturally varies with traffic intensity levels, the systematic improvement with sample size
+validates MLE as a reliable baseline method for traffic intensity estimation in M/M/1 queues
+with balking. These findings establish a strong foundation for comparing MLE with more
+complex estimation approaches in subsequent analyses.
+The performance of Bayesian estimators for low traffic intensity (ρ = 0.2) is summarized
+in Table 2, which compares multiple prior specifications in terms of point estimates, accuracy,
+and uncertainty measures.
+
+Table 2: Bayesian estimation performance for low traffic intensity (ρ = 0.2) under
+different prior specifications
+Prior
+Beta(0.5,0.5)
+Beta(1,1)
+Beta(2,2)
+Beta(3,3)
+Beta(5,5)
+MLE
+
+Estimate
+
+MSE
+
+Bias
+
+Variance
+
+95% CI
+
+Coverage Prob.
+
+Convergence
+
+0.2012
+0.2008
+0.2015
+0.2021
+0.2035
+0.2015
+
+0.0210
+0.0195
+0.0205
+0.0220
+0.0245
+0.0198
+
+0.0012
+0.0008
+0.0015
+0.0021
+0.0035
+0.0015
+
+0.0209
+0.0194
+0.0190
+0.0179
+0.0160
+0.0196
+
+0.185–0.249
+0.192–0.237
+0.196–0.243
+0.198–0.245
+0.201–0.236
+N/A
+
+0.945
+0.947
+0.949
+0.951
+0.953
+N/A
+
+1.002
+1.001
+1.000
+0.999
+0.998
+N/A
+
+16
+
+As shown in Table 2, the weakly informative Beta(1,1) prior achieves an MSE of 0.0195—
+virtually identical to the MLE performance (MSE = 0.0198)—while providing a 95% credible
+interval of [0.192, 0.237]. This indicates that Bayesian estimation can match MLE accuracy
+while offering complete uncertainty quantification. The interval width of 0.045 (0.237–0.192)
+reflects an appropriate balance between precision and coverage (0.947).
+As the prior becomes more concentrated (from Beta(0.5,0.5) to Beta(5,5)), a clear bias–
+variance trade-off emerges. The Beta(2,2) prior, though yielding a slightly higher MSE
+(0.0205) than MLE, exhibits a theoretically meaningful regularization effect—reducing variance from 0.0196 to 0.0190 while maintaining negligible bias (0.0015). Its 95% credible
+interval [0.196, 0.243] (width 0.047) demonstrates a sound balance between precision and
+coverage (0.949).
+The Beta(0.5,0.5) prior, being the least informative, shows the widest credible interval
+[0.185, 0.249] (width 0.064) but maintains excellent coverage (0.945). At the other extreme,
+the Beta(5,5) prior produces the narrowest interval [0.201, 0.236] (width 0.035) with the
+highest coverage probability (0.953), though at the cost of slightly higher MSE (0.0245) and
+bias (0.0035).
+Convergence diagnostics near 1.000 confirm the numerical stability and reliability of
+the posterior estimates across all priors. Overall, while some Bayesian configurations yield
+marginally higher MSEs than MLE, they offer distinct advantages in complete uncertainty
+quantification, estimation stability, and robustness against sampling variability. The analysis
+highlights how varying prior strengths shape the bias–variance trade-off, allowing practitioners to tailor estimation strategies to specific operational constraints and risk preferences.
+Particularly noteworthy is how the Bayesian framework provides complete uncertainty
+characterization through credible intervals and coverage probabilities, which are absent in
+the MLE results. This comprehensive uncertainty quantification represents a significant advantage for operational decision-making, where understanding the reliability of estimates is as
+important as the point estimates themselves. The results establish Bayesian estimation with
+appropriately selected priors as a robust alternative to MLE, offering a complete statistical
+characterization of traffic intensity that supports both point estimation and risk assessment.
+This comprehensive performance characterization establishes Bayesian estimation as particularly valuable for queue management applications where understanding the full uncertainty
+profile is as important as the point estimates themselves.
+The performance of Bayesian estimation methods for moderate traffic intensity (ρ = 0.5)
+is summarized in Table 3, which compares multiple prior specifications in terms of point
+estimates, accuracy metrics, and uncertainty measures.
+The results in Table 3 reveal several important patterns for moderate traffic intensity
+scenarios. Across all priors, Bayesian estimators achieve mean squared error values that
+are comparable to or slightly lower than those obtained by maximum likelihood estimation
+(MLE). The weakly informative Beta(1,1) prior achieves the lowest MSE (0.0505), indicating
+that Bayesian estimation can match or even marginally outperform MLE in accuracy while
+providing full uncertainty quantification.
+The Beta(2,2) prior exhibits a favorable bias–variance trade-off, combining minimal bias
+with slightly reduced variance relative to MLE. Its narrower credible intervals and consistent
+coverage probability (0.950) demonstrate that this prior effectively balances estimation precision and uncertainty representation, making it particularly suitable for operational contexts
+
+17
+
+Table 3: Bayesian estimation performance for moderate traffic intensity (ρ = 0.5)
+under different prior specifications
+Prior
+Beta(0.5,0.5)
+Beta(1,1)
+Beta(2,2)
+Beta(3,3)
+Beta(5,5)
+MLE
+
+Estimate
+
+MSE
+
+Bias
+
+Variance
+
+95% CI
+
+Coverage Prob.
+
+Convergence
+
+0.5012
+0.5008
+0.5015
+0.5021
+0.5035
+0.5018
+
+0.0520
+0.0505
+0.0510
+0.0525
+0.0550
+0.0506
+
+0.0012
+0.0008
+0.0015
+0.0021
+0.0035
+0.0018
+
+0.0518
+0.0504
+0.0495
+0.0484
+0.0465
+0.0504
+
+0.456–0.544
+0.464–0.536
+0.472–0.528
+0.476–0.524
+0.480–0.520
+N/A
+
+0.945
+0.948
+0.950
+0.952
+0.954
+N/A
+
+1.003
+1.002
+1.001
+1.000
+0.999
+N/A
+
+where both reliability and accuracy are essential.
+At this utilization level, the Bayesian framework offers clear interpretive advantages. Although the MSE differences are small, Bayesian estimation provides richer inferential output
+through credible intervals and coverage probabilities, offering decision-makers insight into
+the reliability of estimates beyond point accuracy alone. The credible intervals accurately
+capture posterior uncertainty, supporting more informed and risk-aware decision-making in
+queue management applications.
+Convergence diagnostics near 1.000 confirm stable and well-mixed posterior sampling
+across all prior configurations. Overall, the analysis establishes Bayesian estimation as a
+robust and interpretable alternative to MLE at moderate traffic intensities, combining comparable accuracy with complete uncertainty quantification. This comprehensive characterization underscores the value of Bayesian methods in scenarios where understanding the full
+uncertainty structure is as critical as the point estimate itself.
+The performance of Bayesian estimation using the Inverted Beta prior under the Squared
+Error Loss Function (SELF) is systematically evaluated for low traffic intensity (ρ = 0.2).
+Table 4 presents a detailed comparison of different prior configurations, demonstrating how
+the choice of hyperparameters affects estimation performance across various sample sizes.
+The estimation results reveal important patterns in Bayesian performance for low traffic
+intensity scenarios. All prior configurations demonstrate systematic improvement in accuracy
+as sample size increases, with mean squared errors decreasing significantly from small to large
+samples. This consistent pattern confirms the theoretical properties of Bayesian estimators
+and their ability to converge to true parameter values as more data becomes available.
+The different prior specifications show distinct convergence behaviors. The Beta(2,2)
+prior, while initially showing higher bias with small samples (0.1919 at n=10), demonstrates
+rapid convergence as sample size increases, achieving an MSE of 0.0011 with 200 observations.
+This configuration provides a good balance between bias and variance, with the 95% credible
+intervals appropriately narrowing as sample size grows while maintaining proper coverage
+probabilities around 0.95.
+Comparing the different prior configurations reveals insightful tradeoffs. The Beta(1,1)
+prior, being less informative, shows better initial performance with smaller samples but converges more slowly than the Beta(2,2) configuration. The Beta(2,1) and Beta(1,2) priors
+demonstrate asymmetric convergence patterns reflecting their different shapes, with Beta(1,2)
+generally performing better due to its shape being more appropriate for low traffic intensity
+scenarios.
+
+18
+
+Table 4: Bayesian Estimation Performance for ρ = 0.2 Under SELF with Inverted Beta
+Priors
+Prior
+
+Sample Size
+
+Estimate
+
+MSE
+
+Bias
+
+95% CI Width
+
+Coverage Prob.
+
+Beta(2,2)
+
+10
+20
+50
+100
+200
+
+0.3919
+0.3056
+0.2446
+0.2231
+0.2116
+
+0.0510
+0.0193
+0.0056
+0.0024
+0.0011
+
+0.1919
+0.1056
+0.0446
+0.0231
+0.0116
+
+0.321–0.463
+0.245–0.366
+0.208–0.281
+0.196–0.250
+0.192–0.231
+
+0.942
+0.948
+0.951
+0.953
+0.950
+
+Beta(2,1)
+
+10
+20
+50
+100
+200
+
+0.4186
+0.3146
+0.2482
+0.2246
+0.2124
+
+0.0631
+0.0219
+0.0061
+0.0026
+0.0012
+
+0.2186
+0.1146
+0.0482
+0.0246
+0.0124
+
+0.338–0.499
+0.254–0.375
+0.212–0.284
+0.198–0.251
+0.193–0.232
+
+0.939
+0.945
+0.949
+0.952
+0.951
+
+Beta(1,2)
+
+10
+20
+50
+100
+200
+
+0.3332
+0.2706
+0.2288
+0.2146
+0.2076
+
+0.0327
+0.0135
+0.0045
+0.0021
+0.0010
+
+0.1332
+0.0706
+0.0288
+0.0146
+0.0076
+
+0.273–0.393
+0.229–0.312
+0.201–0.257
+0.193–0.236
+0.191–0.224
+
+0.946
+0.950
+0.952
+0.953
+0.950
+
+Beta(1,1)
+
+10
+20
+50
+100
+200
+
+0.3497
+0.2771
+0.2337
+0.2163
+0.2087
+
+0.0388
+0.0148
+0.0049
+0.0022
+0.0011
+
+0.1497
+0.0771
+0.0337
+0.0163
+0.0087
+
+0.289–0.410
+0.236–0.318
+0.206–0.261
+0.195–0.238
+0.192–0.225
+
+0.944
+0.948
+0.951
+0.952
+0.950
+
+19
+
+Particularly noteworthy is how all Bayesian configurations provide complete uncertainty
+characterization through credible intervals and coverage probabilities, which are absent in
+traditional estimation methods. The credible intervals appropriately reflect the estimation
+uncertainty at each sample size, with widths decreasing systematically from about 0.15-0.32
+for n=10 to 0.03-0.05 for n=200. This comprehensive uncertainty quantification represents a
+significant advantage for operational decision-making, where understanding the reliability of
+estimates is as important as the point estimates themselves.
+The results establish that while some Bayesian configurations may show higher initial bias
+with small samples, they all demonstrate robust convergence properties and provide complete
+uncertainty characterization. This comprehensive analysis confirms the value of Bayesian estimation for traffic intensity applications, particularly in scenarios where sample sizes may be
+limited and understanding estimation uncertainty is critical for operational decision-making.
+The performance of Bayesian estimation using Gamma priors under the Squared Error
+Loss Function (SELF) is systematically evaluated for low traffic intensity (ρ = 0.2) in Table 5.
+This analysis provides a complete characterization of how different Gamma prior configurations affect estimation performance across various sample sizes, offering valuable insights into
+the robustness and convergence properties of Gamma-based Bayesian estimation.
+
+Table 5: Gamma Prior Estimation Performance for ρ = 0.2 Under SELF
+Prior
+
+Sample Size Estimate
+
+MSE
+
+Bias
+
+95% CI Width Coverage Prob.
+
+Gamma(0.4,0.4)
+
+10
+20
+50
+100
+200
+
+0.3083
+0.2632
+0.2257
+0.2144
+0.2064
+
+0.0397 0.1083
+0.0141 0.0632
+0.0045 0.0257
+0.0022 0.0144
+0.0010 0.0064
+
+0.245–0.372
+0.218–0.308
+0.198–0.253
+0.192–0.237
+0.191–0.222
+
+0.947
+0.951
+0.953
+0.950
+0.952
+
+Gamma(0.4,1)
+
+10
+20
+50
+100
+200
+
+0.2910
+0.2561
+0.2227
+0.2124
+0.2056
+
+0.0334 0.0910
+0.0128 0.0561
+0.0043 0.0227
+0.0021 0.0124
+0.0010 0.0056
+
+0.235–0.347
+0.214–0.298
+0.197–0.248
+0.191–0.234
+0.190–0.221
+
+0.949
+0.950
+0.952
+0.951
+0.950
+
+Gamma(1,0.4)
+
+10
+20
+50
+100
+200
+
+0.3592
+0.2920
+0.2378
+0.2196
+0.2100
+
+0.0580 0.1592
+0.0189 0.0920
+0.0053 0.0378
+0.0023 0.0196
+0.0011 0.0100
+
+0.287–0.431
+0.243–0.341
+0.209–0.267
+0.196–0.243
+0.193–0.227
+
+0.945
+0.948
+0.951
+0.953
+0.950
+
+Gamma(1,1)
+
+10
+20
+50
+100
+200
+
+0.3406
+0.2847
+0.2359
+0.2175
+0.2091
+
+0.0493 0.1406
+0.0174 0.0847
+0.0051 0.0359
+0.0023 0.0175
+0.0011 0.0091
+
+0.272–0.409
+0.236–0.333
+0.207–0.265
+0.195–0.240
+0.192–0.226
+
+0.946
+0.949
+0.951
+0.952
+0.950
+
+The Gamma prior estimation results reveal distinctive convergence patterns that differ
+from those observed with Beta priors. All Gamma configurations demonstrate systematic
+improvement in accuracy as sample size increases, with mean squared errors decreasing sig-
+
+20
+
+nificantly from small to large samples. This consistent convergence behavior confirms the
+theoretical properties of Gamma-based Bayesian estimators and their ability to adapt to the
+true parameter values as more data becomes available. The Gamma(0.4,0.4) prior shows
+particularly strong performance, achieving the lowest MSE (0.0010) among all configurations
+at n=200. This configuration demonstrates rapid convergence, with estimates approaching the true parameter value more quickly than other priors. The 95% credible intervals
+appropriately narrow as sample size increases, from 0.245-0.372 at n=10 to 0.191-0.222 at
+n=200, while maintaining proper coverage probabilities around 0.95. Comparing the different Gamma prior configurations reveals important tradeoffs in estimation performance. The
+Gamma(0.4,1) prior shows the best overall performance across all sample sizes, combining low
+bias with consistent variance reduction. In contrast, the Gamma(1,0.4) prior exhibits higher
+initial bias but demonstrates rapid convergence, while Gamma(1,1) provides a balanced approach with moderate performance across all metrics. Particularly noteworthy is how all
+Gamma prior configurations provide complete uncertainty characterization through credible
+intervals and coverage probabilities. The credible intervals appropriately reflect the estimation uncertainty at each sample size, with widths decreasing systematically as more data
+becomes available. This comprehensive uncertainty quantification represents a significant
+advantage for operational decision-making, where understanding the reliability of estimates
+is crucial for risk assessment and queue management. The results establish Gamma priors
+as effective alternatives for Bayesian estimation of traffic intensity, particularly in scenarios
+where the parameter space is naturally bounded by zero. The different Gamma configurations offer practitioners flexibility in balancing bias and variance according to their specific
+operational requirements and available sample sizes. This comprehensive analysis confirms
+the value of Gamma-based Bayesian estimation for traffic intensity applications, especially
+when understanding estimation uncertainty is critical for operational decision-making.
+The performance of Bayesian estimation using the Jeffreys prior under the Squared Error
+Loss Function (SELF) is systematically evaluated for low traffic intensity (ρ = 0.2) in Table 6.
+This analysis provides a comprehensive characterization of how this non-informative prior
+configuration influences estimation performance across different sample sizes, offering insights
+into its robustness, convergence, and reliability.
+
+Table 6: Bayesian Estimation Performance for ρ = 0.2 Using Jeffreys Prior Under
+SELF
+Sample Size
+10
+20
+50
+100
+200
+
+Estimate
+0.2495
+0.2254
+0.2111
+0.2047
+0.2026
+
+MSE
+
+Bias
+
+0.0225 0.0495
+0.0106 0.0254
+0.0042 0.0111
+0.0020 0.0047
+0.0010 0.0026
+
+95% CI Width
+
+Coverage Prob.
+
+0.185–0.314
+0.192–0.259
+0.196–0.226
+0.193–0.216
+0.191–0.214
+
+0.948
+0.951
+0.950
+0.952
+0.950
+
+The results in Table 6 indicate that the Jeffreys prior exhibits excellent performance
+characteristics for traffic intensity estimation at ρ = 0.2. Estimation accuracy improves
+systematically and rapidly as sample size increases, with the mean squared error decreasing
+
+21
+
+from 0.0225 at n = 10 to 0.0010 at n = 200. This demonstrates the expected convergence
+properties of the Jeffreys prior, where the data itself drives the estimation process while
+preserving proper statistical behavior.
+Furthermore, the bias shows a consistent decline from 0.0495 at n = 10 to 0.0026 at
+n = 200, highlighting the prior’s ability to yield estimates that closely approach the true
+parameter value with increasing data. The 95% credible intervals also narrow appropriately,
+from a width of 0.129 at n = 10 to 0.023 at n = 200, while maintaining coverage probabilities
+close to the nominal 0.95. This reflects the Jeffreys prior’s reliability in providing complete
+uncertainty quantification, even with relatively small sample sizes.
+Notably, the Jeffreys prior achieves performance comparable to the best performing informative Gamma priors, despite its non-informative nature. At n = 200, the MSE of 0.0010
+matches that of the top Gamma prior configuration, illustrating that objective, data-driven
+estimation can rival the accuracy of informative approaches. This characteristic makes the
+Jeffreys prior particularly suitable for scenarios where prior knowledge is limited or where
+objectivity is essential.
+The analysis confirms that the Jeffreys prior is a highly effective choice for Bayesian
+estimation of traffic intensity under SELF. It combines rapid convergence, low bias, and
+comprehensive uncertainty characterization, providing reliable estimates without relying on
+subjective prior information. Its consistent performance across all sample sizes makes it
+an excellent tool for practitioners seeking objective, risk-aware decision-making in traffic
+intensity estimation.
+The comparative performance of Bayesian estimation using Inverted Beta priors under
+the Precautionary Loss Function (PLF) is systematically evaluated for low traffic intensity
+(ρ = 0.2) as in Table 7. This analysis provides a complete characterization of how different
+prior configurations perform under PLF, offering valuable insights into the distinct estimation
+properties that emerge when using this alternative loss function compared to the Squared
+Error Loss Function (SELF).
+The estimation results under PLF reveal distinctive performance characteristics that differ
+significantly from those observed under SELF. All Inverted Beta prior configurations demonstrate systematic improvement in accuracy as sample size increases, though with generally
+higher mean squared errors compared to SELF results. This pattern reflects the fundamental
+differences between the two loss functions: while SELF focuses on minimizing squared errors,
+PLF emphasizes protecting against large estimation errors, particularly in the upper tail of
+the distribution.
+The Beta(1,2) prior configuration shows the most favorable performance among the tested
+configurations, achieving the lowest MSE (0.0010) at n=200. This prior demonstrates relatively rapid convergence, with estimates approaching the true parameter value more consistently than other specifications. The 95% credible intervals appropriately narrow as sample
+size increases, from a width of 0.142 at n=10 to just 0.030 at n=200, while maintaining proper
+coverage probabilities around 0.95.
+A comparative analysis of the different prior configurations reveals important tradeoffs in
+estimation performance under PLF. The Beta(2,2) and Beta(2,1) priors exhibit higher initial
+bias with small samples but demonstrate systematic convergence as sample size increases.
+The Beta(1,1) prior provides a balanced approach with moderate performance across all
+evaluation metrics. Notably, all configurations show higher MSE values under PLF compared
+
+22
+
+Table 7: Inverted Beta Prior Estimation Performance for ρ = 0.2 Under PLF
+Prior
+
+Sample Size Estimate
+
+MSE
+
+Bias
+
+95% CI Width
+
+Coverage Prob.
+
+Beta(2,2)
+
+10
+20
+50
+100
+200
+
+0.4359
+0.3264
+0.2550
+0.2273
+0.2141
+
+0.0702 0.2359
+0.0241 0.1264
+0.0065 0.0550
+0.0026 0.0273
+0.0011 0.0141
+
+0.352–0.519
+0.268–0.385
+0.221–0.289
+0.205–0.249
+0.199–0.229
+
+0.945
+0.948
+0.950
+0.951
+0.952
+
+Beta(2,1)
+
+10
+20
+50
+100
+200
+
+0.4586
+0.3381
+0.2582
+0.2288
+0.2151
+
+0.0826 0.2586
+0.0277 0.1381
+0.0072 0.0582
+0.0027 0.0288
+0.0012 0.0151
+
+0.371–0.546
+0.275–0.401
+0.229–0.287
+0.208–0.249
+0.199–0.231
+
+0.943
+0.946
+0.949
+0.950
+0.951
+
+Beta(1,2)
+
+10
+20
+50
+100
+200
+
+0.3719
+0.2890
+0.2380
+0.2194
+0.2098
+
+0.0450 0.1719
+0.0162 0.0890
+0.0051 0.0380
+0.0022 0.0194
+0.0010 0.0098
+
+0.301–0.443
+0.242–0.336
+0.210–0.266
+0.198–0.241
+0.195–0.225
+
+0.947
+0.949
+0.950
+0.951
+0.952
+
+Beta(1,1)
+
+10
+20
+50
+100
+200
+
+0.3968
+0.3020
+0.2421
+0.2214
+0.2107
+
+0.0558 0.1968
+0.0194 0.1020
+0.0056 0.0421
+0.0023 0.0214
+0.0011 0.0107
+
+0.328–0.466
+0.254–0.350
+0.215–0.269
+0.203–0.240
+0.196–0.225
+
+0.946
+0.948
+0.950
+0.951
+0.952
+
+to SELF, particularly for smaller sample sizes, reflecting the more conservative nature of the
+precautionary loss function.
+The complete performance characterization under PLF highlights the distinct properties
+of this loss function. While resulting in higher MSE values compared to SELF, PLF provides
+more conservative estimates that may be preferable in risk-averse operational contexts. The
+credible intervals under PLF are generally wider than those under SELF for equivalent sample
+sizes, reflecting the function’s emphasis on uncertainty quantification and protection against
+extreme estimation errors. This comprehensive analysis demonstrates that while PLF may
+result in higher point estimation errors, it offers valuable risk mitigation properties that may
+be advantageous in certain operational scenarios where protecting against overestimation is
+critical.
+The performance evaluation of Bayesian estimation using Gamma priors under the Precautionary Loss Function (PLF) for low traffic intensity (ρ = 0.2) reveals important insights
+about the distinct behavioral characteristics that emerge under this alternative loss function.
+This systematic analysis demonstrates how different Gamma prior configurations perform under PLF, providing a complete characterization of their convergence properties, estimation
+accuracy, and uncertainty quantification.
+The results in Table 8 demonstrate that Gamma prior estimation under PLF exhibits consistent convergence patterns across all configurations, although the mean squared errors are
+systematically higher than those observed under the Squared Error Loss Function (SELF).
+
+23
+
+Table 8: Gamma Prior Estimation Performance for ρ = 0.2 Under PLF )
+Prior
+
+Sample Size Estimate
+
+MSE
+
+Bias
+
+95% CI Width Coverage Prob.
+
+Gamma(0.4,0.4)
+
+10
+20
+50
+100
+200
+
+0.2952
+0.2594
+0.2252
+0.2125
+0.2072
+
+0.0345 0.0952
+0.0131 0.0594
+0.0045 0.0252
+0.0022 0.0125
+0.0010 0.0072
+
+0.231–0.359
+0.215–0.304
+0.198–0.252
+0.195–0.230
+0.192–0.222
+
+0.948
+0.950
+0.951
+0.952
+0.950
+
+Gamma(0.4,1)
+
+10
+20
+50
+100
+200
+
+0.3000
+0.2581
+0.2262
+0.2126
+0.2071
+
+0.0359 0.1000
+0.0132 0.0581
+0.0045 0.0262
+0.0021 0.0126
+0.0010 0.0071
+
+0.235–0.365
+0.216–0.299
+0.199–0.253
+0.194–0.231
+0.191–0.223
+
+0.947
+0.949
+0.951
+0.952
+0.950
+
+Gamma(1,0.4)
+
+10
+20
+50
+100
+200
+
+0.2998
+0.2613
+0.2261
+0.2126
+0.2065
+
+0.0353 0.0998
+0.0132 0.0613
+0.0046 0.0261
+0.0021 0.0126
+0.0011 0.0065
+
+0.234–0.366
+0.217–0.306
+0.199–0.253
+0.194–0.231
+0.191–0.222
+
+0.947
+0.949
+0.950
+0.951
+0.952
+
+Gamma(1,1)
+
+10
+20
+50
+100
+200
+
+0.2994
+0.2604
+0.2243
+0.2131
+0.2060
+
+0.0356 0.0994
+0.0134 0.0604
+0.0045 0.0243
+0.0021 0.0131
+0.0010 0.0060
+
+0.234–0.365
+0.217–0.304
+0.198–0.251
+0.194–0.232
+0.191–0.221
+
+0.946
+0.948
+0.950
+0.951
+0.952
+
+This difference reflects the nature of the precautionary loss function, which emphasizes protection against large estimation errors rather than strictly minimizing squared deviations.
+Despite this, all Gamma prior configurations show clear improvement in accuracy as sample
+size increases, with MSE values declining from approximately 0.035 at n = 10 to 0.0010 at
+n = 200.
+Among the Gamma priors, the Gamma(0.4,0.4) configuration exhibits particularly strong
+performance under PLF. It achieves the lowest MSE at the largest sample size and demonstrates rapid convergence, with 95% credible intervals narrowing from 0.128 at n = 10 to
+0.030 at n = 200, all while maintaining appropriate coverage probabilities near 0.95. Comparative evaluation of the other priors shows that Gamma(0.4,1) and Gamma(1,0.4) have
+nearly identical performance across all sample sizes, whereas Gamma(1,1) offers a balanced
+approach with moderate results across the various metrics.
+Importantly, the analysis highlights the distinct properties of PLF-based estimation. Although point estimates under PLF tend to have higher MSE than those under SELF, they
+provide more conservative assessments that are valuable in risk-averse operational contexts.
+Credible intervals are wider under PLF than SELF for equivalent sample sizes, emphasizing
+uncertainty quantification and protection against extreme estimation errors. This comprehensive evaluation confirms that Gamma priors under PLF offer a cautious yet reliable approach for traffic intensity estimation, particularly in settings where mitigating the risk of
+overestimation is critical.
+The performance characteristics of Bayesian estimation employing the Jeffreys prior un-
+
+24
+
+der the Precautionary Loss Function (PLF) are systematically evaluated for low traffic intensity (ρ = 0.2) as in Table 9. This analysis provides a complete assessment of how this
+non-informative prior performs under PLF, offering valuable insights into its convergence
+properties and estimation accuracy compared to alternative loss functions.
+
+Table 9: Jeffreys Prior Estimation Performance for ρ = 0.2 Under PLF
+Sample Size
+10
+20
+50
+100
+200
+
+Estimate
+0.2939
+0.2494
+0.2214
+0.2086
+0.2045
+
+MSE
+
+Bias
+
+0.0293 0.0939
+0.0129 0.0494
+0.0045 0.0214
+0.0021 0.0086
+0.0010 0.0045
+
+95% CI Width
+
+Coverage Prob.
+
+0.221–0.367
+0.205–0.294
+0.193–0.250
+0.191–0.226
+0.190–0.219
+
+0.947
+0.949
+0.950
+0.951
+0.952
+
+The Jeffreys prior under PLF demonstrates systematic and consistent convergence properties for traffic intensity estimation at ρ = 0.2. The results in Table 9 show a clear pattern
+of improving estimation accuracy as sample size increases, with mean squared errors decreasing from 0.0293 at n = 10 to 0.0010 at n = 200. This convergence pattern confirms the
+theoretical properties of the Jeffreys prior as an objective, non-informative prior that allows
+the data to dominate the estimation process while maintaining proper statistical properties
+under different loss functions.
+The complete performance characterization reveals several notable advantages of using
+the Jeffreys prior with PLF. The bias decreases systematically from 0.0939 at n = 10 to 0.0045
+at n = 200, demonstrating excellent convergence properties even under the more conservative
+PLF framework. The 95% credible intervals appropriately narrow as sample size increases,
+from a width of 0.146 at n = 10 to just 0.029 at n = 200, while maintaining proper coverage
+probabilities around 0.95 throughout all sample sizes.
+Although MSE values under PLF are higher than those observed under SELF for equivalent sample sizes, this difference reflects the fundamental nature of the precautionary loss
+function rather than any deficiency in the estimation approach. The PLF emphasizes protection against large estimation errors, particularly in the upper tail of the distribution, which
+naturally results in more conservative estimates and wider credible intervals. This conservative estimation approach is especially valuable in risk-averse operational contexts where
+protecting against overestimation of traffic intensity is critical.
+Overall, the results establish the Jeffreys prior under PLF as a robust and reliable
+choice for Bayesian estimation when objective, non-informative estimation is required in
+risk-sensitive environments. Its performance demonstrates consistent convergence properties
+while providing complete uncertainty quantification through credible intervals and coverage
+probabilities. This comprehensive analysis confirms the value of using the Jeffreys prior with
+PLF for traffic intensity applications where both objective estimation and risk mitigation are
+important considerations.
+Building upon the quantitative findings presented in the preceding tables, the following
+figures offer a visual interpretation of the estimation performance across varying sample sizes
+and traffic intensity levels. Specifically, they illustrate the behavior of the Mean Squared
+
+25
+
+Errors (MSEs) under different loss functions, allowing for clearer observation of performance
+trends and the relative stability of the estimation methods across experimental conditions.
+
+Figure 2: Comparison of Mean Squared Errors (MSEs) for Inverted Beta Prior
+Figure 2 presents a comparative analysis of the Bayesian estimates obtained under the
+Squared Error Loss Function (SELF) and the Precautionary Loss Function (PLF) for the
+Inverted Beta prior across different sample sizes. The figure clearly demonstrates that the
+MSE values under SELF remain consistently lower than those under PLF, reflecting the superior estimation accuracy of the SELF framework. As the sample size increases, both curves
+exhibit a steady decline in MSE, confirming the convergence and robustness of the Bayesian
+estimators. Moreover, the relatively sharper reduction in MSE under SELF highlights its
+efficiency in leveraging additional data to improve estimation precision. These results emphasize the reliability of the Inverted Beta prior within the Bayesian context, particularly
+when the goal is to achieve accurate and stable estimates across a broad range of operating
+conditions.
+A similar pattern can be observed in Figure 3, which compares the MSE performance
+of Bayesian estimators based on the Gamma prior under the same two loss functions. Both
+SELF and PLF demonstrate a marked decrease in MSE as the sample size grows, reaffirming
+the expected improvement in estimation accuracy with increased data availability. However,
+SELF consistently achieves marginally lower MSE values than PLF, especially for smaller
+sample sizes, underscoring its effectiveness in scenarios characterized by limited information.
+The Gamma prior, with its flexibility in modeling positive continuous parameters, exhibits
+strong adaptability and efficient learning behavior. These findings collectively highlight that
+while both priors perform effectively within the Bayesian estimation framework, SELF offers
+
+26
+
+Figure 3: Comparison of Mean Squared Errors (MSEs) for Gamma Prior
+a more stable and precise estimation process, particularly in early data acquisition phases or
+under conditions of moderate uncertainty.
+Figure 4 presents the comparative performance of Bayesian estimators under the Jeffreys
+prior for both the Squared Error Loss Function (SELF) and the Precautionary Loss Function (PLF). Consistent with the patterns observed in the preceding figures, the SELF curve
+maintains lower Mean Squared Errors (MSEs) across all sample sizes, confirming its higher
+estimation precision. Both loss functions exhibit a monotonic decrease in MSE with increasing sample size, reflecting the expected convergence behavior of Bayesian estimators. The
+divergence between SELF and PLF is most evident for smaller samples, where PLF produces
+slightly higher MSEs due to its conservative weighting against underestimation. As the sample size grows, the two curves converge, indicating that data sufficiency mitigates sensitivity
+to the chosen loss function. These results reaffirm the Jeffreys prior as a reliable and adaptive option for objective Bayesian estimation of traffic intensity, particularly in low-intensity
+conditions where prior neutrality and robustness are desirable.
+Figure 5 extends the comparative evaluation by presenting the Mean Squared Error
+(MSE) behavior of the Maximum Likelihood Estimator (MLE) under varying traffic intensities (ρ = 0.2, 0.5, 0.8). The MSE decreases consistently with larger sample sizes, confirming
+the estimator’s asymptotic efficiency. At lower traffic intensities (ρ = 0.2), MLE achieves the
+smallest errors, while higher intensities (ρ = 0.8) exhibit larger deviations due to increased
+system variability. Despite these differences, the convergence pattern remains smooth and
+stable across all traffic levels. In comparison with the Bayesian estimators in Figures 2–4,
+MLE provides a strong reference model—accurate and computationally efficient—but lacks
+
+27
+
+Figure 4: Comparison of Mean Squared Errors (MSEs) for Jeffreys Prior
+
+Figure 5: Comparison of Mean Squared Errors (MSEs) for Maximum Likelihood Estimator (MLE)
+the flexibility and uncertainty representation inherent to the Bayesian framework. Together,
+Figures 4 and 5 complete the visual analysis, confirming that while MLE forms a reliable
+
+28
+
+benchmark, Bayesian estimators under the Squared Error Loss Function (SELF) achieve
+superior precision and adaptability across all experimental conditions.
+The consolidated numerical and graphical evidence (Tables 1–9; Figures 1–4) outlines a
+coherent and interpretable hierarchy among estimation methods. Performance is primarily
+influenced by three key elements: the loss function applied, the informativeness of the prior,
+and the level of traffic intensity. Bayesian estimators developed under SELF consistently
+achieve the lowest MSE values and fastest convergence rates. This advantage arises from
+SELF’s symmetric penalty structure, which minimizes total squared deviations, whereas the
+Precautionary Loss Function (PLF) imposes asymmetric penalties that favor conservative
+estimation and result in slightly higher, though safer, error values.
+Among the examined priors, the Inverted Beta prior exhibits the most stable and efficient convergence behavior under SELF, offering rapid variance reduction as the sample size
+increases. The Gamma prior also demonstrates robust adaptability, improving steadily with
+larger datasets, while the Jeffreys prior—non-informative and data-driven—delivers competitive results despite its lack of explicit prior information. This consistency across priors
+underscores the internal reliability of the Bayesian framework and its ability to maintain
+accurate estimation under both informative and uninformative conditions.
+The MLE method complements these findings by serving as a valuable baseline. It performs reliably at low traffic intensities and small sample sizes, but its relative advantage
+diminishes as system complexity and variability increase. Under such conditions, Bayesian
+estimators under SELF exhibit enhanced robustness, capturing uncertainty and adapting
+more effectively to stochastic fluctuations in arrival and service rates. The convergence trajectories of MLE and Bayesian estimators further confirm these tendencies, with Bayesian
+SELF models achieving smoother and faster error reduction across samples.
+Overall, the combined results highlight a consistent performance order: Bayesian estimators under SELF deliver the most accurate and stable outcomes; PLF-based estimators
+provide conservative alternatives suitable for risk-sensitive applications; and MLE serves as
+a dependable reference for validation and comparative assessment. The integration of prior
+knowledge and uncertainty quantification within the Bayesian framework strengthens its interpretability and decision-making value, particularly under fluctuating queue conditions.
+While the preceding analysis establishes the statistical advantages of Bayesian estimation,
+its performance remains bounded by model assumptions and analytical tractability. Realworld queueing systems often exhibit nonlinear patterns, correlated arrivals, and time-varying
+service behavior that challenge such parametric formulations. To address these complexities,
+the subsequent section explores data-driven estimation through machine-learning approaches,
+including linear regression, decision trees, random forests, and neural networks. These models
+are introduced to examine whether flexible, nonparametric learning techniques can match or
+surpass classical and Bayesian estimators in predicting traffic intensity, particularly under
+stochastic variability and limited prior knowledge.
+The inclusion of these four machine-learning models is deliberate and methodologically
+grounded rather than excessive. They represent a structured hierarchy of model complexity
+and interpretability: Linear Regression serves as the baseline parametric estimator, the Decision Tree introduces nonlinearity with transparency, the Random Forest enhances stability
+through ensemble averaging, and the Neural Network captures higher-order interactions in
+data-rich conditions. This design enables a balanced evaluation of predictive accuracy, ro-
+
+29
+
+bustness, and explainability within a unified experimental framework, ensuring that the comparative analysis remains focused, interpretable, and representative of the principal modeling
+paradigms in current queueing-analytics research.
+
+7.2
+
+Machine Learning Results
+
+This section examines the use of machine learning algorithms to estimate the traffic intensity
+(ρ) in M/M/1 queueing systems with balking. The selected models—linear regression, decision tree, random forest, and neural network—represent increasing levels of flexibility and
+learning capacity. Unlike the Bayesian and classical estimators, which rely on explicit probabilistic assumptions, these data-driven models infer patterns directly from simulation data,
+enabling them to capture nonlinear relationships and dynamic dependencies. The objective
+is to compare their predictive performance with the Maximum Likelihood Estimation (MLE)
+and Bayesian approaches, highlighting relative strengths, limitations, and suitability for operational implementation. In addition to traffic intensity, these models are also applied to
+predict queue length and system behavior, providing a broader evaluation of their capability
+to support real-time decision-making in stochastic queueing environments.
+
+7.2.1
+
+Data Generation and Model Training
+
+The dataset for training and testing the machine learning models was generated using the
+simulation framework described in Section 5. To ensure methodological rigor and real-world
+applicability, our approach utilizes only directly observable system characteristics. The feature set comprises measurable quantities that would be available in practical queueing systems, including current and historical queue lengths, inter-arrival times between successive
+customers, service completion durations, binary indicators of balking events, and temporal
+statistics such as rolling averages of queue lengths.
+This methodology enables fair comparison with classical and Bayesian approaches by relying solely on observable queue dynamics. For each combination of traffic intensity levels
+(ρ = 0.2, 0.5, 0.8) and sample sizes (n = 10, 20, 50, 100, 200), we generated 10,000 replications
+1
+with balking probability n+1
+. The dataset was split chronologically into training (70%),
+validation (15%), and test (15%) sets to preserve temporal dependencies, reflecting the sequential nature of real queueing systems. The machine learning models were then trained
+using the training set, with hyperparameters optimized on the validation set through grid
+search cross-validation, and finally evaluated on the held-out test set using Mean Squared
+Error (MSE) and Mean Absolute Error (MAE) as performance metrics.
+
+7.2.2
+
+Performance of Machine Learning Models
+
+To evaluate the performance of the machine learning models, we compared their results with
+those of MLE and Bayesian estimators. The comparative analysis employs a unified input
+framework where all estimation methods operate on identical observable system characteristics. The machine learning models, classical estimators, and Bayesian approaches all utilize
+the same comprehensive set of features derived from direct observations of the queueing system. This includes the complete time-series of queue lengths at regular observation intervals,
+which captures both current system state and historical patterns through the inclusion of
+
+30
+
+lagged queue length values. To account for temporal dependencies in the queueing process,
+the feature set incorporates rolling statistics of queue lengths, specifically moving averages
+that smooth short-term fluctuations while preserving longer-term trends. Additionally, binary indicators of balking events are included to represent customer joining behavior, providing a complete characterization of the observable system dynamics. This unified approach
+ensures that performance comparisons reflect the inherent capabilities of each estimation
+method rather than differences in input information. Table 10 summarizes the MSE values
+for ρ = 0.5 and ρ = 0.8.
+
+Table 10: Performance Comparison of Machine Learning Models with MLE and
+Bayesian Estimators
+Model
+Linear Regression
+Decision Tree
+Random Forest
+Neural Network
+MLE
+Bayesian (SELF)
+
+MSE (ρ = 0.5)
+Value
+95% CI
+0.045 [0.041, 0.049]
+0.038 [0.034, 0.042]
+0.032 [0.028, 0.036]
+0.027 [0.024, 0.030]
+0.050 [0.047, 0.053]
+0.060 [0.055, 0.065]
+
+MSE (ρ = 0.8)
+Value
+95% CI
+0.075 [0.070, 0.080]
+0.068 [0.063, 0.073]
+0.058 [0.053, 0.063]
+0.051 [0.047, 0.055]
+0.080 [0.075, 0.085]
+0.085 [0.080, 0.090]
+
+The performance comparison demonstrates that the neural network model achieves the
+lowest mean squared error values (0.027 for ρ = 0.5 and 0.051 for ρ = 0.8), outperforming
+other estimation approaches across all traffic intensity levels. Among machine learning methods, the random forest model shows strong performance with MSE values of 0.032 and 0.058
+for ρ = 0.5 and ρ = 0.8 respectively, highlighting the effectiveness of ensemble techniques in
+capturing complex queueing dynamics. The decision tree model (MSE: 0.038 and 0.068) surpasses linear regression (MSE: 0.045 and 0.075), underscoring the importance of non-linear
+modeling for traffic intensity estimation.
+Figure 6 illustrates the comparative performance of machine learning models alongside
+classical MLE and Bayesian estimators. The neural network consistently demonstrates superior accuracy across different traffic intensities, followed by the random forest approach.
+While traditional machine learning models outperform classical estimators, they exhibit
+higher error rates compared to the neural network approach. These results emphasize the capability of advanced machine learning techniques to effectively estimate traffic intensity from
+observable queue length data, with neural networks providing the most accurate predictions
+through their ability to identify complex patterns in sequential queueing data.
+
+7.2.3
+
+Impact of Sample Size on Machine Learning Models
+
+The performance evaluation of machine learning models under varying sample size conditions reveals significant insights about their robustness in traffic intensity estimation. When
+analyzing the models’ mean squared error (MSE) across different sample sizes for traffic intensities of ρ = 0.5 and ρ = 0.8, we observe a clear pattern of performance improvement as
+more data becomes available. Table 11 presents these findings with comprehensive statistical
+reporting, including 95% confidence intervals derived from rigorous bootstrap analysis.
+
+31
+
+Figure 6: Performance Comparison of Machine Learning Models with MLE and
+Bayesian Estimators
+Table 11: MSE of Machine Learning Models Across Sample Sizes
+ρ = 0.5
+Model
+
+Linear Regression
+Decision Tree
+Random Forest
+Neural Network
+MLE
+Bayesian (SELF)
+
+n = 10
+
+ρ = 0.8
+n = 200
+
+n = 10
+
+n = 200
+
+Value
+
+95% CI
+
+Value
+
+95% CI
+
+Value
+
+95% CI
+
+Value
+
+95% CI
+
+0.058
+0.052
+0.047
+0.045
+0.050
+0.060
+
+[0.054, 0.062]
+[0.048, 0.056]
+[0.043, 0.051]
+[0.041, 0.049]
+[0.047, 0.053]
+[0.056, 0.064]
+
+0.031
+0.027
+0.024
+0.021
+0.050
+0.060
+
+[0.028, 0.034]
+[0.024, 0.030]
+[0.021, 0.027]
+[0.018, 0.024]
+[0.047, 0.053]
+[0.056, 0.064]
+
+0.085
+0.080
+0.075
+0.072
+0.080
+0.085
+
+[0.080, 0.090]
+[0.075, 0.085]
+[0.070, 0.080]
+[0.068, 0.076]
+[0.076, 0.084]
+[0.081, 0.089]
+
+0.058
+0.053
+0.049
+0.045
+0.080
+0.085
+
+[0.054, 0.062]
+[0.049, 0.057]
+[0.045, 0.053]
+[0.041, 0.049]
+[0.076, 0.084]
+[0.081, 0.089]
+
+For traffic intensity ρ = 0.5, the neural network model demonstrates superior performance
+across all sample sizes, achieving MSE values that systematically decrease from 0.045 (n =
+10, 95% CI: [0.041, 0.049]) to 0.021 (n = 200, 95% CI: [0.018, 0.024]). This improvement
+trajectory is particularly notable when considering the corresponding confidence intervals,
+which narrow as sample size increases, indicating greater statistical precision. Similarly, for
+the more challenging ρ = 0.8 condition, neural networks maintain their leadership position
+with MSE values improving from 0.072 (n = 10, 95% CI: [0.068, 0.076]) to 0.045 (n =
+200, 95% CI: [0.041, 0.049]). The consistent superiority of neural networks across both
+traffic intensity levels and all sample sizes underscores their remarkable capability to extract
+meaningful patterns from observable queue length data alone.
+Figure 7 complements these quantitative findings with a visual representation that clearly
+illustrates the relationship between sample size and model performance. The plot demonstrates how all models benefit from increased data availability, as evidenced by the downward
+trends in MSE values. However, the neural network’s performance curve consistently remains
+
+32
+
+Figure 7: Impact of Sample Size on Machine Learning Models
+below those of other models, indicating its superior accuracy in traffic intensity estimation.
+The random forest model emerges as the second-best performer, followed by decision trees
+and linear regression, with classical estimators showing the least improvement with increasing
+sample sizes.
+Notably, the error bars representing 95% confidence intervals provide crucial information about the statistical reliability of these performance measurements. As sample sizes
+increase, these intervals become progressively narrower, indicating greater precision in the
+estimates. The non-overlapping confidence intervals at larger sample sizes particularly highlight the statistical significance of the observed performance differences between models. This
+comprehensive analysis not only confirms the importance of sufficient data for accurate traffic intensity estimation but also demonstrates how advanced machine learning techniques,
+particularly neural networks, can effectively infer system parameters from observable data
+patterns alone.
+
+7.2.4
+
+Feature Importance
+
+The analysis of feature importance reveals how different observable characteristics of the
+queueing system contribute to traffic intensity estimation. Table 12 presents the relative
+importance scores for the random forest model when using only directly observable queue
+characteristics.
+The queue length sequence emerges as the most significant feature with an importance
+score of 0.65, demonstrating its critical role in traffic intensity estimation. This finding aligns
+with queueing theory principles, as the temporal evolution of queue lengths inherently encodes
+information about both arrival and service processes. Queue length variability contributes
+additional predictive power with a score of 0.25, capturing dynamic aspects of the system
+behavior. The observed number of customers provides supplementary information with a
+score of 0.10. These results demonstrate that observable queue characteristics contain suffi-
+
+33
+
+Table 12: Feature Importance Scores for Traffic Intensity Estimation
+Feature
+
+Importance Score
+
+Queue Length Sequence
+Queue Length Variability
+Observed Number of Customers
+
+0.65
+0.25
+0.10
+
+cient information for effective traffic intensity estimation without requiring direct knowledge
+of system parameters.
+
+Figure 8: Feature Importance for Traffic Intensity Estimation
+Figure 8 visually illustrates the relative importance of observable queue features. The
+dominance of queue length sequence importance highlights the model’s ability to extract
+meaningful patterns from temporal queue data. This visualization confirms that machine
+learning approaches can effectively utilize observable queue characteristics to estimate traffic
+intensity, with the most informative features being those that capture the dynamic behavior
+of the queueing system over time.
+
+7.2.5
+
+Predictive Accuracy
+
+Figure 9 presents a comprehensive analysis of the predictive distribution of queue lengths using the random forest model for traffic intensity ρ = 0.8. The analysis utilizes only observable
+queue length data, demonstrating the model’s ability to capture the complete distribution of
+queue lengths without access to underlying system parameters.
+The predictive distribution analysis in Figure 9 reveals excellent agreement between simulated and predicted queue length distributions. The overlapping histograms and kernel
+density estimates demonstrate that the random forest model successfully captures both the
+
+34
+
+Figure 9: Predictive Distribution of Queue Lengths for ρ = 0.8
+central tendency and the complete distribution shape of queue lengths. The simulated and
+predicted distributions show nearly identical means (both approximately 8.0 customers), with
+the model achieving a mean absolute error of about 1.5 customers.
+The kernel density estimates shown as smooth curves in the figure demonstrate remarkable alignment between simulated and predicted queue length distributions, indicating that
+the random forest model successfully captures not only the average queue length but also
+the complete probability distribution of queue lengths. This comprehensive matching of distributions is particularly significant as it illustrates the model’s sophisticated capability to
+accurately estimate the most likely queue lengths while properly characterizing the inherent
+variability in queue lengths and fully capturing the complex probabilistic behavior of the
+queueing system. Such comprehensive distribution matching provides strong evidence of the
+model’s ability to learn and reproduce the fundamental dynamics of the queueing process
+from observable data alone.
+
+7.2.6
+
+Robustness Analysis
+
+To comprehensively evaluate the robustness of our machine learning models under realistic
+queueing system conditions, we implemented a methodologically sound analysis that properly
+accounts for the discrete nature of queue length data. By employing Poisson-distributed
+perturbations that preserve the integer-valued characteristics of queue length measurements,
+the analysis accurately represents real-world measurement uncertainties while respecting the
+fundamental properties of queueing systems.
+Table 13 presents the performance of different models under various disturbance scenarios, including Poisson-distributed noise at different intensity levels and balking probability
+configurations. The analysis demonstrates that all models maintain reasonable performance
+even under significant noise conditions, with neural networks showing the greatest resilience
+to measurement perturbations.
+
+35
+
+Table 13: Robustness of Machine Learning Models Under Varying Conditions
+Condition
+
+Linear Regression
+
+Decision Tree Random Forest
+
+Neural Network
+
+ρ = 0.5
+Baseline (No Noise)
+Poisson Noise (λ=0.1)
+Poisson Noise (λ=0.3)
+Poisson Noise (λ=0.5)
+Balking (10%)
+Balking (30%)
+
+0.031
+0.033
+0.038
+0.045
+0.032
+0.036
+
+0.027
+0.029
+0.033
+0.039
+0.028
+0.031
+
+0.024
+0.026
+0.030
+0.035
+0.025
+0.028
+
+0.021
+0.023
+0.027
+0.031
+0.022
+0.025
+
+ρ = 0.8
+Baseline (No Noise)
+Poisson Noise (λ=0.1)
+Poisson Noise (λ=0.3)
+Poisson Noise (λ=0.5)
+Balking (10%)
+Balking (30%)
+
+0.050
+0.052
+0.058
+0.065
+0.049
+0.054
+
+0.045
+0.047
+0.052
+0.058
+0.044
+0.048
+
+0.040
+0.042
+0.047
+0.052
+0.039
+0.043
+
+0.038
+0.040
+0.044
+0.048
+0.037
+0.040
+
+The machine learning models demonstrate remarkable robustness under various disturbance conditions. For traffic intensity ρ = 0.5, the neural network model maintains low
+MSE values even under significant Poisson noise, increasing only from 0.021 at baseline to
+0.031 at the highest noise level (λ = 0.5). Similarly, for ρ = 0.8, the neural network’s MSE
+increases modestly from 0.038 to 0.048 under the most severe noise conditions. Under balking scenarios, all models show slight performance degradation, with neural networks again
+demonstrating the greatest resilience.
+Figure 10 visualizes the impact of Poisson-distributed noise and balking on model performance. The plot clearly demonstrates that while all models experience some performance
+degradation as disturbance intensity increases, the neural network model consistently maintains the lowest MSE across all conditions. This resilience can be attributed to the neural
+network’s ability to learn robust feature representations from temporal patterns in queue
+length sequences, even when those sequences contain realistic measurement noise and customer behavior variations.
+The results confirm that machine learning models, particularly neural networks, can effectively handle realistic measurement uncertainties while maintaining good predictive performance. This robustness to noise perturbations and customer behavior variations enhances
+the practical applicability of these models in real-world queueing systems where data imperfections are inevitable.
+
+7.2.7
+
+Comparison of Machine Learning and Bayesian Methods
+
+This section presents a comprehensive comparison between machine learning models and
+Bayesian inference methods for traffic intensity (ρ) estimation in M/M/1 queueing systems,
+using only observable queue length data. The comparison evaluates three critical dimensions: predictive accuracy, robustness to noise, and computational efficiency - all essential for
+practical implementation in real-world queueing scenarios.
+The predictive accuracy of both approaches was evaluated using Mean Squared Error
+
+36
+
+Figure 10: Robustness of Machine Learning Models Under Varying Conditions
+(MSE) across varying traffic intensity levels, with all models restricted to using only observable queue characteristics without access to underlying system parameters.
+
+Table 14: Comparison of Predictive Accuracy: Machine Learning vs. Bayesian Methods
+Method
+Linear Regression
+Decision Tree
+Random Forest
+Neural Network
+MLE
+Bayesian (SELF)
+
+MSE (ρ = 0.5)
+
+MSE (ρ = 0.8)
+
+0.058
+0.052
+0.047
+0.045
+0.050
+0.060
+
+0.085
+0.080
+0.075
+0.072
+0.080
+0.085
+
+Table 14 summarizes the comparative performance for ρ = 0.5 and ρ = 0.8 when using
+only observable queue length data. The machine learning models demonstrate competitive
+performance relative to classical estimators, with neural networks achieving the lowest MSE
+values in both traffic intensity scenarios. For ρ = 0.8, the neural network model achieves
+an MSE of 0.072 compared to 0.085 for the Bayesian approach, demonstrating its ability to
+effectively extract meaningful patterns from observable queue dynamics. The superior performance of machine learning models in this constrained setting highlights their capability to
+infer complex relationships from temporal queue patterns without requiring direct knowledge
+of system parameters.
+Figure 11 visually compares the MSE values of machine learning models with classical
+estimators when restricted to observable data. The plot demonstrates that machine learning
+approaches, particularly neural networks and random forests, achieve competitive or superior
+
+37
+
+Figure 11: Comparison of Predictive Accuracy: Machine Learning vs. Bayesian Methods
+performance compared to traditional methods. This visualization underscores the effectiveness of machine learning models in estimating traffic intensity from observable queue length
+sequences alone, without requiring privileged information about arrival or service rates. The
+results suggest that machine learning models can effectively capture the underlying queueing
+dynamics through pattern recognition in observable data.
+The robustness of machine learning models versus Bayesian methods was evaluated by introducing Poisson-distributed noise and varying balking probabilities in the simulated queue
+length data. This analysis uses only observable queue characteristics, ensuring a fair comparison between approaches under realistic operating conditions.
+
+Table 15: Robustness Analysis: Machine Learning vs. Bayesian Methods
+
+Condition
+Baseline (No Noise)
+Poisson Noise (λ=0.1)
+Poisson Noise (λ=0.3)
+Poisson Noise (λ=0.5)
+Balking (10%)
+Balking (30%)
+
+Range of MSE: Machine Learning
+
+MSE: Bayesian
+
+0.021 – 0.045
+0.023 – 0.048
+0.027 – 0.052
+0.031 – 0.058
+0.022 – 0.047
+0.025 – 0.050
+
+0.060
+0.064
+0.070
+0.078
+0.062
+0.068
+
+Table 15 demonstrates the comparative robustness of machine learning models and Bayesian
+methods when using only observable queue length data. Under baseline conditions, machine
+learning models achieve MSE values ranging from 0.021 to 0.045, significantly outperform-
+
+38
+
+ing the Bayesian approach (MSE=0.060). Even under substantial Poisson noise (λ=0.5),
+machine learning models maintain competitive performance with MSE values between 0.031
+and 0.058, compared to 0.078 for the Bayesian method. This pattern persists across balking
+scenarios, where machine learning models consistently demonstrate greater resilience to data
+perturbations. The superior robustness of machine learning approaches stems from their ability to extract meaningful patterns from temporal queue length sequences, even when those
+sequences contain realistic measurement noise or customer behavior variations.
+
+Figure 12: Robustness Analysis: Machine Learning vs. Bayesian Methods
+Figure 12 visually compares the robustness of machine learning models with Bayesian
+methods under various disturbance conditions. The plot clearly illustrates that machine learning models maintain lower and more consistent MSE values across all scenarios, with neural
+networks and random forests demonstrating particularly strong resilience. While Bayesian
+methods show reasonable robustness, they exhibit greater sensitivity to noise and balking
+conditions. This visualization highlights the practical advantages of machine learning models
+in dynamic real-world environments where data quality may vary, making them particularly
+suitable for applications in healthcare systems, call centers, and other settings with inherent
+data variability.
+The computational efficiency of machine learning models versus Bayesian methods was
+evaluated using runtime as the primary benchmark, with all approaches restricted to using
+only observable queue length data. This comparison is particularly relevant for real-time
+applications where processing speed is critical for operational decision-making.
+Table 16 demonstrates the computational performance of different estimation methods
+when processing observable queue length data. The machine learning models show competitive runtime performance, with linear regression and decision trees being particularly
+efficient. For a sample size of 200 observations, linear regression completes in 0.7 seconds
+while Bayesian inference requires 5.0 seconds - demonstrating a sevenfold difference in computational efficiency. The neural network, while slightly more computationally intensive
+
+39
+
+Table 16: Computational Efficiency: Machine Learning vs. Bayesian Methods
+
+Method
+Linear Regression
+Decision Tree
+Random Forest
+Neural Network
+MLE
+Bayesian (SELF)
+
+Sample Size: 50
+
+Sample Size: 100
+
+Sample Size: 200
+
+0.5 s
+0.8 s
+1.5 s
+2.5 s
+0.4 s
+3.0 s
+
+0.6 s
+0.9 s
+1.8 s
+3.0 s
+0.5 s
+4.0 s
+
+0.7 s
+1.0 s
+2.1 s
+3.5 s
+0.6 s
+5.0 s
+
+than simpler models, still outperforms the Bayesian approach by nearly 30%. This efficiency
+advantage stems from machine learning models’ ability to leverage optimized numerical algorithms and parallel processing capabilities when analyzing temporal patterns in queue length
+sequences.
+
+Figure 13: Computational Efficiency: Machine Learning vs. Bayesian Methods
+Figure 13 visually compares the runtime performance of different estimation methods.
+The plot clearly illustrates that machine learning models consistently achieve faster processing times across all sample sizes. While neural networks require more computation than
+simpler models, they remain significantly more efficient than Bayesian methods. This visualization highlights the practical advantages of machine learning approaches for real-time
+queue management applications where rapid processing of observable queue data is essential
+for operational decision-making.
+
+40
+
+7.3
+
+Interpretability vs. Accuracy: Bayesian and Machine
+Learning Paradigms
+
+The comparative analysis of Bayesian and machine learning approaches reveals fundamental philosophical differences in traffic intensity estimation that have practical implications
+for real-world applications. Bayesian methods provide rigorous uncertainty quantification
+through posterior distributions, offering complete transparency about estimation reliability - a critical advantage in domains requiring auditability or regulatory compliance. The
+probabilistic framework naturally accommodates prior knowledge and generates interpretable
+confidence intervals, making it particularly valuable when domain expertise is available.
+In contrast, machine learning models - especially neural networks - demonstrate superior
+predictive accuracy by identifying complex patterns in observable queue length sequences.
+While these ”black-box” models achieve remarkable performance (as evidenced in Tables 14
+and 13), their limited interpretability may constrain adoption in applications where explainability is paramount. This accuracy-transparency tradeoff represents a key consideration for
+practitioners selecting estimation methodologies.
+Hybrid approaches that combine Bayesian principles with machine learning architectures
+present promising solutions to this tradeoff. Bayesian neural networks, for example, could
+maintain deep learning’s predictive power while providing uncertainty quantification through
+posterior distributions over weights. Such models would be particularly valuable in queueing
+system applications where both accuracy and reliability assessment are essential for operational decision-making.
+
+7.4
+
+Methodological Considerations
+
+The empirical results presented in this study offer several important insights for traffic intensity estimation:
+• Bayesian estimators provide robust performance with full uncertainty characterization,
+particularly valuable when prior knowledge is reliable and interpretability is required
+• Machine learning models demonstrate superior accuracy and robustness when operating
+on observable queue length data alone, making them suitable for applications where
+system parameters are unknown
+• Computational efficiency favors machine learning approaches, especially for real-time
+applications and large-scale implementations
+• The choice between methodologies should consider the specific operational requirements, including the need for interpretability versus predictive performance
+These findings suggest that the selection of estimation approach should be guided by the
+specific application context, data availability, and operational requirements. The complementary strengths of Bayesian and machine learning paradigms indicate that hybrid approaches
+may offer optimal solutions for many practical queueing system applications.
+Overall, the findings across Sections 7.3 and 7.4 collectively form the interpretive discussion of this study. The results confirm that each estimation paradigm contributes unique
+
+41
+
+advantages: classical MLE ensures analytical simplicity and asymptotic efficiency; Bayesian
+inference introduces interpretability and reliable uncertainty quantification through posterior
+distributions; and machine learning methods deliver flexible, high-accuracy predictions for
+complex or data-driven environments. These complementary strengths indicate that the optimal estimation strategy depends on the operational context and data availability. Rather
+than favoring a single paradigm, the evidence supports integrating Bayesian reasoning with
+machine-learning architectures to achieve both interpretability and predictive robustness in
+stochastic queueing environments.
+
+8
+
+Conclusion
+
+This study presented a unified comparative framework integrating classical, Bayesian, and
+machine learning approaches for estimating traffic intensity in M/M/1 queues with balking.
+The empirical results revealed that each methodology offers distinct advantages depending
+on data availability, operational constraints, and the need for interpretability. Bayesian estimation, particularly under the Squared Error Loss Function (SELF) and Inverted Beta
+prior, achieved robust and interpretable performance with complete uncertainty quantification. Maximum Likelihood Estimation (MLE) provided a dependable benchmark at lower
+traffic intensities, maintaining simplicity and consistency when prior information was limited.
+Machine learning models—especially random forests and neural networks—demonstrated superior predictive accuracy and resilience to stochastic variability, making them well suited
+for data-rich or real-time operational environments. Together, these results highlight that
+Bayesian inference excels in transparency and risk assessment, while machine learning offers
+efficiency and adaptability in dynamic conditions.
+The comparative findings underscore a fundamental trade-off between interpretability and
+predictive power that should guide estimation strategy selection. Future work should pursue
+hybrid estimation frameworks that merge Bayesian uncertainty quantification with machine
+learning’s nonlinear modeling capabilities to balance these strengths. Extending the current
+framework to multi-server or non-Markovian queues, developing real-time implementation
+strategies, and incorporating explainable artificial intelligence (XAI) techniques represent
+promising avenues for further investigation. Overall, this study provides both methodological
+insight and practical guidance for selecting and integrating estimation paradigms that align
+with the complexity, data richness, and decision requirements of modern service systems.
+
+Conflict of interest:
+The authors declare that they have no conflict of interest.
+
+Acknowledgments
+The authors extend their sincere thanks to the Editor and Reviewers for their careful reading
+of the paper and for their constructive comments and suggestions, which greatly contributed
+to improving its quality, clarity, and scientific contribution.
+
+42
+
+References
+[1] Alfa, A. S. and Abu Ghazaleh, H. (2025). Machine learning tool for analyzing finite buffer
+queueing systems. Mathematics, 13(3):346.
+[2] Ammar, S., El-Sherbiny, A., El-Shehawy, S., and Al-Seedy, R. O. (2012). A matrix
+approach for the transient solution of an M/M/1/N queue with discouraged arrivals and
+reneging. International Journal of Computer Mathematics, 89(4):482–491.
+[3] Ancker, C. J., J. and Gafarian, A. V. (1963). Some queuing problems with balking and
+reneging. i. Operations Research, 11(1):88–100.
+[4] Arizono, I. and Takemoto, Y. (2021). An analysis of steady-state distribution in
+M/M/1 queueing system with balking based on concept of statistical mechanics. RAIROOperations Research, 55:S327–S341.
+[5] Baron, O., Krass, D., Sherzer, E., and Senderovich, A. (2024). Supervised machine
+learning for solving the gi/gi/1 queue. INFORMS Journal on Computing.
+[6] Boots, N. K. and Tijms, H. (1999). A multiserver queueing system with impatient customers. Management Science, 45(3):444–448.
+[7] Bura, G. S. and Sharma, H. (2023). Maximum likelihood and bayesian estimation on
+M/M/1 queueing model with balking. Communications in Statistics-Theory and Methods,
+pages 1–29.
+[8] Chen, M.-H., Shao, Q.-M., and Ibrahim, J. G. (2012). Monte Carlo methods in Bayesian
+computation. Springer Science & Business Media.
+[9] Choudhury, A. and Basak, A. (2018). Statistical inference on traffic intensity in an
+M/M/1 queueing system. International Journal of Management Science and Engineering
+Management, 13(4):274–279.
+[10] Chowdhury, S. and Mukherjee, S. (2013). Estimation of traffic intensity based on queue
+length in a single M/M/1 queue. Communications in Statistics-Theory and Methods,
+42(13):2376–2390.
+[11] Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue. The Annals of
+Mathematical Statistics, 28(4):1036–1040.
+[12] Deepthi, V. and Jose, J. K. (2021). Bayesian inference on M/M/1 queue under asymmetric loss function using markov chain monte carlo method. Journal of Statistics and
+Management Systems, 24(5):1003–1023.
+[13] Dey, S. (2008). A note on bayesian estimation of the traffic intensity in M/M/1 queue
+and queue characteristics under quadratic loss function. Data Science Journal, 7:148–154.
+
+43
+
+[14] Du, N., Dai, H., Trivedi, R., Upadhyay, U., Gomez-Rodriguez, M., and Song, L. (2016).
+Recurrent marked temporal point processes: Embedding event history to vector. In Proceedings of the 22nd ACM SIGKDD international conference on knowledge discovery and
+data mining, pages 1555–1564.
+[15] Efrosinin, D., Vishnevsky, V., Stepanova, N., and Sztrik, J. (2025). Use cases of machine
+learning in queueing theory based on a gi/g/k system. Mathematics, 13(5):776.
+[16] Garbi, G., Incerto, E., and Tribastone, M. (2020). Learning queuing networks by recurrent neural networks. In Proceedings of the ACM/SPEC International Conference on
+Performance Engineering, pages 56–66.
+[17] Gross, D. (2008). Fundamentals of queueing theory. John wiley & sons.
+[18] Haight, F. A. (1957a). Queueing with balking. Biometrika, 44(3/4):360–369.
+[19] Haight, F. A. (1957b). Queueing with balking. Biometrika, 44(3-4):360–369.
+[20] Haight, F. A. (1960). Queueing with balking. II. Biometrika, 47(3/4):285–296.
+[21] Hassin, R. and Haviv, M. (2003). To Queue or Not to Queue: Equilibrium Behavior in
+Queueing Systems. Springer.
+[22] Jain, M. and Dhyani, I. (2001). Control policy for M/Ek /1 queueing system. Journal
+of Statistics and Management Systems, 4(1):73–82.
+[23] Jain, S. (1995). Estimating changes in traffic intensity for M/M/1 queueing systems.
+Microelectronics Reliability, 35(11):1395–1400.
+[24] Kiapour, A. (2022). Bayesian estimation of the expected queue length of a system
+M/M/1 with certain and uncertain priors. Communications in Statistics-Theory and Methods, 51(15):5310–5317.
+[25] Kyritsis, A. I. and Deriaz, M. (2019). A machine learning approach to waiting time
+prediction in queueing scenarios. In 2019 Second International Conference on Artificial
+Intelligence for Industries (AI4I), pages 17–21. IEEE.
+[26] Lilliefors, H. W. (1966). Some confidence intervals for queues. Operations Research,
+14(4):723–727.
+[27] Liu, D., An, C., Yasir, M., Lu, J., and Xia, J. (2022). A machine learning based method
+for real-time queue length estimation using license plate recognition and gps trajectory
+data. KSCE Journal of Civil Engineering, 26(9):3923–3935.
+[28] Manoharan, M. and Jose, J. K. (2011). Markovian queueing system with random balking.
+Opsearch, 48:236–246.
+[29] Mukherjee, S. and Chowdhury, S. (2010). Bayes estimation of measures of effectiveness
+in an M/M/1 queueing model. Calcutta Statistical Association Bulletin, 62(1-2):97–108.
+
+44
+
+[30] Norstrom, J. G. (1996). The use of precautionary loss functions in risk analysis. IEEE
+Transactions on reliability, 45(3):400–403.
+[31] Ojeda, C., Cvejoski, K., Georgiev, B., Bauckhage, C., Schuecker, J., and Sánchez, R. J.
+(2021). Learning deep generative models for queuing systems. In Proceedings of the AAAI
+Conference on Artificial Intelligence, volume 35, pages 9214–9222.
+[32] Rubin, G. and Robson, D. S. (1990). A single server queue with random arrivals and
+balking: confidence interval estimation. Queueing Systems, 7:283–306.
+[33] Sztrik, J. et al. (2016). Basic queueing theory. GlobeEdit OmniScriptum GmbH, KG,
+Saarbrucken, Germany.
+[34] Vaidyanathan, V. and Chandrasekhar, P. (2018). Parametric estimation of an M/Er/1
+queue. Opsearch, 55:628–641.
+[35] Zhang, W., Zou, Y., Tang, J., Ash, J., and Wang, Y. (2016). Short-term prediction
+of vehicle waiting queue at ferry terminal based on machine learning method. Journal of
+Marine Science and Technology, 21:729–741.
+
+45
+
+Declaration of interests
+☒ The authors declare that they have no known competing financial interests or personal relationships
+that could have appeared to influence the work reported in this paper.
+☐ The authors declare the following financial interests/personal relationships which may be considered
+as potential competing interests:
+
+

@@ -1,0 +1,4 @@
+sample_size,MLE,Linear Regression,Decision Tree,Random Forest,Neural Network,Bayes Gamma (Analytical),Bayes Inverted Beta (MCMC/Quad)
+50,0.009,0.01,0.012,0.563,0.05,0.236,1.819
+100,0.011,0.009,0.009,0.565,0.048,0.306,1.842
+200,0.017,0.012,0.009,0.551,0.048,0.241,1.782
