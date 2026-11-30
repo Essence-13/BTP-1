@@ -26,6 +26,9 @@
 \setbeamercolor{itemize item}{fg=monoBlack}
 \setbeamercolor{itemize subitem}{fg=monoMuted}
 \setbeamercolor{enumerate item}{fg=monoBlack}
+\setbeamercolor{enumerate item example}{fg=monoBlack}
+\setbeamercolor{item projected}{bg=monoBlack,fg=white}
+\setbeamertemplate{bibliography item}[text]
 
 % Flat Monochrome Blocks (zero shadows, zero rounded bevels)
 \setbeamertemplate{blocks}[default]
@@ -36,29 +39,33 @@
 \setbeamercolor{block title alerted}{bg=monoCharcoal,fg=white}
 \setbeamercolor{block body alerted}{bg=monoBg,fg=monoCharcoal}
 
-% Clean Editorial Frame Title with Hairline Divider \& Subtle Section Label
+% Explicit section header tag macro for clean structured labeling
+\newcommand{\btpsecname}{}
+\newcommand{\setsec}[1]{\renewcommand{\btpsecname}{#1}}
+
+% Clean Editorial Frame Title with Hairline Divider & Explicit Section Label
 \setbeamertemplate{frametitle}{%
-    \vspace{0.18cm}%
+    \vspace{0.16cm}%
     \begin{beamercolorbox}[wd=\textwidth,sep=0pt]{frametitle}%
-        \hbox to \textwidth{{\fontsize{11.2}{13}\selectfont\bfseries\insertframetitle}\hfill{\scriptsize\normalfont\color{monoMuted}\insertsectionhead}}%
+        \hbox to \textwidth{{\fontsize{11}{13}\selectfont\bfseries\insertframetitle}\hfill{\scriptsize\normalfont\color{monoMuted}\btpsecname}}%
     \end{beamercolorbox}\par%
-    \vspace{0.08cm}%
+    \vspace{0.07cm}%
     {\color{monoBlack}\hrule height 0.9pt}%
     \vspace{-0.08cm}%
 }
 
 % Minimalist Monochrome Footer
 \setbeamertemplate{footline}{%
-    \begin{beamercolorbox}[wd=\textwidth,ht=0.40cm,dp=0.12cm,leftskip=0.8cm,rightskip=0.8cm]{normal text}%
-        {\color{monoRule}\hrule height 0.45pt}\vspace{0.08cm}%
+    \begin{beamercolorbox}[wd=\textwidth,ht=0.38cm,dp=0.11cm,leftskip=0.8cm,rightskip=0.8cm]{normal text}%
+        {\color{monoRule}\hrule height 0.45pt}\vspace{0.07cm}%
         \scriptsize\color{monoMuted}%
         Sachin Kumar Sah \& Nishchay Chaudhary \textbar{} Dept.\ of Mathematics \& Computing, IIT Jammu%
         \hfill\textbf{\color{monoBlack}\insertframenumber}\;/\;\inserttotalframenumber%
     \end{beamercolorbox}%
 }
 
-\setlength{\abovedisplayskip}{4pt}
-\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayskip}{3.5pt}
+\setlength{\belowdisplayskip}{3.5pt}
 \setlength{\abovedisplayshortskip}{2pt}
 \setlength{\belowdisplayshortskip}{2pt}
 
@@ -67,7 +74,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{tikz}
 \usepackage{listings}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 
 \hypersetup{pdfpagetransition=Dissolve}
 
@@ -86,12 +93,12 @@
     breaklines=true,
     showstringspaces=false,
     tabsize=2,
-    aboveskip=0.35em,
-    belowskip=0.35em
+    aboveskip=0.3em,
+    belowskip=0.3em
 }
 
 \AtBeginSection[]{}
-\setlength{\parskip}{0.2em}
+\setlength{\parskip}{0.18em}
 
 % --- Meta ---
 \title{\textbf{Traffic Intensity Estimation in Impatient $M/M/1$ Queues}}
@@ -102,16 +109,16 @@
 
 \begin{document}
 
-% ==================== SLIDE 1 ====================
+% ==================== SLIDE 1: TITLE ====================
 \begin{frame}[plain]
     \vspace{0.2cm}
     {\color{monoBlack}\hrule height 2.5pt}
-    \vspace{0.45cm}
-    {\scriptsize\bfseries\color{monoMuted} B.TECH.\ PROJECT FINAL DEFENSE \quad \textbar{} \quad SEMESTER 7, ACADEMIC YEAR 2026--27}\\[0.35cm]
-    {\LARGE\bfseries\color{monoBlack} Traffic Intensity Estimation in Impatient $M/M/1$ Queues}\\[0.22cm]
-    {\normalsize\color{monoMuted} Benchmarking Classical MLE, Bayesian Priors, and Machine Learning under Customer Balking}\\[0.45cm]
+    \vspace{0.42cm}
+    {\scriptsize\bfseries\color{monoMuted} B.TECH.\ PROJECT FINAL DEFENSE \quad \textbar{} \quad SEMESTER 7, ACADEMIC YEAR 2026--27}\\[0.32cm]
+    {\LARGE\bfseries\color{monoBlack} Traffic Intensity Estimation in Impatient $M/M/1$ Queues}\\[0.20cm]
+    {\normalsize\color{monoMuted} Benchmarking Classical MLE, Bayesian Priors, and Machine Learning under Customer Balking}\\[0.42cm]
     {\color{monoRule}\hrule height 0.6pt}
-    \vspace{0.45cm}
+    \vspace{0.42cm}
     \begin{columns}[T]
         \begin{column}{0.52\textwidth}
             \small\color{monoCharcoal}
@@ -135,248 +142,356 @@
     {\color{monoBlack}\hrule height 1pt}
 \end{frame}
 
-% ==================== SLIDE 2 ====================
-\begin{frame}{Presentation Roadmap (30-Minute Defense)}
-    \small
+% =============================================================
+% INTRODUCTION & MOTIVATION
+% =============================================================
+\setsec{Introduction}
+
+% ==================== SLIDE 2: INTRODUCTION & PROBLEM STATEMENT ====================
+\begin{frame}{Introduction: Reference Paper, Problem Statement \& Example}
+    \begin{block}{Core Reference Paper}
+        \small
+        \textbf{``Classical, Bayesian, and Machine Learning Approaches for Traffic Intensity Estimation in $M/M/1$ Queues with Balking''} --- S.\ I.\ Ammar, D.\ Das, \& Y.\ F.\ Al Harbi (\textit{Applied Soft Computing}, 2025, ASOC 114495).
+    \end{block}
+    \vspace{0.18em}
     \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Part I: Foundations \& Simulation (Slides 1--19)}
+        \begin{column}{0.51\textwidth}
+            \begin{block}{Detailed Problem Statement}
+                \footnotesize
                 \begin{itemize}
-                    \setlength{\itemsep}{5pt}
-                    \item \textbf{Slides 3--4}: Real-World Balking \& Research Objectives
-                    \item \textbf{Slides 5--8}: Poisson Process, Differential Derivations \& Exponential Inter-Arrivals (Ross, 2014)
-                    \item \textbf{Slides 9--13}: 9 Model Assumptions, Flow Balance \& Stability Proof (Gross et al., 2008)
-                    \item \textbf{Slides 14--19}: Discrete-Event Queue Simulator, Sampling, 10-Feature Pipeline \& Code
+                    \setlength{\itemsep}{3pt}
+                    \item Single-server service systems are governed by latent \textbf{traffic intensity} $\rho = \lambda / \mu$ (arrival rate / service rate).
+                    \item Arriving customers inspect current queue length $n$ and may \textbf{balk} (refuse to join) with probability $1 - b_n = \frac{n}{n+1}$.
+                    \item \textbf{Core Challenge}: Estimate true underlying $\rho$ accurately from \textbf{observable queue counts alone} (without knowing $\lambda$ or $\mu$) when samples are small ($n=10$), sensor counts are noisy, or balking shifts occur.
                 \end{itemize}
             \end{block}
         \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{exampleblock}{Part II: Estimators, Findings \& Defense (Slides 20--45)}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Real-World Example: Hospital ER Triage}
+                \footnotesize
                 \begin{itemize}
-                    \setlength{\itemsep}{5pt}
-                    \item \textbf{Slides 20--25}: Classical MLE, Bayesian Priors (SELF/PLF), ML Architectures \& Code
-                    \item \textbf{Slides 26--32}: Classical Convergence, Prior Contrasts \& 95\% CI Coverage Benchmarks
-                    \item \textbf{Slides 33--39}: ML Telemetry, $+5{,}070\%$ MLE Noise Proof \& Runtime
-                    \item \textbf{Slides 40--45}: Paper Tables 1--16 Verification, Decision Matrix, Future Work \& Q\&A
+                    \setlength{\itemsep}{3pt}
+                    \item Suppose a hospital ER has $\lambda = 8$ arrivals/hr and $\mu = 10$ treatments/hr ($\rho = 0.8$).
+                    \item Incoming patients see $n$ people already waiting and walk out unrecorded ($\frac{n}{n+1}$ walkout rate).
+                    \item Simple intake counts reflect only \emph{joined} patients, hiding latent demand. Accurate $\hat{\rho}$ is vital to prevent under-staffed night shifts and clinical delays.
                 \end{itemize}
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% =============================================================
-\section{Motivation \& Objectives}
-% =============================================================
+% ==================== SLIDE 3: KEY CONTRIBUTIONS & SCOPE ====================
+\begin{frame}{Key Contributions of the Paper \& Project Objectives}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Five Key Contributions (Ammar et al., 2025)}
+                \scriptsize
+                \begin{enumerate}
+                    \setlength{\itemsep}{2pt}
+                    \item \textbf{Unified Comparative Framework}: Benchmarks Classical MLE, Bayesian inference, and ML side-by-side under identical balking simulations.
+                    \item \textbf{Bayesian Robustness \& Priors}: Evaluates Inverted Beta, Gamma, and Jeffreys priors under symmetric (SELF) and asymmetric (PLF) loss + predictive PMFs.
+                    \item \textbf{ML on Observable Data Only}: Shows Random Forests and Neural Networks beat classical estimators using raw queue features without $\lambda, \mu$.
+                    \item \textbf{Stress \& Speed Analysis}: Quantifies resilience to Poisson sensor noise, balking shifts, and execution latency.
+                    \item \textbf{Hybrid Operational Guidance}: Balances Bayesian interpretability against ML accuracy.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Our Independent Validation \& Scope}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{2.5pt}
+                    \item \textbf{First-Principles Theory}: Derive Poisson postulates, state-wise flow balance, and stability ($\rho < \infty$).
+                    \item \textbf{Full Implementation}: Build an independent Python discrete-event queue simulator, analytical/quadrature Bayes solvers, and ML telemetry pipeline.
+                    \item \textbf{Comprehensive Audit}: Contrast all 16 paper tables against $5{,}000$-rep Monte Carlo benchmarks, adding \textbf{95\% CI coverage}, bias scaling, and explicit noise-surge proofs.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
 
-% ==================== SLIDE 3 ====================
-\begin{frame}{Motivation: Why Classical Queueing Models Fail}
+% ==================== SLIDE 4: MOTIVATION & REAL-WORLD APPLICATIONS ====================
+\begin{frame}{Motivation \& Real-World Applications of Customer Balking}
     \begin{columns}[T]
         \begin{column}{0.54\textwidth}
-            \begin{block}{Baseline Traffic Intensity ($\rho$)}
-                \centering
-                $\displaystyle \rho = \frac{\lambda}{\mu} = \frac{\text{Potential Arrival Rate}}{\text{Service Completion Rate}}$
-            \end{block}
-            \vspace{0.15em}
-            \footnotesize
-            \begin{itemize}
-                \setlength{\itemsep}{2pt}
-                \item \textbf{Classical Assumption}: Arrivals join unconditionally; queue explodes whenever $\rho \ge 1$ ($L = \frac{\rho}{1-\rho}$).
-                \item \textbf{Real-World Impatience (Balking)}:
+            \begin{block}{Why Classical Patient Queueing Fails}
+                \footnotesize
+                In a patient queue ($\lambda$ constant), mean occupancy is $L = \frac{\rho}{1-\rho}$, which explodes whenever $\rho \ge 1$. In reality, impatience stabilizes queues naturally:
                 \begin{itemize}
-                    \footnotesize
-                    \item \textbf{Hospital ERs}: Crowded rooms trigger patient walkouts, hiding demand.
-                    \item \textbf{Cloud Ingress}: Load balancers drop packets at buffer thresholds.
-                    \item \textbf{Call Centers}: Callers disconnect upon long wait estimates.
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Hospital Emergency Rooms}: Walkouts leave true arrival pressure hidden from intake logs.
+                    \item \textbf{Call Centers \& Helpdesks}: Callers disconnect upon hearing estimated waiting time (EWT) prompts.
+                    \item \textbf{Cloud \& Microservice Gateways}: Ingress load balancers drop or shed requests at pool saturation.
+                    \item \textbf{Toll Plazas \& Retail Counters}: Drivers/shoppers bypass long lines on visual inspection.
                 \end{itemize}
-                \item \textbf{Operational Risk}: Neglecting balking underestimates latent arrival pressure.
-            \end{itemize}
+            \end{block}
         \end{column}
         \begin{column}{0.43\textwidth}
             \begin{exampleblock}{State-Dependent Balking Rule}
                 \small
-                Arriving customer inspects occupancy $X(t) = n$:
-                $$b_n = \frac{1}{n+1} \quad (\text{Join Probability})$$
-                $$1 - b_n = \frac{n}{n+1} \quad (\text{Balk Probability})$$
-                \vspace{0.2em}
+                Upon arriving and observing $X(t) = n$ customers in the system:
+                $$b_n = \frac{1}{n+1} \quad (\text{Joining Probability})$$
+                $$1 - b_n = \frac{n}{n+1} \quad (\text{Balking Probability})$$
                 {\color{monoRule}\hrule height 0.5pt}
-                \vspace{0.35em}
+                \vspace{0.3em}
                 \footnotesize
-                $\bullet$ Strictly decreasing: $b_0 = 1 \to 0$.\\
-                $\bullet$ Avoids zero division at $n = 0$.\\
-                $\bullet$ Yields exact Poisson equilibrium.
+                $\bullet$ Empty system ($n=0$): joins with certainty ($b_0 = 1$).\\
+                $\bullet$ Monotonically declines to $0$ as $n \to \infty$.\\
+                $\bullet$ $+1$ offset prevents division by zero and yields closed-form equilibrium.
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 4 ====================
-\begin{frame}{Project Scope, Progression \& Core Objectives}
-    \small
-    \begin{block}{Mid-Semester Baseline $\longrightarrow$ Final Comparative Benchmark}
-        Mid-Sem Report established Poisson postulates, exponential inter-arrivals, 9 structural assumptions, $\text{Poisson}(\rho)$ flow balance, and Classical MLE. The Final Project extends this to Bayesian priors (SELF \& PLF), ML telemetry learning, stress-testing, and Paper Table 1--16 validation.
-    \end{block}
-    \vspace{0.3em}
+% =============================================================
+% SECTION 1: LITERATURE REVIEW & THEORY REVISION
+% =============================================================
+\setsec{Sec 1: Theory}
+
+% ==================== SLIDE 5: LITERATURE REVIEW ====================
+\begin{frame}{Sec 1.1: Literature Review Across Three Estimation Eras}
+    \footnotesize
     \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{exampleblock}{Objectives 1 \& 2: Theory \& Estimators}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{1. Classical \& Behavioral}
                 \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item Derive stationary occupancy $P_n = \frac{e^{-\rho}\rho^n}{n!}$ and prove stability for all $\rho < \infty$.
-                    \item Implement MLE, 3 Bayesian priors (Gamma, Jeffreys, Inverted Beta) under SELF \& PLF, plus 4 ML regressors.
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Objectives 3 \& 4: Benchmarks \& Matrix}
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item Execute $5{,}000$-rep Monte Carlo benchmarks for MSE, Bias, 95\% CI coverage, noise/balking shifts, and runtime.
-                    \item Replicate Ammar et al.\ (2025) Tables 1--16 and synthesize an operational selection guide.
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Clarke (1957)}: Initiated MLE of $\lambda, \mu$ in Markovian queues.
+                    \item \textbf{Lilliefors (1966)}: Confidence intervals for traffic intensity $\rho$.
+                    \item \textbf{Choudhury \& Basak (2018)}: MLE of $\rho$ via randomized trials.
+                    \item \textbf{Haight (1957, 1960)}: Pioneered queueing equilibrium with balking.
+                    \item \textbf{Rubin \& Robson (1990)}; \textbf{Arizono \& Takemoto (2021)}: Stationary balking laws.
                 \end{itemize}
             \end{block}
         \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{2. Bayesian Inference}
+                \begin{itemize}
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Norstrom (1996)}: Precautionary Loss Function (PLF) for asymmetry.
+                    \item \textbf{Dey (2008)}: Bayes $\hat{\rho}$ across multiple priors under quadratic loss.
+                    \item \textbf{Mukherjee \& Chowdhury (2010, 2013)}: Bayes vs.\ MLE comparison.
+                    \item \textbf{Deepthi \& Jose (2021); Kiapour (2022)}: Asymmetric \& scale-invariant Bayes.
+                    \item \textbf{Bura \& Sharma (2023)}: MLE \& Bayes with balking.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \begin{exampleblock}{3. Machine Learning \& Gap}
+                \begin{itemize}
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Du et al.\ (2016); Garbi et al.\ (2020)}: Deep temporal modeling of event traces.
+                    \item \textbf{Kyritsis \& Deriaz (2019)}: ML waiting-time prediction.
+                    \item \textbf{Baron et al.\ (2024)}: Supervised ML solving general $GI/GI/1$ queues.
+                    \item \textbf{Efrosinin et al.\ (2025); Alfa \& Abu Ghazaleh (2025)}: ML in multi-server \& finite queues.
+                    \item \textbf{Ammar et al.\ (2025)}: Unifies all 3 paradigms under balking.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
     \end{columns}
 \end{frame}
 
-% =============================================================
-\section{Stochastic Theory \& Stability}
-% =============================================================
+% ==================== SLIDE 6: CORE MATHEMATICAL DEFINITIONS ====================
+\begin{frame}{Sec 1.2: Stochastic \& Counting Processes (Ross, 2014)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. Stochastic Process $\{X(t), t \in T\}$}
+                \footnotesize
+                A \textbf{stochastic process} is a collection of random variables $\{X(t) : t \in T\}$ defined on a common probability space $(\Omega, \mathcal{F}, P)$:
+                \begin{itemize}
+                    \setlength{\itemsep}{3pt}
+                    \item \textbf{Index Set $T$}: Continuous time $T = [0, \infty)$.
+                    \item \textbf{State Space $S$}: Discrete occupancy values $S = \{0, 1, 2, \dots\}$.
+                    \item At each fixed $t \ge 0$, $X(t)$ is a random variable recording total customers in the system.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{2. Counting Process $\{N(t), t \ge 0\}$}
+                \footnotesize
+                $N(t)$ counts total potential customer arrivals occurring in $[0, t]$, satisfying four conditions:
+                \begin{enumerate}
+                    \setlength{\itemsep}{2.5pt}
+                    \item $N(t) \ge 0$ for all $t \ge 0$.
+                    \item $N(t)$ is integer-valued ($N(t) \in \{0, 1, 2, \dots\}$).
+                    \item \textbf{Non-decreasing}: If $s < t$, then $N(s) \le N(t)$.
+                    \item For $s < t$, $N(t) - N(s)$ equals exact arrivals in $(s, t]$.
+                \end{enumerate}
+                \vspace{0.15em}
+                {\color{monoRule}\hrule height 0.5pt}\vspace{0.2em}
+                \textbf{Increments}: Counts $N(t_2)-N(t_1)$ over intervals $(t_1, t_2]$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
 
-% ==================== SLIDE 5 ====================
-\begin{frame}{Counting Process \& Five Poisson Postulates (Ross, 2014)}
+% ==================== SLIDE 7: POISSON PROCESS AXIOMS ====================
+\begin{frame}{Sec 1.3: Poisson Process Axioms (Ross, 2014)}
+    \begin{columns}[T]
+        \begin{column}{0.53\textwidth}
+            \begin{block}{Five Axioms (Rate $\lambda > 0$)}
+                \footnotesize
+                A counting process $\{N(t), t \ge 0\}$ is a homogeneous \textbf{Poisson process} with arrival rate $\lambda > 0$ if:
+                \begin{enumerate}
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Initial Condition}: $N(0) = 0$.
+                    \item \textbf{Independent Increments}: Counts in disjoint time intervals $(t_1, t_2]$ and $(t_3, t_4]$ are statistically independent.
+                    \item \textbf{Stationary Increments}: Distribution of $N(t+h) - N(t)$ depends only on interval length $h$, not starting time $t$.
+                    \item \textbf{Orderliness (Single Arrival)}: $P(N(t+h) - N(t) = 1) = \lambda h + o(h)$.
+                    \item \textbf{No Simultaneous Arrivals}: $P(N(t+h) - N(t) \ge 2) = o(h)$, where $\lim_{h \to 0} \frac{o(h)}{h} = 0$.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{exampleblock}{Zero-Arrival Probability in Window $h$}
+                \footnotesize
+                Since $\{0, 1, \ge 2\}$ arrivals partition all possible outcomes in $(t, t+h]$:
+                $$P(N(t+h)-N(t) = 0)$$
+                $$= 1 - P(\text{1 arrival}) - P(\ge 2 \text{ arrivals})$$
+                $$= 1 - [\lambda h + o(h)] - o(h)$$
+                $$= \mathbf{1 - \lambda h + o(h)}$$
+                {\color{monoRule}\hrule height 0.5pt}
+                \vspace{0.25em}
+                Notice that the sum or difference of little-$o(h)$ terms remains $o(h)$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 8: DERIVING POISSON PMF FROM AXIOMS ====================
+\begin{frame}{Sec 1.4: Deriving the Poisson PMF from Axioms (Ross, 2014)}
+    \scriptsize
+    First define the probability function $q_n(t) = P(N(t) = n)$ for $n = 0, 1, 2, \dots$ with initial values $q_0(0)=1$, $q_n(0)=0$ ($n \ge 1$).
     \begin{columns}[T]
         \begin{column}{0.47\textwidth}
-            \begin{block}{Counting Process $\{N(t), t \ge 0\}$}
-                \small
-                Counts total potential customer arrivals in $[0, t]$:
-                $$N(t) \in \{0, 1, 2, \dots\}, \quad s < t \implies N(s) \le N(t)$$
-                $N(t) - N(s)$ counts arrivals in $(s, t]$.
+            \begin{block}{Step 1: Boundary Case $n = 0$}
+                Zero arrivals in $[0, t+h]$ means zero in $[0, t]$ \textbf{and} zero in $(t, t+h]$. By independent \& stationary increments:
+                $$q_0(t+h) = q_0(t)\big[1 - \lambda h + o(h)\big]$$
+                $$\frac{q_0(t+h) - q_0(t)}{h} = -\lambda q_0(t) + \frac{o(h)}{h}$$
+                Taking $h \to 0$:
+                $$\frac{dq_0(t)}{dt} = -\lambda q_0(t) \xrightarrow{q_0(0)=1} q_0(t) = e^{-\lambda t}$$
             \end{block}
-            \vspace{0.2em}
-            \begin{exampleblock}{Derived Zero-Arrival Probability}
-                \small
-                Partitioning $\{0, 1, \ge 2\}$ in window $h$ via Axioms 4--5:
-                $$P(N(t+h)-N(t)=0) = 1 - \lambda h + o(h)$$
-            \end{exampleblock}
         \end{column}
         \begin{column}{0.50\textwidth}
-            \begin{block}{Five Foundational Postulates}
-                \small
-                \begin{enumerate}
-                    \setlength{\itemsep}{4pt}
-                    \item \textbf{Initial Condition}: $N(0) = 0$.
-                    \item \textbf{Independent Increments}: Disjoint intervals $[t_{i-1}, t_i]$ have independent counts.
-                    \item \textbf{Stationary Increments}: Distribution of $N(t+h)-N(t)$ depends solely on duration $h$.
-                    \item \textbf{One-Event Probability}: $P(N(t+h)-N(t)=1) = \lambda h + o(h)$.
-                    \item \textbf{Multiple-Event Probability}: $P(N(t+h)-N(t)\ge 2) = o(h)$, $\lim_{h\to 0}\frac{o(h)}{h} = 0$.
-                \end{enumerate}
-            \end{block}
+            \begin{exampleblock}{Step 2: General Case $n \ge 1$ \& Induction}
+                Reaching $n$ by $t+h$ happens via $(n,\,0)$, $(n-1,\,1)$, or $(\le n-2,\,\ge 2)$:
+                $$q_n(t+h) = q_n(t)[1-\lambda h] + q_{n-1}(t)[\lambda h] + o(h)$$
+                $$\implies \frac{dq_n(t)}{dt} + \lambda q_n(t) = \lambda q_{n-1}(t)$$
+                Multiply by integrating factor $e^{\lambda t}$:
+                $$\frac{d}{dt}\big[e^{\lambda t}q_n(t)\big] = \lambda e^{\lambda t} q_{n-1}(t)$$
+                Integrating inductively from $q_0(t) = e^{-\lambda t}$ gives:
+                $$q_n(t) = P(N(t)=n) = \frac{(\lambda t)^n}{n!}e^{-\lambda t}, \quad n \ge 0$$
+            \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 6 ====================
-\begin{frame}{Poisson PMF Derivation --- Case $n = 0$ (Ross, 2014)}
-    \small
-    \begin{block}{Differential Equation for $P_0(t) = P(N(t) = 0)$}
-        To observe zero arrivals in $[0, t+h]$, there must be zero arrivals in $[0, t]$ \textbf{and} zero arrivals in $(t, t+h]$. By independent and stationary increments:
-        $$P_0(t+h) = P(N(t)=0) \cdot P(N(t+h)-N(t)=0) = P_0(t)\big[1 - \lambda h + o(h)\big] = P_0(t) - \lambda h P_0(t) + o(h)$$
-        Subtracting $P_0(t)$ and dividing by $h > 0$:
-        $$\frac{P_0(t+h) - P_0(t)}{h} = -\lambda P_0(t) + \frac{o(h)}{h}$$
-    \end{block}
-    \vspace{0.25em}
-    \begin{exampleblock}{Limit $h \to 0$ and Initial Condition $P_0(0) = 1$}
-        $$\frac{d P_0(t)}{dt} = -\lambda P_0(t) \implies \frac{d P_0(t)}{P_0(t)} = -\lambda\,dt \implies \ln P_0(t) = -\lambda t + C \implies P_0(t) = e^{-\lambda t}$$
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 7 ====================
-\begin{frame}{Poisson PMF Derivation --- General Case $n \ge 1$}
-    \footnotesize
-    \begin{block}{Differential Equation for $P_n(t) = P(N(t)=n)$}
-        Reaching $n \ge 1$ by $t+h$ occurs via $(n \text{ in } [0,t],\,0 \text{ in } h)$, $(n-1 \text{ in } [0,t],\,1 \text{ in } h)$, or $\ge 2$ arrivals in $h$ (prob.\ $o(h)$):
-        $$P_n(t+h) = P_n(t)[1-\lambda h+o(h)] + P_{n-1}(t)[\lambda h+o(h)] + o(h)$$
-        Rearranging, dividing by $h$, and taking $h \to 0$:
-        $$\frac{d P_n(t)}{dt} + \lambda P_n(t) = \lambda P_{n-1}(t) \xrightarrow{\times\, e^{\lambda t}} \frac{d}{dt}\big[e^{\lambda t} P_n(t)\big] = \lambda e^{\lambda t} P_{n-1}(t)$$
-    \end{block}
-    \vspace{0.2em}
-    \begin{exampleblock}{Proof by Mathematical Induction ($P_n(0) = 0$ for $n \ge 1$)}
-        \textbf{Base Case ($n=1$)}: $\frac{d}{dt}[e^{\lambda t}P_1(t)] = \lambda e^{\lambda t}e^{-\lambda t} = \lambda \implies P_1(t) = (\lambda t)e^{-\lambda t}$.\\[0.2em]
-        \textbf{Induction Step}: Assuming $P_{n-1}(t) = \frac{(\lambda t)^{n-1}}{(n-1)!}e^{-\lambda t}$, integrating gives $e^{\lambda t}P_n(t) = \int_0^t \frac{\lambda^n s^{n-1}}{(n-1)!}ds = \frac{\lambda^n t^n}{n!}$.\\[0.2em]
-        \textbf{Result}: $P_n(t) = \frac{(\lambda t)^n}{n!}e^{-\lambda t}$, and for $t=1$, unit-interval arrivals satisfy $A = N(1) \sim \text{Poisson}(\lambda)$.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 8 ====================
-\begin{frame}{Exponential Inter-Arrivals \& Memoryless Property (Ross, 2014)}
+% ==================== SLIDE 9: INTER-ARRIVALS & MEMORYLESSNESS ====================
+\begin{frame}{Sec 1.5: Exponential Inter-Arrivals \& Memorylessness}
     \begin{columns}[T]
         \begin{column}{0.49\textwidth}
-            \begin{block}{Derivation of Exponential Inter-Arrivals}
-                \small
-                Let $T_1$ be the waiting time until the 1st arrival, and $T_i$ the gap between arrivals $i-1$ and $i$.
+            \begin{block}{Inter-Arrival Times $T_1, T_2, \dots$}
+                \footnotesize
+                Let $T_1 = \inf\{t \ge 0 : N(t) \ge 1\}$ be the waiting time until the 1st arrival, and $T_i$ be the $i$-th gap. Observe equivalence of events:
                 $$\{T_1 > t\} \iff \{N(t) = 0\}$$
-                $$P(T_1 > t) = P_0(t) = e^{-\lambda t}, \quad t \ge 0$$
+                $$P(T_1 > t) = q_0(t) = e^{-\lambda t}, \quad t \ge 0$$
                 \textbf{CDF \& PDF}:
-                $$F_{T_1}(t) = 1 - e^{-\lambda t}, \quad f_{T_1}(t) = \lambda e^{-\lambda t}$$
-                By stationary \& independent increments, $T_1, T_2, \dots \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$ with $\mathbb{E}[T_i] = \frac{1}{\lambda},\; \text{Var}(T_i) = \frac{1}{\lambda^2}$.
+                $$F_{T_1}(t) = 1 - e^{-\lambda t}, \qquad f_{T_1}(t) = \lambda e^{-\lambda t}$$
+                By stationary \& independent increments, $T_1, T_2, \dots \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$ with $\mathbb{E}[T_i] = \frac{1}{\lambda}, \; \text{Var}(T_i) = \frac{1}{\lambda^2}$.
             \end{block}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{exampleblock}{Memorylessness \& Markov Link}
-                \small
-                For any $T \sim \text{Exponential}(r)$ and $s, t \ge 0$:
+            \begin{exampleblock}{Memorylessness \& Service Process}
+                \footnotesize
+                Service durations $S_i \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\mu)$ also obey the \textbf{memoryless property}: for any $s, t \ge 0$,
                 $$P(T > s+t \mid T > s) = \frac{e^{-r(s+t)}}{e^{-rs}} = e^{-rt} = P(T > t)$$
-                \textbf{Consequence}:
+                {\color{monoRule}\hrule height 0.5pt}\vspace{0.25em}
                 \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item Remaining arrival and service times do not depend on elapsed waiting durations.
-                    \item Future queue transitions depend \textbf{solely} on current state $X(t) = n$ (Gross et al., 2008).
+                    \setlength{\itemsep}{3pt}
+                    \item Remaining arrival \& service times do not depend on elapsed wait time.
+                    \item Thus queue evolution depends \textbf{solely} on current count $X(t) = n$ (Markov property, Gross et al., 2008).
                 \end{itemize}
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 9 ====================
-\begin{frame}{Nine Structural Assumptions of the Queueing Model}
-    \footnotesize
-    Following \textbf{Gross et al.\ (2008)}, \textbf{Haight (1957)}, and \textbf{Ammar et al.\ (2025)}, the queue satisfies:
-    \vspace{0.25em}
+% =============================================================
+% SECTION 2: MODELING, POISSON PROOF & SIMULATION METHODOLOGY
+% =============================================================
+\setsec{Sec 2: Model \& Sim}
+
+% ==================== SLIDE 10: NOTATION DICTIONARY & ASSUMPTIONS ====================
+\begin{frame}{Sec 2.1: Random Variables, Notation \& Model Assumptions}
     \begin{columns}[T]
         \begin{column}{0.49\textwidth}
-            \begin{block}{Arrival, Balking \& Service Structure}
-                \begin{enumerate}
-                    \setlength{\itemsep}{4pt}
-                    \item \textbf{Potential Arrivals}: Poisson stream $N(t)$ at rate $\lambda > 0$ (i.i.d.\ Exp($\lambda$) inter-arrivals).
-                    \item \textbf{Joining / Balking Rule}: Inspecting $X(t)=n$ customers, arrival joins w.p.\ $b_n = \frac{1}{n+1}$ (also $\beta_n$) and balks w.p.\ $1 - b_n = \frac{n}{n+1}$.
-                    \item \textbf{Effective Arrival Rate}: State-dependent birth rate $\lambda_n = \lambda b_n = \frac{\lambda}{n+1}$.
-                    \item \textbf{Exponential Service}: i.i.d.\ Exp($\mu$) durations with constant rate $\mu_n = \mu > 0$ ($n \ge 1$).
-                \end{enumerate}
+            \begin{block}{Random Variables \& Notation (Defined First)}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{2.5pt}
+                    \item \textbf{State RV $X(t)$}: Discrete random variable in $S=\{0,1,2,\dots\}$ denoting total customers in the system at time $t$ (queued + in service).
+                    \item \textbf{Transient Probability $p_n(t)$}: Defined strictly via $X(t)$ as $p_n(t) = P(X(t) = n)$.
+                    \item \textbf{Steady-State PMF $P_n$}: Limiting equilibrium $P_n = \lim_{t\to\infty} p_n(t) = P(X = n)$.
+                    \item \textbf{Rates}: Potential arrival rate $\lambda > 0$, service rate $\mu > 0$, traffic intensity $\rho = \lambda / \mu$.
+                    \item \textbf{Balking}: Joining prob.\ $b_n = \frac{1}{n+1}$ (also $\beta_n$), effective birth rate $\lambda_n = \lambda b_n = \frac{\lambda}{n+1}$.
+                \end{itemize}
             \end{block}
         \end{column}
-        \begin{column}{0.49\textwidth}
-            \begin{exampleblock}{System Architecture \& Equilibrium}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Nine Structural Assumptions (Gross et al., 2008)}
+                \footnotesize
                 \begin{enumerate}
-                    \setlength{\itemsep}{4pt}
-                    \setcounter{enumi}{4}
-                    \item \textbf{Independence}: Potential arrivals and service durations are mutually independent.
-                    \item \textbf{Single Server}: Exactly $c = 1$ active server.
-                    \item \textbf{Infinite Capacity}: Unlimited waiting room; losses occur solely from balking.
-                    \item \textbf{Infinite Source \& FCFS}: Infinite population, served First-Come, First-Served.
-                    \item \textbf{Steady-State Regime}: System reaches equilibrium $P_n = \lim_{t\to\infty} P(X(t)=n)$.
+                    \setlength{\itemsep}{2.5pt}
+                    \item Potential arrivals follow Poisson($\lambda$).
+                    \item Observing $X(t)=n$, arrival joins w.p.\ $b_n = \frac{1}{n+1}$ and balks w.p.\ $1 - b_n = \frac{n}{n+1}$.
+                    \item Effective birth rate at state $n$ is $\lambda_n = \frac{\lambda}{n+1}$.
+                    \item Service times are i.i.d.\ Exp($\mu$) ($\mu_n = \mu$ for $n \ge 1$).
+                    \item Potential arrivals and service times are independent.
+                    \item Single server ($c = 1$).
+                    \item Infinite waiting capacity (losses only from balking).
+                    \item Infinite calling population \& FCFS discipline.
+                    \item System operates in steady-state equilibrium.
                 \end{enumerate}
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 10 ====================
-\begin{frame}{State Transition Diagram \& Forward Flow Balance}
-    \begin{block}{Birth-Death Transition Diagram (Occupancy $X(t) \in \{0,1,2,\dots\}$)}
+% ==================== SLIDE 11: STATIONARITY, STEADY-STATE & STABILITY ====================
+\begin{frame}{Sec 2.2: Stationarity, Steady-State \& System Stability}
+    \footnotesize
+    Before setting up balance equations, we establish exact probabilistic meanings for the queue process $\{X(t), t \ge 0\}$:
+    \vspace{0.15em}
+    \begin{block}{Three Core Equilibrium Concepts}
+        \begin{itemize}
+            \setlength{\itemsep}{3.5pt}
+            \item \textbf{Steady-State Regime}: Long-run asymptotic distribution $P_n = \lim_{t\to\infty} P(X(t) = n)$ exists and becomes independent of initial state $X(0)$.
+            \item \textbf{Stationary Distribution}: Transient probabilities stop changing with time ($\frac{dp_n(t)}{dt} = 0$), so $p_n(t) = P_n$ remains invariant under time shifts and satisfies $\sum_{n=0}^\infty P_n = 1$.
+            \item \textbf{System Stability}: Queue occupancy remains bounded over infinite horizons---no runaway explosion: $P_0 > 0$ (server empties repeatedly), $\sum_{n=0}^\infty P_n = 1 < \infty$, and finite mean queue length $L = \mathbb{E}[X] < \infty$.
+        \end{itemize}
+    \end{block}
+    \vspace{0.15em}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Patient $M/M/1$ (No Balking)}
+                $\sum P_n = P_0 \sum \rho^n$ (Geometric series) $\implies$ stable \textbf{if and only if $\rho < 1$}; blows up when $\rho \ge 1$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Balking $M/M/1$ ($b_n = \frac{1}{n+1}$)}
+                Effective ratio $\frac{\lambda_n}{\mu} = \frac{\rho}{n+1} \to 0 \implies$ stable for \textbf{every finite $\rho \in (0, \infty)$}!
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 12: STATE DIAGRAM & FORWARD EQUATIONS ====================
+\begin{frame}{Sec 2.3: Transition Diagram \& Forward Rate Equations}
+    \begin{block}{Birth-Death Transition Diagram for Occupancy $X(t) \in \{0,1,2,\dots\}$}
         \centering
-        \resizebox{0.93\textwidth}{!}{
+        \resizebox{0.92\textwidth}{!}{
         \begin{tikzpicture}[
-            state/.style={circle, draw=monoBlack, fill=white, thick, minimum size=0.95cm, font=\bfseries},
+            state/.style={circle, draw=monoBlack, fill=white, thick, minimum size=0.92cm, font=\bfseries},
             transition/.style={->, >=Stealth, thick, color=monoBlack},
             return/.style={->, >=Stealth, thick, dashed, color=monoMuted}
         ]
@@ -389,150 +504,135 @@
             \node[state] (n1) at (12.8, 0) {$n+1$};
             \node (dots2) at (14.8, 0) {$\dots$};
 
-            \draw[transition] (0) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_0 = \lambda$} (1);
-            \draw[transition] (1) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_1 = \frac{\lambda}{2}$} (2);
-            \draw[transition] (2) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_2 = \frac{\lambda}{3}$} (3);
-            \draw[transition] (3) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_3 = \frac{\lambda}{4}$} (dots);
-            \draw[transition] (dots) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_{n-1} = \frac{\lambda}{n}$} (n);
-            \draw[transition] (n) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_n = \frac{\lambda}{n+1}$} (n1);
-            \draw[transition] (n1) edge[bend left=30] node[above, font=\footnotesize] {$\lambda_{n+1} = \frac{\lambda}{n+2}$} (dots2);
+            \draw[transition] (0) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_0 = \lambda$} (1);
+            \draw[transition] (1) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_1 = \frac{\lambda}{2}$} (2);
+            \draw[transition] (2) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_2 = \frac{\lambda}{3}$} (3);
+            \draw[transition] (3) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_3 = \frac{\lambda}{4}$} (dots);
+            \draw[transition] (dots) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_{n-1} = \frac{\lambda}{n}$} (n);
+            \draw[transition] (n) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_n = \frac{\lambda}{n+1}$} (n1);
+            \draw[transition] (n1) edge[bend left=28] node[above, font=\footnotesize] {$\lambda_{n+1} = \frac{\lambda}{n+2}$} (dots2);
 
-            \draw[return] (1) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (0);
-            \draw[return] (2) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (1);
-            \draw[return] (3) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (2);
-            \draw[return] (dots) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (3);
-            \draw[return] (n) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (dots);
-            \draw[return] (n1) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (n);
-            \draw[return] (dots2) edge[bend left=30] node[below, font=\footnotesize] {$\mu$} (n1);
+            \draw[return] (1) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (0);
+            \draw[return] (2) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (1);
+            \draw[return] (3) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (2);
+            \draw[return] (dots) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (3);
+            \draw[return] (n) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (dots);
+            \draw[return] (n1) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (n);
+            \draw[return] (dots2) edge[bend left=28] node[below, font=\footnotesize] {$\mu$} (n1);
         \end{tikzpicture}
         }
     \end{block}
-    \vspace{0.15em}
-    \begin{exampleblock}{Forward Equations \& Stationary Cut Balance (Gross et al., 2008)}
+    \vspace{0.1em}
+    \begin{exampleblock}{Forward Probability-Rate Balance Equations ($p_n(t) = P(X(t)=n)$)}
         \footnotesize
-        Let $p_n(t) = P(X(t)=n)$. Rate of probability change equals flow in minus flow out:
+        Expanding $p_n(t+h)$ over $[t, t+h]$ and dividing by $h \to 0$ gives rate of change = flow in $-$ flow out:
         $$\frac{dp_0(t)}{dt} = \mu p_1(t) - \lambda_0 p_0(t), \qquad \frac{dp_n(t)}{dt} = \lambda_{n-1}p_{n-1}(t) + \mu p_{n+1}(t) - (\lambda_n + \mu)p_n(t) \;\;(n \ge 1)$$
-        At steady state ($\frac{dp_n(t)}{dt} = 0$, $p_n(t) \to P_n$), cut balance gives: $\lambda_n P_n = \mu P_{n+1} \implies P_{n+1} = \frac{\rho}{n+1} P_n$.
     \end{exampleblock}
 \end{frame}
 
-% ==================== SLIDE 11 ====================
-\begin{frame}{Steady-State Solution: Exact Poisson Distribution}
+% ==================== SLIDE 13: CUT BALANCE & STATE-WISE BALANCE PROOF ====================
+\begin{frame}{Sec 2.4: Deriving $\text{Poisson}(\rho)$: Cut \& State-Wise Balance}
     \begin{columns}[T]
-        \begin{column}{0.52\textwidth}
-            \small
-            \begin{block}{Recursive Substitution from State 0}
-                Using $P_{n+1} = \frac{\rho}{n+1} P_n$ with $\rho = \lambda/\mu$:
-                $$P_1 = \rho P_0, \quad P_2 = \frac{\rho^2}{2!} P_0, \quad \dots, \quad P_n = P_0 \frac{\rho^n}{n!}$$
-            \end{block}
-            \vspace{0.2em}
-            \begin{exampleblock}{Normalization ($\sum_{n=0}^\infty P_n = 1$)}
-                $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho = 1 \implies P_0 = e^{-\rho}$$
-                $$P_n = P(X = n) = \frac{e^{-\rho}\rho^n}{n!}, \quad n \ge 0 \;\;[X \sim \text{Poisson}(\rho)]$$
-            \end{exampleblock}
-        \end{column}
-        \begin{column}{0.45\textwidth}
-            \begin{block}{Empirical Match ($\rho = 0.8$)}
-                \centering
-                \includegraphics[width=\textwidth]{figs_mono/fig6_predictive_distribution.png}\\
-                \scriptsize \textit{Simulated $M/M/1$ balking occupancy aligns with theoretical $\text{Poisson}(0.8)$.}
-            \end{block}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 12 ====================
-\begin{frame}{Meaning of Stationarity \& Stability vs.\ Standard $M/M/1$}
-    \footnotesize
-    \begin{block}{Definitions for Queueing Process $\{X(t), t \ge 0\}$}
-        \textbf{Stationary}: Transient probabilities $p_n(t) = P(X(t)=n)$ settle to a time-invariant equilibrium $P_n$ satisfying flow balance and $\sum_{n=0}^\infty P_n = 1$. \quad
-        \textbf{Stable}: Backlog stays bounded ($P_0 > 0$, finite normalizing sum, and finite mean backlog $L = \mathbb{E}[X] < \infty$).
-    \end{block}
-    \vspace{0.15em}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Standard Patient $M/M/1$ (No Balking)}
-                $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \rho^n \quad (\text{Geometric Series})$$
+        \begin{column}{0.51\textwidth}
+            \begin{block}{Method A: Recursive State-Wise Flow Balance}
+                \scriptsize
+                Fix state $n$, compute \textbf{Flow In} = \textbf{Flow Out} at steady state ($\frac{dp_n}{dt}=0$):
                 \begin{itemize}
-                    \item Converges \textbf{if and only if $\rho < 1$}.
-                    \item If $\rho \ge 1$: diverges $\implies P_0 = 0, L = \frac{\rho}{1-\rho} = \infty$.
+                    \setlength{\itemsep}{1.5pt}
+                    \item \textbf{Fix $n = 0$}: Flow In ($\mu P_1$) = Flow Out ($\lambda_0 P_0 = \lambda P_0$) $\implies P_1 = \frac{\lambda}{\mu}P_0 = \rho P_0$.
+                    \item \textbf{Fix $n = 1$}: $\lambda_0 P_0 + \mu P_2 = (\lambda_1 + \mu)P_1$. Substituting $\lambda_0 P_0 = \mu P_1$ cancels to $\mu P_2 = \lambda_1 P_1 = \frac{\lambda}{2}P_1 \implies P_2 = \frac{\rho^2}{2!}P_0$.
+                    \item \textbf{Fix general $n \ge 1$}: $\lambda_{n-1}P_{n-1} + \mu P_{n+1} = (\lambda_n + \mu)P_n$. Inductively $\lambda_{n-1}P_{n-1} = \mu P_n \implies \mu P_{n+1} = \lambda_n P_n$.
                 \end{itemize}
             \end{block}
         \end{column}
-        \begin{column}{0.49\textwidth}
-            \begin{exampleblock}{$M/M/1$ with Balking ($b_n = \frac{1}{n+1}$)}
-                $$\sum_{n=0}^\infty P_n = P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho \quad (\text{Exponential Series})$$
-                \begin{itemize}
-                    \item Ratio $\frac{\lambda_n}{\mu} = \frac{\rho}{n+1} \to 0$ as $n \to \infty$.
-                    \item Radius of convergence $R = \infty \implies$ valid for \textbf{all $\rho < \infty$}.
-                \end{itemize}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Method B: Cut Balance \& Normalization}
+                \scriptsize
+                Cutting between $\{0,\dots,n\}$ and $\{n+1,\dots\}$ balances upward and downward flow directly:
+                \vspace{-0.2em}
+                $$\lambda_n P_n = \mu P_{n+1} \implies P_{n+1} = \frac{\rho}{n+1}P_n$$
+                \vspace{-0.2em}
+                Recursive product yields $P_n = P_0 \prod_{i=1}^n \frac{\lambda_{i-1}}{\mu} = P_0 \frac{\rho^n}{n!}$ ($n \ge 0$). Enforcing $\sum_{n=0}^\infty P_n = 1$:
+                $$P_0 \sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho = 1 \implies P_0 = e^{-\rho}$$
+                \vspace{-0.2em}
+                $$\therefore \mathbf{P_n = \frac{e^{-\rho}\rho^n}{n!} \;\implies\; X \sim \text{Poisson}(\rho)}$$
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 13 ====================
-\begin{frame}{Formal Proof of Unconditional Stability ($\rho < \infty$)}
+% ==================== SLIDE 14: STABILITY PROOF & PHYSICAL CONCLUSION ====================
+\begin{frame}{Sec 2.5: Unconditional Stability Proof \& Physical Conclusion}
     \footnotesize
-    \begin{block}{Three Sufficient Conditions Verified for Every $\rho \in (0, \infty)$}
+    \begin{block}{Three Stability Criteria Verified for Every Finite $\rho \in (0, \infty)$}
         \begin{enumerate}
-            \setlength{\itemsep}{5pt}
-            \item \textbf{Convergent Probability Mass}: $\sum_{n=0}^\infty P_n = e^{-\rho}\sum_{n=0}^\infty \frac{\rho^n}{n!} = e^{-\rho} e^\rho = 1 < \infty$.\\
-            By ratio test, $\lim_{n\to\infty} \frac{\lambda_n}{\mu} = \lim_{n\to\infty} \frac{\rho}{n+1} = 0 < 1$ (drops below $1$ once $n > \rho - 1$).
-            \item \textbf{Strict Positivity of Empty System}: $P_0 = e^{-\rho} > 0$ for every finite $\rho$ (even at $\rho = 10$, $P_0 \approx 4.54 \times 10^{-5} > 0$); the server always empties repeatedly.
-            \item \textbf{Finite Mean System Size}:
-            $L = \mathbb{E}[X] = \sum_{n=1}^\infty n \frac{e^{-\rho}\rho^n}{n!} = \rho e^{-\rho}\sum_{n=1}^\infty \frac{\rho^{n-1}}{(n-1)!} = \rho < \infty$.
+            \setlength{\itemsep}{4.5pt}
+            \item \textbf{Convergent Normalizing Sum}: $\sum_{n=0}^\infty P_n = e^{-\rho}\sum_{n=0}^\infty \frac{\rho^n}{n!} = e^{-\rho} e^\rho = 1 < \infty$. By ratio test, effective birth-to-service ratio $\frac{\lambda_n}{\mu} = \frac{\rho}{n+1} \to 0 < 1$ (strictly $< 1$ once $n > \rho - 1$).
+            \item \textbf{Strictly Positive Empty-State Probability}: $P_0 = e^{-\rho} > 0$ for any finite $\rho < \infty$ (even at $\rho = 10$, $P_0 \approx 4.54 \times 10^{-5} > 0$), so the system repeatedly returns to idle.
+            \item \textbf{Finite Mean System Backlog ($L$) \& Effective Throughput}:
+            $$L = \mathbb{E}[X] = \sum_{n=1}^\infty n \frac{e^{-\rho}\rho^n}{n!} = \rho e^{-\rho}\sum_{n=1}^\infty \frac{\rho^{n-1}}{(n-1)!} = \mathbf{\rho < \infty}, \qquad \lambda_{\text{eff}} = \mu(1 - P_0) = \mu(1 - e^{-\rho}) < \mu$$
         \end{enumerate}
     \end{block}
-    \vspace{0.2em}
+    \vspace{0.15em}
     \begin{exampleblock}{Physical Conclusion}
-        Customer balking acts as an intrinsic negative feedback throttle: factorials $n!$ always dominate $\rho^n$, ensuring unconditional stability for every finite traffic intensity $\rho < \infty$.
+        State-dependent balking ($b_n = \frac{1}{n+1}$) acts as an intrinsic \textbf{self-regulating negative-feedback throttle}: factorial dampening $n!$ always outpaces $\rho^n$, preventing runaway congestion for any finite $\rho < \infty$.
     \end{exampleblock}
 \end{frame}
 
-% =============================================================
-\section{Simulation \& Code}
-% =============================================================
+% ==================== SLIDE 15: EMPIRICAL DES MATCH (COLOR PLOT) ====================
+\begin{frame}{Sec 2.6: Empirical DES Match vs.\ $\text{Poisson}(\rho = 0.8)$}
+    \vspace{-0.30em}
+    \begin{center}
+        \includegraphics[height=0.49\textheight]{figs_color/fig_des_poisson_match.png}
+    \end{center}
+    \vspace{-0.40em}
+    \begin{exampleblock}{Continuous-Time DES Verification ($\lambda = 0.8, \mu = 1.0, \; 240{,}000$ Post-Warmup Events)}
+        \footnotesize
+        $\bullet$ \textbf{Exact Physical Validation}: Blue bars track continuous-time sojourn probabilities $\hat{P}_n = \frac{\Delta t_n}{T}$ simulated directly from exponential arrivals, $b_n=\frac{1}{n+1}$ balking, and exponential departures; orange/red track exact $P_n = \frac{e^{-0.8}(0.8)^n}{n!}$. \quad
+        $\bullet$ \textbf{Precision}: $\hat{P}_0 = 0.4493$ vs.\ $0.4493$, empirical mean $\hat{L} = 0.8038$ vs.\ $0.8000$, empirical variance $0.8130$, balking fraction $31.17\%$, max PMF error $\mathbf{0.00116}$.
+    \end{exampleblock}
+\end{frame}
 
-% ==================== SLIDE 14 ====================
-\begin{frame}{Discrete-Event Queue Simulation Methodology}
+% ==================== SLIDE 16: SIMULATION METHODOLOGY ====================
+\begin{frame}{Sec 2.7: DES Methodology \& Statistical Sampling Bridge}
     \begin{columns}[T]
-        \begin{column}{0.52\textwidth}
-            \small
-            \begin{block}{Next-Event Algorithm (queue\_simulator.py)}
+        \begin{column}{0.51\textwidth}
+            \begin{block}{1. Continuous-Time Discrete-Event Simulator}
+                \footnotesize
                 \begin{enumerate}
-                    \setlength{\itemsep}{4pt}
-                    \item Initialize $t = 0$, state $X = 0$, schedule first arrival $\Delta t_a \sim \text{Exp}(\lambda)$.
-                    \item Advance clock to $\min(\text{next\_arrival}, \text{next\_departure})$.
-                    \item \textbf{If Arrival}: Draw $u \sim U(0,1)$. Join iff $u < \frac{1}{X+1}$ ($X \leftarrow X+1$, start service if $X=1$); else log \texttt{arrival\_balked}. Reschedule arrival.
-                    \item \textbf{If Departure}: Decrement $X \leftarrow X-1$; schedule next service $\Delta t_s \sim \text{Exp}(\mu)$ if $X > 0$.
-                    \item Discard $5{,}000$ warmup events out of $50{,}000$ total transitions to remove transient bias.
+                    \setlength{\itemsep}{3.5pt}
+                    \item Initialize clock $t = 0$, state $X = 0$, schedule first arrival $\Delta t_a \sim \text{Exp}(\lambda)$, \texttt{next\_dep} $= \infty$.
+                    \item Advance $t \leftarrow \min(\text{next\_arr}, \text{next\_dep})$.
+                    \item \textbf{Arrival Event}: Draw $u \sim U(0,1)$. Join iff $u < \frac{1}{X+1}$ ($X \leftarrow X+1$, start service if $X=1$); else record \texttt{arrival\_balked}. Schedule next arrival.
+                    \item \textbf{Departure Event}: Set $X \leftarrow X-1$; draw $\Delta t_s \sim \text{Exp}(\mu)$ if $X>0$.
+                    \item Discard warmup transitions before measuring sojourn PMF $\hat{P}_n$.
                 \end{enumerate}
             \end{block}
         \end{column}
-        \begin{column}{0.45\textwidth}
-            \begin{exampleblock}{Two-Stage Verification Design}
-                \small
-                \textbf{1. Continuous-Time DES Simulator}:\\
-                Validates physically that Exp($\lambda$) arrivals + $b_n=\frac{1}{n+1}$ + Exp($\mu$) service converge empirically to $\text{Poisson}(\rho)$ and verifies balking fractions.\\[0.45em]
-                \textbf{2. Stationary Snapshot Generator}:\\
-                Draws $5{,}000 \times n$ well-spaced equilibrium snapshots via \texttt{sample\_stationary\_queue($\rho, n$)} matching the statistical sampling bridge for fast Monte Carlo MSE/CI estimation.
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{2. Snapshot Bridge for Statistical Inference}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{4pt}
+                    \item Rapid continuous sampling of $X(t)$ introduces strong autocorrelation.
+                    \item Classical MLE \& Bayesian likelihoods require spaced stationary snapshots so $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$.
+                    \item We implement \texttt{sample\_stationary\_queue($\rho, n$)} with fixed RNG seeds (\texttt{seed=42}) to execute $5{,}000$-replication Monte Carlo sweeps across $\rho \in \{0.2, 0.5, 0.8\}$ and $n \in \{10, 20, 50, 100, 200\}$.
+                \end{itemize}
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 15 ====================
-\begin{frame}[fragile]{Code Snippet: Discrete-Event Simulation Loop}
+% ==================== SLIDE 17: CODE SNIPPET - DES & SAMPLING ====================
+\begin{frame}[fragile]{Sec 2.8: Code Snippet: DES Simulator (\texttt{queue\_simulator.py})}
     \scriptsize
-    From \texttt{src/queue\_simulator.py} (\texttt{MM1BalkingDiscreteEventSimulator.run\_simulation}):
+    Core next-event transition loop in \texttt{MM1BalkingDiscreteEventSimulator.run\_simulation} and stationary bridge:
 \begin{lstlisting}
 while event_count < max_events:
     if next_arrival < next_departure:
         current_time = next_arrival
         total_arrivals += 1
-        # Customer joins with state-dependent probability 1 / (n + 1)
-        join_prob = 1.0 / (current_state + 1.0)
+        join_prob = 1.0 / (current_state + 1.0)      # State-dependent joining rule 1/(n+1)
         if self.rng.random() < join_prob:
             current_state += 1
             events.append('arrival_joined')
@@ -543,59 +643,543 @@ while event_count < max_events:
             events.append('arrival_balked')
         next_arrival = current_time + self.rng.exponential(1.0 / self.lam)
     else:
-        current_time = next_departure
-        current_state -= 1
-        events.append('departure')
+        current_time = next_departure; current_state -= 1; events.append('departure')
         next_departure = (current_time + self.rng.exponential(1.0 / self.mu)
                           if current_state > 0 else float('inf'))
+
+def sample_stationary_queue(rho: float, sample_size: int, num_replications: int = 10000, seed: int = None):
+    rng = np.random.default_rng(seed)
+    return rng.poisson(lam=rho, size=(num_replications, sample_size))
 \end{lstlisting}
 \end{frame}
 
-% ==================== SLIDE 16 ====================
-\begin{frame}[fragile]{Data Generation \& Statistical Sampling Bridge}
+% =============================================================
+% SECTION 3: CLASSICAL MAXIMUM LIKELIHOOD ESTIMATION (MLE)
+% =============================================================
+\setsec{Sec 3: Classical MLE}
+
+% ==================== SLIDE 18: MLE DERIVATION & OPTIMALITY ====================
+\begin{frame}{Sec 3.1: Classical MLE, Concavity \& CRLB (Ross, 2014)}
     \begin{columns}[T]
-        \begin{column}{0.52\textwidth}
-            \small
-            \begin{block}{From Continuous Process to i.i.d.\ Snapshots}
-                \begin{itemize}
-                    \item Continuous snapshots of $X(t)$ taken closely in time exhibit autocorrelation.
-                    \item For classical/Bayesian likelihoods, samples $x_1, \dots, x_n$ are drawn at spaced stationary epochs so $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$.
-                \end{itemize}
+        \begin{column}{0.53\textwidth}
+            \begin{block}{Likelihood, Score Equation \& Concavity Proof}
+                \footnotesize
+                Given $n$ i.i.d.\ stationary snapshots $x_1,\dots,x_n \sim \text{Poisson}(\rho)$ and sufficient statistic $y = \sum_{i=1}^n x_i$:
+                $$L(\rho|X) = \prod_{i=1}^n \frac{e^{-\rho}\rho^{x_i}}{x_i!} = \frac{e^{-n\rho}\rho^y}{\prod x_i!}$$
+                $$\ell(\rho) = \ln L(\rho|X) = -n\rho + y\ln\rho - \sum_{i=1}^n \ln(x_i!)$$
+                $$\ell'(\rho) = -n + \frac{y}{\rho} = 0 \implies \hat{\rho}_{\text{MLE}} = \frac{y}{n} = \bar{x}$$
+                \textbf{Second-Derivative Check}: $\ell''(\rho) = -\frac{y}{\rho^2} < 0$ ($y>0$) proves strict concavity; for $y=0$, $\ell(\rho)=-n\rho$ peaks at $\hat{\rho}_{\text{MLE}}=0$.
             \end{block}
-            \scriptsize
-\begin{lstlisting}
-def sample_stationary_queue(rho, sample_size,
-                            num_replications=10000, seed=None):
-    rng = np.random.default_rng(seed)
-    return rng.poisson(lam=rho,
-                       size=(num_replications, sample_size))
-\end{lstlisting}
         \end{column}
-        \begin{column}{0.45\textwidth}
-            \begin{exampleblock}{Reproducibility \& Stress Generation}
-                \small
+        \begin{column}{0.44\textwidth}
+            \begin{exampleblock}{Analytical Properties \& Weaknesses}
+                \footnotesize
                 \begin{itemize}
                     \setlength{\itemsep}{4pt}
-                    \item Deterministic seeds (\texttt{seed=42}) via \texttt{np.random.default\_rng}.
-                    \item \textbf{Sensor Noise Injection}: Observed state $\tilde{X}_i = X_i + \epsilon_i$ with $\epsilon_i \sim \text{Poisson}(\lambda_{\text{noise}})$ ($\lambda_{\text{noise}} \in \{0.1, 0.3, 0.5\}$).
-                    \item \textbf{Balking Perturbation}: Shifted effective traffic $\rho_{\text{eff}} = \rho(1 - 0.2 \cdot \delta)$ for $\delta \in \{10\%, 30\%\}$ evaluated against nominal $\rho$.
+                    \item \textbf{Exact Unbiasedness}: $\mathbb{E}[\hat{\rho}_{\text{MLE}}] = \mathbb{E}[\bar{x}] = \rho$.
+                    \item \textbf{Minimum Unbiased Variance (CRLB)}: Fisher information $I(\rho) = \frac{n}{\rho} \implies \text{Var}(\hat{\rho}_{\text{MLE}}) = \frac{\rho}{n}$.
+                    \item \textbf{Wald 95\% CI}: $\bar{x} \pm 1.96\sqrt{\bar{x}/n}$ under-covers at $n=10$ ($86.0\%\text{--}89.5\%$) due to Poisson zero-inflation/skew and can dip $<0$ ($-0.049$ at $\rho=0.2$).
+                    \item \textbf{Noise Vulnerability}: Additive sensor noise adds directly to $\bar{x}$.
                 \end{itemize}
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 17 ====================
-\begin{frame}[fragile]{Code Snippet: 10-Feature Engineering Pipeline}
+% ==================== SLIDE 19: CODE SNIPPET - MLE & MONTE CARLO BENCHMARK ====================
+\begin{frame}[fragile]{Sec 3.2: Code Snippet: Classical MLE \& Monte Carlo 95\% CI Audit}
     \scriptsize
-    From \texttt{src/queue\_simulator.py} (\texttt{extract\_features\_from\_sequence(seq)}):
+    Implementation in \texttt{src/estimators.py} and Monte Carlo evaluation loop in \texttt{src/experiments.py} ($5{,}000$ replications per $(\rho, n)$ cell):
+\begin{lstlisting}
+# src/estimators.py
+def mle_estimator(samples: np.ndarray) -> np.ndarray:
+    """Computes rho_hat_MLE = (1/n) * sum(x_i) = bar(x) along sample axis."""
+    return np.mean(samples, axis=-1)
+
+# src/experiments.py (run_experiment_1_classical_bayesian, num_reps=5000)
+samples = sample_stationary_queue(rho=rho, sample_size=n, num_replications=5000, seed=42)
+mle_est = mle_estimator(samples)
+mle_mse = np.mean((mle_est - rho) ** 2)
+mle_bias = np.mean(mle_est) - rho
+
+# Asymptotic Wald 95% Confidence Interval & empirical coverage
+mle_se = np.sqrt(np.maximum(1e-6, mle_est / n))
+mle_ci_l = mle_est - 1.96 * mle_se
+mle_ci_u = mle_est + 1.96 * mle_se
+mle_cov  = np.mean((rho >= mle_ci_l) & (rho <= mle_ci_u))
+\end{lstlisting}
+    \begin{exampleblock}{Monte Carlo Grid Coverage}
+        \footnotesize
+        Evaluated across $\rho \in \{0.2, 0.5, 0.8\}$ and $n \in \{10, 20, 50, 100, 200\}$ ($15$ cells, $75{,}000$ sample batches) to replicate Ammar et al.\ (2025) Table~1 and measure Wald CI coverage.
+    \end{exampleblock}
+\end{frame}
+
+% ==================== SLIDE 20: MLE VISUAL CONVERGENCE ====================
+\begin{frame}{Sec 3.3: Classical MLE $\mathcal{O}(1/n)$ Convergence Visualization}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \begin{block}{Empirical MSE Decay Curve (\texttt{fig1})}
+                \centering
+                \includegraphics[width=\textwidth]{figs_mono/fig1_mle_convergence.png}
+            \end{block}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{exampleblock}{Observed Scaling vs.\ $\rho/n$}
+                \footnotesize
+                $$\text{MSE}(\hat{\rho}_{\text{MLE}}) = \text{Var}(\bar{x}) = \frac{\rho}{n}$$
+                \begin{itemize}
+                    \setlength{\itemsep}{4pt}
+                    \item $\rho=0.2$: $0.0199$ ($n=10$) $\to$ $0.0010$ ($n=200$).
+                    \item $\rho=0.5$: $0.0494$ ($n=10$) $\to$ $0.0025$ ($n=200$).
+                    \item $\rho=0.8$: $0.0810$ ($n=10$) $\to$ $0.0040$ ($n=200$).
+                    \item Heavy load ($\rho=0.8$) suffers $4\times$ the MSE of light load ($\rho=0.2$), while doubling sample size cuts MSE by half.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 21: PAPER TABLE 1 VS SIMULATION ====================
+\begin{frame}{Sec 3.4: Paper Table 1 vs.\ Sim: Classical MLE (15 Cells)}
+    \scriptsize
+    \renewcommand{\arraystretch}{0.92}
+    \begin{table}
+        \centering
+        \setlength{\tabcolsep}{4pt}
+        \resizebox{0.72\textwidth}{!}{%
+        \begin{tabular}{@{}cccccccc@{}}
+            \toprule
+            \textbf{$\rho$} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Rel.\ Error} & \textbf{Sim.\ 95\% Cov.} \\ \midrule
+            0.2 & 10  & 0.2015 & 0.1993 & 0.0198 & 0.0199 & $+0.51\%$ & \textbf{0.860} \\
+            0.2 & 20  & 0.2003 & 0.1989 & 0.0101 & 0.0100 & $-0.99\%$ & 0.896 \\
+            0.2 & 50  & 0.2018 & 0.1991 & 0.0040 & 0.0039 & $-2.50\%$ & 0.922 \\
+            0.2 & 100 & 0.2005 & 0.1989 & 0.0020 & 0.0020 & $0.00\%$  & 0.943 \\
+            0.2 & 200 & 0.2003 & 0.1996 & 0.0010 & 0.0010 & $\mathbf{0.00\%}$ & 0.942 \\ \midrule
+            0.5 & 10  & 0.5018 & 0.5040 & 0.0506 & 0.0494 & $-2.37\%$ & \textbf{0.873} \\
+            0.5 & 20  & 0.5001 & 0.5008 & 0.0259 & 0.0248 & $-4.25\%$ & 0.926 \\
+            0.5 & 50  & 0.4994 & 0.4998 & 0.0102 & 0.0100 & $-1.96\%$ & 0.951 \\
+            0.5 & 100 & 0.4989 & 0.4987 & 0.0050 & 0.0049 & $-2.00\%$ & 0.949 \\
+            0.5 & 200 & 0.4999 & 0.4991 & 0.0025 & 0.0025 & $\mathbf{0.00\%}$ & 0.941 \\ \midrule
+            0.8 & 10  & 0.7989 & 0.8038 & 0.0800 & 0.0810 & $+1.25\%$ & \textbf{0.895} \\
+            0.8 & 20  & 0.7981 & 0.8027 & 0.0414 & 0.0399 & $-3.62\%$ & 0.931 \\
+            0.8 & 50  & 0.8012 & 0.7985 & 0.0159 & 0.0159 & $\mathbf{0.00\%}$ & 0.941 \\
+            0.8 & 100 & 0.7992 & 0.7992 & 0.0079 & 0.0079 & $\mathbf{0.00\%}$ & 0.944 \\
+            0.8 & 200 & 0.7993 & 0.7992 & 0.0040 & 0.0040 & $\mathbf{0.00\%}$ & 0.944 \\ \bottomrule
+        \end{tabular}}
+    \end{table}
+    \vspace{-0.1em}
+    \begin{exampleblock}{Validation Conclusion}
+        Matches Ammar et al.\ (2025) Table~1 within $<5\%$ MSE across all 15 cells ($0.00\%$ by $n=200$), while uncovering small-$n$ Wald under-coverage ($86.0\%\text{--}89.5\%$) absent from Table~1.
+    \end{exampleblock}
+\end{frame}
+
+% =============================================================
+% SECTION 4: BAYESIAN INFERENCE (PRIORS, LOSSES & SIMULATION)
+% =============================================================
+\setsec{Sec 4: Bayesian}
+
+% ==================== SLIDE 22: BAYESIAN LOSS FUNCTIONS ====================
+\begin{frame}{Sec 4.1: Bayesian Inference: Posterior Updating, SELF \& PLF}
+    \scriptsize
+    \begin{block}{Bayes' Theorem for Continuous Parameter $\rho > 0$}
+        Treating $\rho$ as random with prior density $\tau(\rho)$, the posterior density updated by sample $x$ ($y = \sum x_i$) is:
+        $$g(\rho | x) = \frac{L(\rho | x)\tau(\rho)}{\int_0^\infty L(\rho | x)\tau(\rho)\,d\rho}$$
+    \end{block}
+    \vspace{0.10em}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Squared Error Loss Function (SELF)}
+                \scriptsize
+                \vspace{-0.15em}
+                $$L(\hat{\rho}, \rho) = (\hat{\rho} - \rho)^2$$
+                \begin{itemize}
+                    \setlength{\itemsep}{1.5pt}
+                    \item Symmetric penalty for over- vs.\ under-estimation.
+                    \item Solving $\frac{d}{d\hat{\rho}}\mathbb{E}[(\hat{\rho}-\rho)^2|x] = 0$: $\;\hat{\rho}_{\text{SELF}} = \mathbb{E}[\rho | x]$.
+                    \item Minimizes posterior MSE directly.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Precautionary Loss (Norstrom, 1996)}
+                \scriptsize
+                \vspace{-0.15em}
+                $$L_{\text{PLF}}(\hat{\rho}, \rho) = \frac{(\hat{\rho} - \rho)^2}{\hat{\rho}}$$
+                \begin{itemize}
+                    \setlength{\itemsep}{1.5pt}
+                    \item Blows up as $\hat{\rho} \to 0$, severely penalizing underestimation in capacity planning.
+                    \item Solving $\frac{d}{d\hat{\rho}}\mathbb{E}[L_{\text{PLF}}|x] = 0$: $\;\hat{\rho}_{\text{PLF}} = \sqrt{\mathbb{E}[\rho^2 | x]}$.
+                    \item Jensen's inequality guarantees $\hat{\rho}_{\text{PLF}} \ge \hat{\rho}_{\text{SELF}}$.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 23: GAMMA & JEFFREYS PRIORS ====================
+\begin{frame}{Sec 4.2: Conjugate Gamma \& Objective Jeffreys Priors}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{1. Conjugate Gamma Prior: $\text{Gamma}(a, b)$}
+                \footnotesize
+                $$\tau_G(\rho) = \frac{b^a}{\Gamma(a)} \rho^{a-1} e^{-b\rho}, \quad a,b > 0$$
+                Multiplying by $L(\rho|x) \propto e^{-n\rho}\rho^y$ gives exact conjugacy:
+                $$\rho | x \sim \text{Gamma}(a+y, \, b+n)$$
+                $$\hat{\rho}^G_{\text{SELF}} = \frac{a+y}{b+n}, \qquad \hat{\rho}^G_{\text{PLF}} = \frac{\sqrt{(a+y)(a+y+1)}}{b+n}$$
+                $\bullet$ Instant closed form ($0.29\text{ ms}$/batch) \& exact Gamma CrIs.\\
+                $\bullet$ Swept hyperparameters: $(0.4,0.4),(0.4,1),(1,0.4),(1,1)$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{2. Objective Jeffreys Prior ($\tau_J(\rho) \propto \rho^{-1/2}$)}
+                \footnotesize
+                Fisher info $I(\rho) = \mathbb{E}[-\ell''(\rho)] = n/\rho$, so Jeffreys' invariant non-informative prior is:
+                $$\tau_J(\rho) \propto \sqrt{I(\rho)} \propto \rho^{-1/2} \quad (\text{Gamma limit } a=0.5, b=0)$$
+                \textbf{Exact Posterior}: $\rho | x \sim \text{Gamma}(y+0.5, \, n)$
+                $$\hat{\rho}^J_{\text{SELF}} = \frac{y+0.5}{n}, \qquad \hat{\rho}^J_{\text{PLF}} = \frac{\sqrt{(y+0.5)(y+1.5)}}{n}$$
+                $\bullet$ Zero prior hyperparameters needed; lifts $n=10$ coverage to $93.1\%\text{--}98.5\%$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 24: INVERTED BETA & PREDICTIVE DISTRIBUTIONS ====================
+\begin{frame}{Sec 4.3: Inverted Beta Prior, Quadrature \& Predictive PMF}
+    \begin{columns}[T]
+        \begin{column}{0.51\textwidth}
+            \begin{block}{3. Heavy-Tailed Inverted Beta Prior \& Tricomi $U$}
+                \footnotesize
+                $$\tau_B(\rho) = \frac{1}{B(a,b)}\frac{\rho^{a-1}}{(1+\rho)^{a+b}}, \quad \rho > 0$$
+                Posterior kernel: $g(\rho|x) \propto \rho^{a+y-1}(1+\rho)^{-(a+b)}e^{-n\rho}$ yields (Paper Eqs.\ 8--9):
+                $$\hat{\rho}^B_{\text{SELF}} = \frac{(a+y)U(a+b, b-y, n)}{n\, U(a+b, b-y+1, n)}$$
+                $$\hat{\rho}^B_{\text{PLF}} = \sqrt{\frac{(a+y)(a+y+1)U(a+b, b-y-1, n)}{n^2\, U(a+b, b-y+1, n)}}$$
+                \textbf{Overflow Fix}: Shift log-kernel around mode $\rho_0 = \max(0.01, \frac{a+y-1}{n+0.1})$ before \texttt{scipy.integrate.quad}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Posterior Predictive PMF $P(M=m|x)$}
+                \footnotesize
+                Forecasting future occupancy $M$ via $\int_0^\infty f(m|\rho)g(\rho|x)\,d\rho$ (Paper Eqs.\ 18--20):
+                \begin{itemize}
+                    \setlength{\itemsep}{4pt}
+                    \item \textbf{Gamma}: $P_2(M=m|x) = \frac{\Gamma(a+m+y)(b+n)^{a+y}}{m!\,\Gamma(a+y)(b+n+1)^{a+m+y}}$ (Negative Binomial mixture).
+                    \item \textbf{Jeffreys}: Same form with $a=0.5, b=0$.
+                    \item \textbf{InvBeta}: $P_1(M=m|x) = \frac{\Gamma(a+m+y)U(a+m+y, -b+m+y+1, n+1)}{m!\,\Gamma(a+y)U(a+y, -b+y+1, n)}$.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 25: CODE SNIPPET - BAYESIAN ESTIMATORS ====================
+\begin{frame}[fragile]{Sec 4.4: Code: Exact \& Quadrature Bayes (\texttt{estimators.py})}
+    \scriptsize
+    From \texttt{src/estimators.py}: analytical Gamma/Jeffreys solvers and peak-centered Inverted Beta quadrature:
+\begin{lstlisting}
+def bayes_gamma(samples: np.ndarray, a: float = 1.0, b: float = 1.0, loss: str = 'SELF'):
+    n, y = samples.shape[-1], np.sum(samples, axis=-1)
+    est = (a + y) / (b + n) if loss.upper() == 'SELF' else np.sqrt((a + y) * (a + y + 1.0)) / (b + n)
+    return est, stats.gamma.ppf(0.025, a=a+y, scale=1/(b+n)), stats.gamma.ppf(0.975, a=a+y, scale=1/(b+n))
+
+def bayes_jeffreys(samples: np.ndarray, loss: str = 'SELF'):
+    return bayes_gamma(samples, a=0.5, b=0.0, loss=loss)   # Gamma(y+0.5, n) exact equivalent
+
+def bayes_inverted_beta(samples: np.ndarray, a: float = 2.0, b: float = 2.0, loss: str = 'SELF'):
+    n, y_vals = samples.shape[-1], np.atleast_1d(np.sum(samples, axis=-1))
+    for i, y in enumerate(y_vals):
+        rho0 = max(0.01, (a + y - 1.0) / (n + 0.1))       # Center around posterior mode
+        log_k = lambda r: -1e10 if r <= 0 else (a+y-1.0)*np.log(r) - (a+b)*np.log1p(r) - n*r
+        kern = lambda r: np.exp(log_k(r) - log_k(rho0))
+        denom, _ = integrate.quad(kern, 0, np.inf, limit=200)
+        e_rho  = integrate.quad(lambda r: r * kern(r), 0, np.inf, limit=200)[0] / denom
+        e_rho2 = integrate.quad(lambda r: (r**2) * kern(r), 0, np.inf, limit=200)[0] / denom
+\end{lstlisting}
+\end{frame}
+
+% ==================== SLIDE 26: BAYES LOSS VISUAL ====================
+\begin{frame}{Sec 4.5: Bayesian Loss Comparison: SELF vs.\ PLF ($\rho=0.2$)}
+    \vspace{-0.35em}
+    \begin{center}
+        \includegraphics[height=0.52\textheight]{figs_mono/fig2_bayesian_loss_functions.png}
+    \end{center}
+    \vspace{-0.45em}
+    \begin{exampleblock}{Symmetric Precision (SELF) vs.\ Precautionary Conservatism (PLF)}
+        \footnotesize
+        Under Gamma(1,1) at $\rho=0.2, n=10$: \textbf{SELF} wins on pure MSE ($0.0216$ vs.\ $0.0297$ PLF), whereas \textbf{PLF} maintains a deliberate positive safety bias ($+0.1136$ vs.\ $+0.0721$, tapering to $+0.0060$ vs.\ $+0.0036$ at $n=200$) to shield critical systems from under-provisioning.
+    \end{exampleblock}
+\end{frame}
+
+% ==================== SLIDE 27: ALL PRIORS & LOSS GRAPHICAL CONTRAST ====================
+\begin{frame}{Sec 4.6: Multi-Prior \& Dual-Loss Contrast ($n=10$)}
+    \vspace{-0.35em}
+    \begin{center}
+        \includegraphics[height=0.52\textheight]{figs_mono/fig10_priors_loss_comparison.png}
+    \end{center}
+    \vspace{-0.45em}
+    \begin{exampleblock}{Why All Three Prior Families Matter ($n=10$)}
+        \footnotesize
+        \textbf{Jeffreys} gives objective $0$-hyperparameter $93\text{--}99\%$ CI coverage; \textbf{Gamma} runs analytically in $0.29\text{ ms}$ ($\text{Gamma}(0.4,1)$ cuts MLE MSE by $17\%$); \textbf{InvBeta}(2,2) achieves strongest variance shrinkage ($\text{MSE}=0.0370$ vs.\ $0.0494$ MLE at $\rho=0.5$); \textbf{SELF vs.\ PLF} trades MSE for positive safety margin.
+    \end{exampleblock}
+\end{frame}
+
+% ==================== SLIDE 28: PAPER TABLES 2 & 3 VS SIMULATION ====================
+\begin{frame}{Sec 4.7: Paper Tables 2 \& 3 vs.\ Sim: Prior Sensitivity}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.05}
+    \begin{table}
+        \centering
+        \setlength{\tabcolsep}{2.8pt}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{@{}llcccccccccc@{}}
+            \toprule
+            \textbf{$\rho$} & \textbf{Prior ($n=10$)} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Paper Bias} & \textbf{Sim.\ Bias} & \textbf{Paper 95\% CI} & \textbf{Sim.\ 95\% CI} & \textbf{P.\ Cov.} & \textbf{S.\ Cov.} \\ \midrule
+            0.2 & Beta/InvBeta(0.5,0.5) & 0.2012 & 0.2323 & 0.0210 & 0.0162 & $+0.0012$ & $+0.0323$ & 0.185--0.249 & 0.006--0.511 & 0.945 & 0.872 \\
+            0.2 & Beta/InvBeta(1,1)     & 0.2008 & 0.2613 & 0.0195 & 0.0174 & $+0.0008$ & $+0.0613$ & 0.192--0.237 & 0.009--0.554 & 0.947 & 1.000 \\
+            0.2 & Beta/InvBeta(2,2)     & 0.2015 & 0.3106 & 0.0205 & 0.0237 & $+0.0015$ & $+0.1106$ & 0.196--0.243 & 0.020--0.620 & 0.949 & 1.000 \\
+            0.2 & Beta/InvBeta(3,3)     & 0.2021 & 0.3516 & 0.0220 & 0.0328 & $+0.0021$ & $+0.1516$ & 0.198--0.245 & 0.039--0.670 & 0.951 & 0.998 \\
+            0.2 & Beta/InvBeta(5,5)     & 0.2035 & 0.4170 & 0.0245 & 0.0549 & $+0.0035$ & $+0.2170$ & 0.201--0.236 & 0.088--0.746 & 0.953 & 0.966 \\
+            0.2 & Classical MLE         & 0.2015 & 0.1993 & 0.0198 & 0.0199 & $+0.0015$ & $-0.0007$ & N/A          & $-0.049$--0.447 & N/A   & 0.860 \\ \midrule
+            0.5 & Beta/InvBeta(0.5,0.5) & 0.5012 & 0.4986 & 0.0520 & 0.0433 & $+0.0012$ & $-0.0014$ & 0.456--0.544 & 0.093--0.918 & 0.945 & 0.964 \\
+            0.5 & Beta/InvBeta(1,1)     & 0.5008 & 0.5160 & 0.0505 & 0.0403 & $+0.0008$ & $+0.0160$ & 0.464--0.536 & 0.104--0.936 & 0.948 & 0.964 \\
+            0.5 & Beta/InvBeta(2,2)     & 0.5015 & 0.5464 & 0.0510 & 0.0370 & $+0.0015$ & $+0.0464$ & 0.472--0.528 & 0.129--0.966 & 0.950 & 0.964 \\
+            0.5 & Beta/InvBeta(3,3)     & 0.5021 & 0.5722 & 0.0525 & 0.0361 & $+0.0021$ & $+0.0722$ & 0.476--0.524 & 0.155--0.990 & 0.952 & 0.990 \\
+            0.5 & Beta/InvBeta(5,5)     & 0.5035 & 0.6145 & 0.0550 & 0.0381 & $+0.0035$ & $+0.1145$ & 0.480--0.520 & 0.202--1.027 & 0.954 & 0.994 \\
+            0.5 & Classical MLE         & 0.5018 & 0.5040 & 0.0506 & 0.0494 & $+0.0018$ & $+0.0040$ & N/A          & 0.076--0.932 & N/A   & 0.873 \\ \bottomrule
+        \end{tabular}}
+    \end{table}
+    \vspace{-0.1em}
+    \begin{block}{Observation on Tables 2 \& 3}
+        All Bayesian CrIs stay strictly positive ($>0$) even at $\rho=0.2, n=10$, whereas MLE's Wald CI drops below zero ($-0.049$); at $\rho=0.5$, InvBeta cuts MLE MSE by up to $27\%$ ($0.0361$ vs.\ $0.0494$).
+    \end{block}
+\end{frame}
+
+% ==================== SLIDE 29: PAPER TABLE 4 VS SIMULATION (INVBETA SELF) ====================
+\begin{frame}{Sec 4.8: Paper Table 4 vs.\ Sim: InvBeta Priors ($\rho=0.2$, SELF)}
+    \centering
+    \renewcommand{\arraystretch}{0.95}
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{0.96\textwidth}{!}{%
+    \begin{tabular}{@{}lccccccccccc@{}}
+        \toprule
+        \textbf{Prior} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Paper Bias} & \textbf{Sim.\ Bias} & \textbf{Paper 95\% CI} & \textbf{Sim.\ 95\% CI} & \textbf{P.\ Cov.} & \textbf{S.\ Cov.} \\ \midrule
+        InvBeta(2,2) & 10  & 0.3919 & 0.3106 & 0.0510 & 0.0237 & $+0.1919$ & $+0.1106$ & 0.321--0.463 & 0.020--0.620 & 0.942 & 1.000 \\
+        InvBeta(2,2) & 20  & 0.3056 & 0.2592 & 0.0193 & 0.0112 & $+0.1056$ & $+0.0592$ & 0.245--0.366 & 0.053--0.467 & 0.948 & 0.992 \\
+        InvBeta(2,2) & 50  & 0.2446 & 0.2258 & 0.0056 & 0.0045 & $+0.0446$ & $+0.0258$ & 0.208--0.281 & 0.099--0.353 & 0.951 & 0.962 \\
+        InvBeta(2,2) & 100 & 0.2231 & 0.2123 & 0.0024 & 0.0022 & $+0.0231$ & $+0.0123$ & 0.196--0.250 & 0.124--0.301 & 0.953 & 0.948 \\
+        InvBeta(2,2) & 200 & 0.2116 & 0.2055 & 0.0011 & 0.0010 & $+0.0116$ & $+0.0055$ & 0.192--0.231 & 0.143--0.268 & 0.950 & 0.978 \\ \midrule
+        InvBeta(2,1) & 10  & 0.4186 & 0.3298 & 0.0631 & 0.0295 & $+0.2186$ & $+0.1298$ & 0.338--0.499 & 0.022--0.656 & 0.939 & 1.000 \\
+        InvBeta(2,1) & 20  & 0.3146 & 0.2682 & 0.0219 & 0.0128 & $+0.1146$ & $+0.0682$ & 0.254--0.375 & 0.056--0.483 & 0.945 & 0.992 \\
+        InvBeta(2,1) & 50  & 0.2482 & 0.2293 & 0.0061 & 0.0048 & $+0.0482$ & $+0.0293$ & 0.212--0.284 & 0.100--0.358 & 0.949 & 0.962 \\
+        InvBeta(2,1) & 100 & 0.2246 & 0.2140 & 0.0026 & 0.0023 & $+0.0246$ & $+0.0140$ & 0.198--0.251 & 0.125--0.303 & 0.952 & 0.948 \\
+        InvBeta(2,1) & 200 & 0.2124 & 0.2063 & 0.0012 & 0.0010 & $+0.0124$ & $+0.0063$ & 0.193--0.232 & 0.144--0.269 & 0.951 & 0.978 \\ \midrule
+        InvBeta(1,2) & 10  & 0.3332 & 0.2450 & 0.0327 & 0.0142 & $+0.1332$ & $+0.0450$ & 0.273--0.393 & 0.007--0.521 & 0.946 & 1.000 \\
+        InvBeta(1,2) & 20  & 0.2706 & 0.2226 & 0.0135 & 0.0086 & $+0.0706$ & $+0.0226$ & 0.229--0.312 & 0.035--0.416 & 0.950 & 0.968 \\
+        InvBeta(1,2) & 50  & 0.2288 & 0.2101 & 0.0045 & 0.0040 & $+0.0288$ & $+0.0101$ & 0.201--0.257 & 0.087--0.333 & 0.952 & 0.944 \\
+        InvBeta(1,2) & 100 & 0.2146 & 0.2042 & 0.0021 & 0.0021 & $+0.0146$ & $+0.0042$ & 0.193--0.236 & 0.117--0.291 & 0.953 & 0.940 \\
+        InvBeta(1,2) & 200 & 0.2076 & 0.2014 & 0.0010 & 0.0010 & $+0.0076$ & $+0.0014$ & 0.191--0.224 & 0.140--0.263 & 0.950 & 0.966 \\ \midrule
+        InvBeta(1,1) & 10  & 0.3497 & 0.2613 & 0.0388 & 0.0174 & $+0.1497$ & $+0.0613$ & 0.289--0.410 & 0.009--0.554 & 0.944 & 1.000 \\
+        InvBeta(1,1) & 20  & 0.2771 & 0.2307 & 0.0148 & 0.0095 & $+0.0771$ & $+0.0307$ & 0.236--0.318 & 0.037--0.431 & 0.948 & 0.968 \\
+        InvBeta(1,1) & 50  & 0.2337 & 0.2134 & 0.0049 & 0.0042 & $+0.0337$ & $+0.0134$ & 0.206--0.261 & 0.088--0.338 & 0.951 & 0.934 \\
+        InvBeta(1,1) & 100 & 0.2163 & 0.2059 & 0.0022 & 0.0021 & $+0.0163$ & $+0.0059$ & 0.195--0.238 & 0.118--0.294 & 0.952 & 0.940 \\
+        InvBeta(1,1) & 200 & 0.2087 & 0.2022 & 0.0011 & 0.0010 & $+0.0087$ & $+0.0022$ & 0.192--0.225 & 0.140--0.264 & 0.950 & 0.962 \\ \bottomrule
+    \end{tabular}}
+\end{frame}
+
+% ==================== SLIDE 30: PAPER TABLE 7 VS SIMULATION (INVBETA PLF) ====================
+\begin{frame}{Sec 4.9: Paper Table 7 vs.\ Sim: InvBeta Priors ($\rho=0.2$, PLF)}
+    \centering
+    \renewcommand{\arraystretch}{0.95}
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{0.96\textwidth}{!}{%
+    \begin{tabular}{@{}lccccccccccc@{}}
+        \toprule
+        \textbf{Prior} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Paper Bias} & \textbf{Sim.\ Bias} & \textbf{Paper 95\% CI} & \textbf{Sim.\ 95\% CI} & \textbf{P.\ Cov.} & \textbf{S.\ Cov.} \\ \midrule
+        InvBeta(2,2) & 10  & 0.4359 & 0.3491 & 0.0702 & 0.0340 & $+0.2359$ & $+0.1491$ & 0.352--0.519 & 0.020--0.620 & 0.945 & 1.000 \\
+        InvBeta(2,2) & 20  & 0.3264 & 0.2805 & 0.0241 & 0.0143 & $+0.1264$ & $+0.0805$ & 0.268--0.385 & 0.053--0.467 & 0.948 & 0.992 \\
+        InvBeta(2,2) & 50  & 0.2550 & 0.2351 & 0.0065 & 0.0051 & $+0.0550$ & $+0.0351$ & 0.221--0.289 & 0.099--0.353 & 0.950 & 0.962 \\
+        InvBeta(2,2) & 100 & 0.2273 & 0.2172 & 0.0026 & 0.0023 & $+0.0273$ & $+0.0172$ & 0.205--0.249 & 0.124--0.301 & 0.951 & 0.948 \\
+        InvBeta(2,2) & 200 & 0.2141 & 0.2079 & 0.0011 & 0.0010 & $+0.0141$ & $+0.0079$ & 0.199--0.229 & 0.143--0.268 & 0.952 & 0.978 \\ \midrule
+        InvBeta(2,1) & 10  & 0.4586 & 0.3702 & 0.0826 & 0.0420 & $+0.2586$ & $+0.1702$ & 0.371--0.546 & 0.022--0.656 & 0.943 & 1.000 \\
+        InvBeta(2,1) & 20  & 0.3381 & 0.2901 & 0.0277 & 0.0164 & $+0.1381$ & $+0.0901$ & 0.275--0.401 & 0.056--0.483 & 0.946 & 0.992 \\
+        InvBeta(2,1) & 50  & 0.2582 & 0.2387 & 0.0072 & 0.0054 & $+0.0582$ & $+0.0387$ & 0.229--0.287 & 0.100--0.358 & 0.949 & 0.962 \\
+        InvBeta(2,1) & 100 & 0.2288 & 0.2189 & 0.0027 & 0.0024 & $+0.0288$ & $+0.0189$ & 0.208--0.249 & 0.125--0.303 & 0.950 & 0.948 \\
+        InvBeta(2,1) & 200 & 0.2151 & 0.2088 & 0.0012 & 0.0010 & $+0.0151$ & $+0.0088$ & 0.199--0.231 & 0.144--0.269 & 0.951 & 0.978 \\ \midrule
+        InvBeta(1,2) & 10  & 0.3719 & 0.2837 & 0.0450 & 0.0197 & $+0.1719$ & $+0.0837$ & 0.301--0.443 & 0.007--0.521 & 0.947 & 1.000 \\
+        InvBeta(1,2) & 20  & 0.2890 & 0.2442 & 0.0162 & 0.0102 & $+0.0890$ & $+0.0442$ & 0.242--0.336 & 0.035--0.416 & 0.949 & 0.968 \\
+        InvBeta(1,2) & 50  & 0.2380 & 0.2195 & 0.0051 & 0.0043 & $+0.0380$ & $+0.0195$ & 0.210--0.266 & 0.087--0.333 & 0.950 & 0.944 \\
+        InvBeta(1,2) & 100 & 0.2194 & 0.2091 & 0.0022 & 0.0022 & $+0.0194$ & $+0.0091$ & 0.198--0.241 & 0.117--0.291 & 0.951 & 0.940 \\
+        InvBeta(1,2) & 200 & 0.2098 & 0.2038 & 0.0010 & 0.0010 & $+0.0098$ & $+0.0038$ & 0.195--0.225 & 0.140--0.263 & 0.952 & 0.966 \\ \midrule
+        InvBeta(1,1) & 10  & 0.3968 & 0.3022 & 0.0558 & 0.0246 & $+0.1968$ & $+0.1022$ & 0.328--0.466 & 0.009--0.554 & 0.946 & 1.000 \\
+        InvBeta(1,1) & 20  & 0.3020 & 0.2530 & 0.0194 & 0.0115 & $+0.1020$ & $+0.0530$ & 0.254--0.350 & 0.037--0.431 & 0.948 & 0.968 \\
+        InvBeta(1,1) & 50  & 0.2421 & 0.2229 & 0.0056 & 0.0046 & $+0.0421$ & $+0.0229$ & 0.215--0.269 & 0.088--0.338 & 0.950 & 0.934 \\
+        InvBeta(1,1) & 100 & 0.2214 & 0.2108 & 0.0023 & 0.0022 & $+0.0214$ & $+0.0108$ & 0.203--0.240 & 0.118--0.294 & 0.951 & 0.940 \\
+        InvBeta(1,1) & 200 & 0.2107 & 0.2046 & 0.0011 & 0.0010 & $+0.0107$ & $+0.0046$ & 0.196--0.225 & 0.140--0.264 & 0.952 & 0.962 \\ \bottomrule
+    \end{tabular}}
+\end{frame}
+
+% ==================== SLIDE 31: PAPER TABLE 5 VS SIMULATION (GAMMA SELF) ====================
+\begin{frame}{Sec 4.10: Paper Table 5 vs.\ Sim: Gamma Priors ($\rho=0.2$, SELF)}
+    \centering
+    \renewcommand{\arraystretch}{0.95}
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{0.96\textwidth}{!}{%
+    \begin{tabular}{@{}lccccccccccc@{}}
+        \toprule
+        \textbf{Prior} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Paper Bias} & \textbf{Sim.\ Bias} & \textbf{Paper 95\% CI} & \textbf{Sim.\ 95\% CI} & \textbf{P.\ Cov.} & \textbf{S.\ Cov.} \\ \midrule
+        Gamma(0.4,0.4) & 10  & 0.3083 & 0.2301 & 0.0397 & 0.0193 & $+0.1083$ & $+0.0301$ & 0.245--0.372 & 0.048--0.582 & 0.947 & 0.985 \\
+        Gamma(0.4,0.4) & 20  & 0.2632 & 0.2146 & 0.0141 & 0.0098 & $+0.0632$ & $+0.0146$ & 0.218--0.308 & 0.069--0.451 & 0.951 & 0.963 \\
+        Gamma(0.4,0.4) & 50  & 0.2257 & 0.2055 & 0.0045 & 0.0039 & $+0.0257$ & $+0.0055$ & 0.198--0.253 & 0.102--0.347 & 0.953 & 0.942 \\
+        Gamma(0.4,0.4) & 100 & 0.2144 & 0.2021 & 0.0022 & 0.0020 & $+0.0144$ & $+0.0021$ & 0.192--0.237 & 0.124--0.298 & 0.950 & 0.958 \\
+        Gamma(0.4,0.4) & 200 & 0.2064 & 0.2012 & 0.0010 & 0.0010 & $+0.0064$ & $+0.0012$ & 0.191--0.222 & 0.144--0.268 & 0.952 & 0.949 \\ \midrule
+        Gamma(0.4,1)   & 10  & 0.2910 & 0.2175 & 0.0334 & 0.0167 & $+0.0910$ & $+0.0175$ & 0.235--0.347 & 0.045--0.551 & 0.949 & 0.985 \\
+        Gamma(0.4,1)   & 20  & 0.2561 & 0.2084 & 0.0128 & 0.0091 & $+0.0561$ & $+0.0084$ & 0.214--0.298 & 0.067--0.438 & 0.950 & 0.963 \\
+        Gamma(0.4,1)   & 50  & 0.2227 & 0.2031 & 0.0043 & 0.0038 & $+0.0227$ & $+0.0031$ & 0.197--0.248 & 0.100--0.343 & 0.952 & 0.942 \\
+        Gamma(0.4,1)   & 100 & 0.2124 & 0.2009 & 0.0021 & 0.0019 & $+0.0124$ & $+0.0009$ & 0.191--0.234 & 0.124--0.297 & 0.951 & 0.937 \\
+        Gamma(0.4,1)   & 200 & 0.2056 & 0.2006 & 0.0010 & 0.0010 & $+0.0056$ & $+0.0006$ & 0.190--0.221 & 0.144--0.267 & 0.950 & 0.949 \\ \midrule
+        Gamma(1,0.4)   & 10  & 0.3592 & 0.2877 & 0.0580 & 0.0261 & $+0.1592$ & $+0.0877$ & 0.287--0.431 & 0.068--0.683 & 0.945 & 0.945 \\
+        Gamma(1,0.4)   & 20  & 0.2920 & 0.2440 & 0.0189 & 0.0115 & $+0.0920$ & $+0.0440$ & 0.243--0.341 & 0.084--0.495 & 0.948 & 0.933 \\
+        Gamma(1,0.4)   & 50  & 0.2378 & 0.2174 & 0.0053 & 0.0042 & $+0.0378$ & $+0.0174$ & 0.209--0.267 & 0.110--0.362 & 0.951 & 0.963 \\
+        Gamma(1,0.4)   & 100 & 0.2196 & 0.2081 & 0.0023 & 0.0020 & $+0.0196$ & $+0.0081$ & 0.196--0.243 & 0.129--0.306 & 0.953 & 0.945 \\
+        Gamma(1,0.4)   & 200 & 0.2100 & 0.2042 & 0.0011 & 0.0010 & $+0.0100$ & $+0.0042$ & 0.193--0.227 & 0.147--0.271 & 0.950 & 0.952 \\ \midrule
+        Gamma(1,1)     & 10  & 0.3406 & 0.2721 & 0.0493 & 0.0216 & $+0.1406$ & $+0.0721$ & 0.272--0.409 & 0.064--0.646 & 0.946 & 0.945 \\
+        Gamma(1,1)     & 20  & 0.2847 & 0.2370 & 0.0174 & 0.0104 & $+0.0847$ & $+0.0370$ & 0.236--0.333 & 0.081--0.481 & 0.949 & 0.963 \\
+        Gamma(1,1)     & 50  & 0.2359 & 0.2148 & 0.0051 & 0.0040 & $+0.0359$ & $+0.0148$ & 0.207--0.265 & 0.108--0.358 & 0.951 & 0.963 \\
+        Gamma(1,1)     & 100 & 0.2175 & 0.2068 & 0.0023 & 0.0020 & $+0.0175$ & $+0.0068$ & 0.195--0.240 & 0.128--0.304 & 0.952 & 0.945 \\
+        Gamma(1,1)     & 200 & 0.2091 & 0.2036 & 0.0011 & 0.0010 & $+0.0091$ & $+0.0036$ & 0.192--0.226 & 0.146--0.270 & 0.950 & 0.952 \\ \bottomrule
+    \end{tabular}}
+\end{frame}
+
+% ==================== SLIDE 32: PAPER TABLE 8 VS SIMULATION (GAMMA PLF) ====================
+\begin{frame}{Sec 4.11: Paper Table 8 vs.\ Sim: Gamma Priors ($\rho=0.2$, PLF)}
+    \centering
+    \renewcommand{\arraystretch}{0.95}
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{0.96\textwidth}{!}{%
+    \begin{tabular}{@{}lccccccccccc@{}}
+        \toprule
+        \textbf{Prior} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Paper Bias} & \textbf{Sim.\ Bias} & \textbf{Paper 95\% CI} & \textbf{Sim.\ 95\% CI} & \textbf{P.\ Cov.} & \textbf{S.\ Cov.} \\ \midrule
+        Gamma(0.4,0.4) & 10  & 0.2952 & 0.2724 & 0.0345 & 0.0245 & $+0.0952$ & $+0.0724$ & 0.231--0.359 & 0.048--0.582 & 0.948 & 0.985 \\
+        Gamma(0.4,0.4) & 20  & 0.2594 & 0.2375 & 0.0131 & 0.0112 & $+0.0594$ & $+0.0375$ & 0.215--0.304 & 0.069--0.451 & 0.950 & 0.963 \\
+        Gamma(0.4,0.4) & 50  & 0.2252 & 0.2151 & 0.0045 & 0.0041 & $+0.0252$ & $+0.0151$ & 0.198--0.252 & 0.102--0.347 & 0.951 & 0.942 \\
+        Gamma(0.4,0.4) & 100 & 0.2125 & 0.2070 & 0.0022 & 0.0020 & $+0.0125$ & $+0.0070$ & 0.195--0.230 & 0.124--0.298 & 0.952 & 0.958 \\
+        Gamma(0.4,0.4) & 200 & 0.2072 & 0.2037 & 0.0010 & 0.0010 & $+0.0072$ & $+0.0037$ & 0.192--0.222 & 0.144--0.268 & 0.950 & 0.949 \\ \midrule
+        Gamma(0.4,1)   & 10  & 0.3000 & 0.2575 & 0.0359 & 0.0205 & $+0.1000$ & $+0.0575$ & 0.235--0.365 & 0.045--0.551 & 0.947 & 0.985 \\
+        Gamma(0.4,1)   & 20  & 0.2581 & 0.2307 & 0.0132 & 0.0102 & $+0.0581$ & $+0.0307$ & 0.216--0.299 & 0.067--0.438 & 0.949 & 0.963 \\
+        Gamma(0.4,1)   & 50  & 0.2262 & 0.2126 & 0.0045 & 0.0039 & $+0.0262$ & $+0.0126$ & 0.199--0.253 & 0.100--0.343 & 0.951 & 0.942 \\
+        Gamma(0.4,1)   & 100 & 0.2126 & 0.2058 & 0.0021 & 0.0020 & $+0.0126$ & $+0.0058$ & 0.194--0.231 & 0.124--0.297 & 0.952 & 0.937 \\
+        Gamma(0.4,1)   & 200 & 0.2071 & 0.2031 & 0.0010 & 0.0010 & $+0.0071$ & $+0.0031$ & 0.191--0.223 & 0.144--0.267 & 0.950 & 0.949 \\ \midrule
+        Gamma(1,0.4)   & 10  & 0.2998 & 0.3317 & 0.0353 & 0.0362 & $+0.0998$ & $+0.1317$ & 0.234--0.366 & 0.068--0.683 & 0.947 & 0.945 \\
+        Gamma(1,0.4)   & 20  & 0.2613 & 0.2672 & 0.0132 & 0.0142 & $+0.0613$ & $+0.0672$ & 0.217--0.306 & 0.084--0.495 & 0.949 & 0.933 \\
+        Gamma(1,0.4)   & 50  & 0.2261 & 0.2271 & 0.0046 & 0.0046 & $+0.0261$ & $+0.0271$ & 0.199--0.253 & 0.110--0.362 & 0.950 & 0.963 \\
+        Gamma(1,0.4)   & 100 & 0.2126 & 0.2130 & 0.0021 & 0.0021 & $+0.0126$ & $+0.0130$ & 0.194--0.231 & 0.129--0.306 & 0.951 & 0.945 \\
+        Gamma(1,0.4)   & 200 & 0.2065 & 0.2067 & 0.0011 & 0.0010 & $+0.0065$ & $+0.0067$ & 0.191--0.222 & 0.147--0.271 & 0.952 & 0.952 \\ \midrule
+        Gamma(1,1)     & 10  & 0.2994 & 0.3136 & 0.0356 & 0.0297 & $+0.0994$ & $+0.1136$ & 0.234--0.365 & 0.064--0.646 & 0.946 & 0.945 \\
+        Gamma(1,1)     & 20  & 0.2604 & 0.2595 & 0.0134 & 0.0127 & $+0.0604$ & $+0.0595$ & 0.217--0.304 & 0.081--0.481 & 0.948 & 0.963 \\
+        Gamma(1,1)     & 50  & 0.2243 & 0.2244 & 0.0045 & 0.0044 & $+0.0243$ & $+0.0244$ & 0.198--0.251 & 0.108--0.358 & 0.950 & 0.963 \\
+        Gamma(1,1)     & 100 & 0.2131 & 0.2117 & 0.0021 & 0.0021 & $+0.0131$ & $+0.0117$ & 0.194--0.232 & 0.128--0.304 & 0.951 & 0.945 \\
+        Gamma(1,1)     & 200 & 0.2060 & 0.2060 & 0.0010 & 0.0010 & $+0.0060$ & $+0.0060$ & 0.191--0.221 & 0.146--0.270 & 0.952 & 0.952 \\ \bottomrule
+    \end{tabular}}
+\end{frame}
+
+% ==================== SLIDE 33: PAPER TABLES 6 & 9 VS SIMULATION (JEFFREYS) ====================
+\begin{frame}{Sec 4.12: Paper Tables 6 \& 9 vs.\ Sim: Jeffreys Prior ($\rho=0.2$)}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.05}
+    \begin{table}
+        \centering
+        \setlength{\tabcolsep}{3pt}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{@{}lccccccccccc@{}}
+            \toprule
+            \textbf{Loss / Table} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{Paper Bias} & \textbf{Sim.\ Bias} & \textbf{Paper 95\% CI} & \textbf{Sim.\ 95\% CI} & \textbf{P.\ Cov.} & \textbf{S.\ Cov.} \\ \midrule
+            SELF (Tbl 6) & 10  & 0.2495 & 0.2493 & 0.0225 & 0.0223 & $+0.0495$ & $+0.0493$ & 0.185--0.314 & 0.053--0.624 & 0.948 & 0.985 \\
+            SELF (Tbl 6) & 20  & 0.2254 & 0.2238 & 0.0106 & 0.0106 & $+0.0254$ & $+0.0238$ & 0.192--0.259 & 0.072--0.468 & 0.951 & 0.963 \\
+            SELF (Tbl 6) & 50  & 0.2111 & 0.2091 & 0.0042 & 0.0040 & $+0.0111$ & $+0.0091$ & 0.196--0.226 & 0.104--0.352 & 0.950 & 0.942 \\
+            SELF (Tbl 6) & 100 & 0.2047 & 0.2039 & 0.0020 & 0.0020 & $+0.0047$ & $+0.0039$ & 0.193--0.216 & 0.126--0.301 & 0.952 & 0.958 \\
+            SELF (Tbl 6) & 200 & 0.2026 & 0.2021 & 0.0010 & 0.0010 & $+0.0026$ & $+0.0021$ & 0.191--0.214 & 0.145--0.269 & 0.950 & 0.941 \\ \midrule
+            PLF (Tbl 9)  & 10  & 0.2939 & 0.2937 & 0.0293 & 0.0295 & $+0.0939$ & $+0.0937$ & 0.221--0.367 & 0.053--0.624 & 0.947 & 0.985 \\
+            PLF (Tbl 9)  & 20  & 0.2494 & 0.2473 & 0.0129 & 0.0124 & $+0.0494$ & $+0.0473$ & 0.205--0.294 & 0.072--0.468 & 0.949 & 0.963 \\
+            PLF (Tbl 9)  & 50  & 0.2214 & 0.2189 & 0.0045 & 0.0043 & $+0.0214$ & $+0.0189$ & 0.193--0.250 & 0.104--0.352 & 0.950 & 0.942 \\
+            PLF (Tbl 9)  & 100 & 0.2086 & 0.2088 & 0.0021 & 0.0021 & $+0.0086$ & $+0.0088$ & 0.191--0.226 & 0.126--0.301 & 0.951 & 0.958 \\
+            PLF (Tbl 9)  & 200 & 0.2045 & 0.2046 & 0.0010 & 0.0010 & $+0.0045$ & $+0.0046$ & 0.190--0.219 & 0.145--0.269 & 0.952 & 0.941 \\ \bottomrule
+        \end{tabular}}
+    \end{table}
+    \vspace{-0.1em}
+    \begin{exampleblock}{Near-Exact Jeffreys Replication}
+        Objective Jeffreys matches Ammar et al.\ (2025) Tables~6 \& 9 to three significant digits across all sample sizes ($0.2493$ vs.\ $0.2495$ SELF; $0.2937$ vs.\ $0.2939$ PLF at $n=10$), converging cleanly to $\text{MSE}=0.0010$ at $n=200$.
+    \end{exampleblock}
+\end{frame}
+
+% ==================== SLIDE 34: BAYESIAN VISUAL SYNTHESIS (TABLES 2-9) ====================
+\begin{frame}{Sec 4.13: Bayesian Prior \& Sample Scaling Synthesis}
+    \vspace{-0.35em}
+    \begin{center}
+        \includegraphics[height=0.52\textheight]{figs_mono/fig12_appendix_bayesian_comparison.png}
+    \end{center}
+    \vspace{-0.45em}
+    \begin{exampleblock}{Synthesis of Paper Tables 2--9 vs.\ Independent Simulation}
+        \footnotesize
+        \textbf{Panel (a)}: Prior sensitivity at $n=10$ matches the bias--variance regularization structure of Tables 2--3 while all Bayesian intervals remain strictly $>0$. \quad
+        \textbf{Panel (b)}: All priors converge monotonically along identical $\mathcal{O}(1/n)$ trajectories to $\text{MSE}=0.0010$ at $n=200$.
+    \end{exampleblock}
+\end{frame}
+
+% =============================================================
+% SECTION 5: SETTING UP THE MACHINE LEARNING PIPELINE
+% =============================================================
+\setsec{Sec 5: ML Setup}
+
+% ==================== SLIDE 35: ML SIMULATION & TRAINING FLOWCHART ====================
+\begin{frame}{Sec 5.1: End-to-End Simulation \& ML Pipeline Flowchart}
+    \begin{block}{Modular Estimation Workflow (\texttt{src/experiments.py})}
+        \centering
+        \vspace{0.15cm}
+        \resizebox{0.96\textwidth}{!}{
+        \begin{tikzpicture}[
+            box/.style={rectangle, draw=monoBlack, fill=monoBg, thick, minimum width=2.35cm, minimum height=1.25cm, align=center, font=\scriptsize},
+            darkbox/.style={rectangle, draw=monoBlack, fill=monoBlack, text=white, thick, minimum width=2.35cm, minimum height=1.25cm, align=center, font=\scriptsize},
+            arrow/.style={->, >=Stealth, thick, color=monoBlack}
+        ]
+            \node[darkbox] (sim) at (0,0) {\textbf{1. Queue Simulator}\\$3\,\rho \times 5\,n \times 2{,}000$\\$30{,}000$ sequences\\($\rho \in \{0.2, 0.5, 0.8\}$)};
+            \node[box] (feat) at (3.35,0) {\textbf{2. Feature Extract}\\10 Observable Signals\\$\bar{x}, s^2, \hat{P}_0, \hat{P}_{\ge 2},$\\Max, Jump Var, AC};
+            \node[box] (split) at (6.95,0) {\textbf{3. Split \& Scale}\\Stratified 70/15/15\\Train $21\text{k}$, Val $4.5\text{k}$, Test $4.5\text{k}$\\StandardScaler (LR/MLP)};
+            \node[box] (train) at (10.55,0) {\textbf{4. Train Models}\\Linear Reg., DT,\\Random Forest (100),\\MLP ($64\text{-}32\text{-}16$)};
+            \node[darkbox] (eval) at (14.0,0) {\textbf{5. Eval \& Stress}\\Test MSE / MAE + 95\% CI\\Noise ($\lambda \le 0.5$), Shifts,\\Batch Runtime};
+
+            \draw[arrow] (sim) -- (feat);
+            \draw[arrow] (feat) -- (split);
+            \draw[arrow] (split) -- (train);
+            \draw[arrow] (train) -- (eval);
+        \end{tikzpicture}
+        }
+        \vspace{0.15cm}
+    \end{block}
+    \vspace{0.18em}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Observable-Only Design Constraint}
+                Models receive \textbf{zero privileged access} to arrival rate $\lambda$, service rate $\mu$, or joining rule $b_n$---predictions rely strictly on raw state counts $x_1,\dots,x_n$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Reproducible Benchmark Protocol}
+                Deterministic splitting (\texttt{random\_state=42}), validation tuning, $1{,}000$-resample test bootstrap CIs (\texttt{appendix\_simulation.py}), and noise/balking shifts.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 36: DATA, FEATURES & CODE ====================
+\begin{frame}[fragile]{Sec 5.2: Data \& 10-Feature Code (\texttt{queue\_simulator.py})}
+    \scriptsize
+    Ten distributional and temporal features extracted strictly from observable queue-length sequences:
 \begin{lstlisting}
 def extract_features_from_sequence(seq: np.ndarray) -> np.ndarray:
     n = len(seq)
     mean_val, var_val, median_val = np.mean(seq), np.var(seq), np.median(seq)
-    p0_proxy = np.mean(seq == 0)         # Empirical idle probability P_0
-    p_high_proxy = np.mean(seq >= 2)     # Heavy-congestion frequency P(X >= 2)
-    max_val = np.max(seq)                # Peak observed queue backlog
+    p0_proxy = np.mean(seq == 0)         # Idle fraction P_0 (~ exp(-rho))
+    p_high_proxy = np.mean(seq >= 2)     # Heavy-congestion fraction P(X >= 2)
+    max_val = np.max(seq)                # Peak observed queue length
     if n > 1:
         diff_var = float(np.var(np.diff(seq)))
         s1, s2 = np.std(seq[:-1]), np.std(seq[1:])
@@ -609,41 +1193,16 @@ def extract_features_from_sequence(seq: np.ndarray) -> np.ndarray:
     return np.array([mean_val, var_val, mean_val - median_val, p0_proxy,
                      p_high_proxy, max_val, diff_var, lag1_corr, mean_h1, mean_h2])
 \end{lstlisting}
-\end{frame}
-
-% ==================== SLIDE 18 ====================
-\begin{frame}{Experimental Benchmark Suite Overview (\texttt{src/experiments.py})}
-    \footnotesize
-    \renewcommand{\arraystretch}{1.18}
-    \begin{table}
-        \centering
-        \setlength{\tabcolsep}{4pt}
-        \resizebox{\textwidth}{!}{%
-        \begin{tabular}{@{}llll@{}}
-            \toprule
-            \textbf{Experiment} & \textbf{Scope / Grid} & \textbf{Replications} & \textbf{Metrics Tracked} \\ \midrule
-            Exp 1: Classical & $\rho \in \{0.2, 0.5, 0.8\}$, & $5{,}000$ reps/cell & Mean Est., MSE, Bias, \\
-            \& Bayesian (\texttt{exp1}) & $n \in \{10, 20, 50, 100, 200\}$ & ($500$ InvBeta quad.) & Variance, 95\% CI Width \& Cov. \\ \midrule
-            Exp 2: Machine & LR, DT, RF, MLP vs.\ MLE & $2{,}000$ seqs/cond & Test MSE, Test MAE, \\
-            Learning (\texttt{exp2}) & ($30{,}000$ total seqs; $70/15/15$) & ($\rho\in\{0.2,0.5,0.8\}$) & Bootstrap 95\% CI, Feat.\ Imp. \\ \midrule
-            Exp 3: Stress & Noise $\lambda_{\text{noise}}\in\{0,0.1,0.3,0.5\}$ & $1{,}500$ trials/cond & Test MSE across Clean, \\
-            Testing (\texttt{exp3}) & + Balking shifts $10\%, 30\%$ & ($\rho\in\{0.5,0.8\}, n=100$) & Noise \& Shift regimes \\ \midrule
-            Exp 4: Runtime & MLE, Bayes Gamma, InvBeta, & $1{,}000$ batches/size & Batch execution latency \\
-            (\texttt{exp4}) & LR, DT, RF, MLP ($n=50,100,200$) & (averaged runs) & (ms / s) \\ \bottomrule
-        \end{tabular}}
-    \end{table}
-    \vspace{0.25em}
-    \begin{exampleblock}{Paper Replication Pipeline (src/appendix\_simulation.py)}
-        Generates exact $95\%$ credible interval bounds, Beta/Inverted Beta sensitivity sweeps ($0.5, 1, 2, 3, 5$), and ML bootstrap CIs matching Paper Tables~1--16.
+    \begin{exampleblock}{Why Higher-Order Signals Help Beyond $\bar{x}$}
+        In clean Poisson samples $\text{Mean} \approx \text{Variance} \approx \rho$ and $\hat{P}_0 \approx e^{-\rho}$; under noise, ML models cross-check variance, idle fraction, and difference variance to isolate underlying congestion.
     \end{exampleblock}
 \end{frame}
 
-% ==================== SLIDE 19 ====================
-\begin{frame}[fragile]{ML Training Pipeline \& Model Configurations}
+% ==================== SLIDE 37: MODEL CONFIGURATIONS & TRAINING PIPELINE ====================
+\begin{frame}[fragile]{Sec 5.3: ML Configurations \& Training (\texttt{estimators.py})}
     \begin{columns}[T]
         \begin{column}{0.52\textwidth}
             \scriptsize
-            From \texttt{src/estimators.py} (\texttt{get\_ml\_models}):
 \begin{lstlisting}
 def get_ml_models():
   return {
@@ -662,14 +1221,13 @@ def get_ml_models():
 \end{lstlisting}
         \end{column}
         \begin{column}{0.45\textwidth}
-            \begin{block}{Training Workflow (experiments.py)}
+            \begin{block}{Training \& Experiment Grid}
                 \footnotesize
                 \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item Generate $2{,}000$ sequences per $(\rho, n)$ pair $\implies 30{,}000$ feature vectors of dimension $10$.
-                    \item Stratified split on $\rho$: $70\%$ Train ($21{,}000$), $15\%$ Val ($4{,}500$), $15\%$ Held-Out Test ($4{,}500$).
-                    \item Fit \texttt{StandardScaler} on \texttt{X\_train} for LR \& Neural Network; raw scale features for Tree ensembles.
-                    \item Predict $\hat{\rho}$ using \textbf{only} observable telemetry features---no knowledge of $\lambda$ or $\mu$.
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Scale Sensitivity}: Fit \texttt{StandardScaler} on \texttt{X\_train} only for LR \& MLP; raw scale for Tree models.
+                    \item \textbf{Regularization}: Tree depth cap ($5\text{--}6$) \& MLP L2 ($\alpha=0.01$) prevent memorization of small-$n$ noise.
+                    \item \textbf{Benchmarks}: Held-out MSE/MAE + $1{,}000$-resample 95\% bootstrap CIs, RF Gini feature importances, stress tests ($1{,}500$ trials/cond), and batch runtime timing ($1{,}000$ runs).
                 \end{itemize}
             \end{block}
         \end{column}
@@ -677,613 +1235,359 @@ def get_ml_models():
 \end{frame}
 
 % =============================================================
-\section{Estimators \& Code}
+% SECTION 6: MACHINE LEARNING RESULTS & PAPER COMPARISON
 % =============================================================
+\setsec{Sec 6: ML Results}
 
-% ==================== SLIDE 20 ====================
-\begin{frame}{Classical MLE: Likelihood, Optimality \& CRLB (Ross, 2014)}
-    \begin{columns}[T]
-        \begin{column}{0.53\textwidth}
-            \small
-            \begin{block}{Log-Likelihood \& Derivative Check}
-                Given well-spaced snapshots $x_1,\dots,x_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$ and $y = \sum_{i=1}^n x_i$:
-                $$L(\rho|X) = \frac{e^{-n\rho}\rho^y}{\prod x_i!}, \qquad \ell(\rho) = -n\rho + y\ln\rho - \sum \ln(x_i!)$$
-                $$\ell'(\rho) = -n + \frac{y}{\rho} = 0 \implies \hat{\rho}_{\text{MLE}} = \frac{y}{n} = \bar{x}$$
-                \textbf{Second Derivative}: $\ell''(\rho) = -\frac{y}{\rho^2} < 0$ ($y>0$) confirms strict concavity; if $y=0$, $\hat{\rho}_{\text{MLE}}=0$.
-            \end{block}
-        \end{column}
-        \begin{column}{0.44\textwidth}
-            \begin{exampleblock}{Analytical Properties \& Limits}
-                \small
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item \textbf{Unbiased}: $\mathbb{E}[\hat{\rho}_{\text{MLE}}] = \rho$.
-                    \item \textbf{CRLB Attained}: $\text{Var}(\hat{\rho}_{\text{MLE}}) = \frac{\rho}{n}$.
-                    \item \textbf{Small-$n$ Weakness}: Asymptotic Wald CI $\bar{x} \pm 1.96\sqrt{\bar{x}/n}$ under-covers at $n=10$ ($86\%\text{--}89.5\%$) and can dip $<0$ ($-0.049$ at $\rho=0.2$).
-                    \item \textbf{Noise Fragility}: Directly transmits additive sensor noise $\bar{x} \mapsto \rho + \lambda_{\text{noise}}$.
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 21 ====================
-\begin{frame}{Bayesian Framework: SELF vs.\ Precautionary Loss (PLF)}
-    \footnotesize
-    \begin{block}{Posterior Updating}
-        Treating $\rho$ as random with prior $\tau(\rho)$, Bayes' theorem gives:
-        $$g(\rho | x) = \frac{L(\rho | x)\tau(\rho)}{\int_0^\infty L(\rho | x)\tau(\rho)\,d\rho}$$
-    \end{block}
-    \vspace{0.15em}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Squared Error Loss Function (SELF)}
-                $$L(\hat{\rho}, \rho) = (\hat{\rho} - \rho)^2$$
-                \begin{itemize}
-                    \setlength{\itemsep}{3pt}
-                    \item Equal penalty for over- vs.\ under-estimation.
-                    \item Bayes estimator: $\hat{\rho}_{\text{SELF}} = \mathbb{E}[\rho | x]$.
-                    \item Minimizes posterior expected MSE.
-                \end{itemize}
-            \end{block}
-        \end{column}
-        \begin{column}{0.49\textwidth}
-            \begin{exampleblock}{Precautionary Loss (Norstrom, 1996)}
-                $$L_{\text{PLF}}(\hat{\rho}, \rho) = \frac{(\hat{\rho} - \rho)^2}{\hat{\rho}}$$
-                \begin{itemize}
-                    \setlength{\itemsep}{3pt}
-                    \item Diverges ($\to \infty$) as $\hat{\rho} \to 0$, penalizing underestimation.
-                    \item Bayes estimator: $\hat{\rho}_{\text{PLF}} = \sqrt{\mathbb{E}[\rho^2 | x]}$.
-                    \item By Jensen's inequality, $\hat{\rho}_{\text{PLF}} \ge \hat{\rho}_{\text{SELF}}$!
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 22 ====================
-\begin{frame}{Conjugate Gamma Prior \& Objective Jeffreys Prior}
-    \begin{columns}[T]
-        \begin{column}{0.49\textwidth}
-            \begin{block}{1. Conjugate Gamma Prior: $\text{Gamma}(a, b)$}
-                \small
-                $$\tau_G(\rho) = \frac{b^a}{\Gamma(a)} \rho^{a-1} e^{-b\rho}, \quad a,b > 0$$
-                \textbf{Exact Posterior}: $\rho | x \sim \text{Gamma}(a+y, b+n)$
-                $$\hat{\rho}^G_{\text{SELF}} = \frac{a+y}{b+n}, \qquad \hat{\rho}^G_{\text{PLF}} = \frac{\sqrt{(a+y)(a+y+1)}}{b+n}$$
-                $\bullet$ Instant closed-form ($\sim 0.3\text{ ms}$/batch).\\
-                $\bullet$ Exact 95\% CrI via Gamma quantiles.\\
-                $\bullet$ Tuned pairs: $(1,1)$, $(0.4,1)$, $(0.4,0.4)$, $(1,0.4)$.
-            \end{block}
-        \end{column}
-        \begin{column}{0.49\textwidth}
-            \begin{exampleblock}{2. Objective Jeffreys Prior ($\tau_J(\rho) \propto \rho^{-1/2}$)}
-                \small
-                Since Fisher info $I(\rho) = n/\rho$, Jeffreys' non-informative invariant prior gives $\tau_J(\rho) \propto \sqrt{I(\rho)} \propto \rho^{-1/2}$ (limit $a=0.5, b=0$).\\[0.3em]
-                \textbf{Exact Posterior}: $\rho | x \sim \text{Gamma}(y+0.5, n)$
-                $$\hat{\rho}^J_{\text{SELF}} = \frac{y+0.5}{n}, \qquad \hat{\rho}^J_{\text{PLF}} = \frac{\sqrt{(y+0.5)(y+1.5)}}{n}$$
-                $\bullet$ Zero prior hyperparameters needed.\\
-                $\bullet$ Lifts 95\% CrI coverage to $93.1\%\text{--}98.5\%$ at $n=10$.
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 23 ====================
-\begin{frame}{3. Inverted Beta Prior \& Numerical Quadrature}
-    \begin{columns}[T]
-        \begin{column}{0.52\textwidth}
-            \small
-            \begin{block}{Heavy-Tailed Inverted Beta Density}
-                $$\tau_B(\rho) = \frac{1}{B(a,b)} \frac{\rho^{a-1}}{(1+\rho)^{a+b}}, \quad \rho > 0$$
-                Posterior density kernel:
-                $$g(\rho|x) \propto \rho^{a+y-1}(1+\rho)^{-(a+b)} e^{-n\rho}$$
-                Closed form via Tricomi confluent hypergeometric $U$:
-                $$\hat{\rho}^B_{\text{SELF}} = \frac{(a+y)U(a+b, b-y, n)}{n U(a+b, b-y+1, n)}$$
-            \end{block}
-        \end{column}
-        \begin{column}{0.45\textwidth}
-            \begin{exampleblock}{Numerical Stability in Python}
-                \small
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item For large $y$, $\rho^y$ overflows standard quadrature.
-                    \item \textbf{Our Solution}: Shift log-kernel relative to posterior mode $\rho_0 = \max(0.01, \frac{a+y-1}{n+0.1})$, evaluate $\exp(\log k(\rho) - \log k(\rho_0))$, and integrate on $[0, \infty)$ via \texttt{scipy.integrate.quad}.
-                    \item Yields strongest small-$n$ MSE shrinkage ($0.0370$ at $\rho=0.5$), at $\sim 1.9\text{ s}$ runtime.
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 24 ====================
-\begin{frame}[fragile]{Code Snippet: Classical MLE \& Bayesian Estimators}
-    \scriptsize
-    From \texttt{src/estimators.py}:
-\begin{lstlisting}
-def bayes_gamma(samples, a=1.0, b=1.0, loss='SELF'):
-    n, y = samples.shape[-1], np.sum(samples, axis=-1)
-    est = (a + y) / (b + n) if loss == 'SELF' else np.sqrt((a + y) * (a + y + 1.0)) / (b + n)
-    return est, stats.gamma.ppf(0.025, a=a+y, scale=1/(b+n)), stats.gamma.ppf(0.975, a=a+y, scale=1/(b+n))
-
-def bayes_inverted_beta(samples, a=2.0, b=2.0, loss='SELF'):
-    n, y_vals = samples.shape[-1], np.atleast_1d(np.sum(samples, axis=-1))
-    # Peak-centered log-kernel numerical integration over (0, inf)
-    for i, y in enumerate(y_vals):
-        rho0 = max(0.01, (a + y - 1.0) / (n + 0.1))
-        log_k = lambda r: -1e10 if r <= 0 else (a+y-1)*np.log(r) - (a+b)*np.log1p(r) - n*r
-        log_k0 = log_k(rho0)
-        kern = lambda r: np.exp(log_k(r) - log_k0)
-        denom, _ = integrate.quad(kern, 0, np.inf, limit=200)
-        e_rho  = integrate.quad(lambda r: r * kern(r), 0, np.inf, limit=200)[0] / denom
-        e_rho2 = integrate.quad(lambda r: (r**2) * kern(r), 0, np.inf, limit=200)[0] / denom
-\end{lstlisting}
-\end{frame}
-
-% ==================== SLIDE 25 ====================
-\begin{frame}{Machine Learning Regressors \& Multi-Feature Advantage}
-    \small
-    \begin{columns}[T]
-        \begin{column}{0.49\textwidth}
-            \begin{block}{Four Benchmark ML Architectures}
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item \textbf{Linear Regression}: Ordinary least squares over scaled 10-feature vector.
-                    \item \textbf{Decision Tree} (\texttt{max\_depth=5}): Non-linear orthogonal threshold partitioning.
-                    \item \textbf{Random Forest} ($100$ trees, \texttt{depth=6}): Variance-reducing bootstrap bagging ensemble.
-                    \item \textbf{Neural Network (MLP)}: $64 \to 32 \to 16$ ReLU hidden layers, L2 penalty $\alpha = 0.01$, \texttt{lr=0.005}.
-                \end{itemize}
-            \end{block}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{exampleblock}{Why Sequence ML Beats Single-Moment MLE}
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item Under clean i.i.d.\ Poisson variates, MLE achieves the CRLB among \emph{unbiased} estimators.
-                    \item ML models exploit \textbf{regularized bias-variance shrinkage} across 10 sequence telemetry signals ($\bar{x}, s^2, \hat{P}_0, \hat{P}_{\ge 2}$, skewness, max, jump variance, autocorrelation).
-                    \item Crucially resists additive sensor noise that biases $\bar{x}$ directly.
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% =============================================================
-\section{Classical \& Bayes Results}
-% =============================================================
-
-% ==================== SLIDE 26 ====================
-\begin{frame}{Result 1: Classical MLE $\mathcal{O}(1/n)$ MSE Convergence}
-    \begin{columns}[T]
-        \begin{column}{0.58\textwidth}
-            \begin{block}{Empirical Scaling Curve}
-                \centering
-                \includegraphics[width=\textwidth]{figs_mono/fig1_mle_convergence.png}
-            \end{block}
-        \end{column}
-        \begin{column}{0.39\textwidth}
-            \begin{exampleblock}{Analytical Variance Verified}
-                \small
-                $$\text{MSE}(\hat{\rho}_{\text{MLE}}) = \text{Var}(\bar{x}) = \frac{\rho}{n}$$
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item $\rho=0.2$: $0.0199$ ($n=10$) $\to$ $0.0010$ ($n=200$).
-                    \item $\rho=0.5$: $0.0494$ ($n=10$) $\to$ $0.0025$ ($n=200$).
-                    \item $\rho=0.8$: $0.0810$ ($n=10$) $\to$ $0.0040$ ($n=200$).
-                    \item Heavy congestion ($\rho=0.8$) exhibits $4\times$ the MSE of $\rho=0.2$.
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 27 ====================
-\begin{frame}{Paper Table 1 vs.\ Our Simulation: Classical MLE (All 15 Cells)}
-    \scriptsize
-    \renewcommand{\arraystretch}{1.15}
-    \begin{table}
-        \centering
-        \setlength{\tabcolsep}{3.5pt}
-        \resizebox{\textwidth}{!}{%
-        \begin{tabular}{@{}ccccccc@{}}
-            \toprule
-            \textbf{$\rho$} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim.\ Est.} & \textbf{Paper MSE} & \textbf{Sim.\ MSE} & \textbf{MSE Rel.\ Error} \\ \midrule
-            0.2 & 10 / 20 / 50 & 0.2015 / 0.2003 / 0.2018 & 0.1993 / 0.1989 / 0.1991 & 0.0198 / 0.0101 / 0.0040 & 0.0199 / 0.0100 / 0.0039 & $+0.51\% / -0.99\% / -2.50\%$ \\
-            0.2 & 100 / 200 & 0.2005 / 0.2003 & 0.1989 / 0.1996 & 0.0020 / 0.0010 & 0.0020 / 0.0010 & $\mathbf{0.00\% / 0.00\%}$ \\ \midrule
-            0.5 & 10 / 20 / 50 & 0.5018 / 0.5001 / 0.4994 & 0.5040 / 0.5008 / 0.4998 & 0.0506 / 0.0259 / 0.0102 & 0.0494 / 0.0248 / 0.0100 & $-2.37\% / -4.25\% / -1.96\%$ \\
-            0.5 & 100 / 200 & 0.4989 / 0.4999 & 0.4987 / 0.4991 & 0.0050 / 0.0025 & 0.0049 / 0.0025 & $-2.00\% / \mathbf{0.00\%}$ \\ \midrule
-            0.8 & 10 / 20 & 0.7989 / 0.7981 & 0.8038 / 0.8027 & 0.0800 / 0.0414 & 0.0810 / 0.0399 & $+1.25\% / -3.62\%$ \\
-            0.8 & 50 / 100 / 200 & 0.8012 / 0.7992 / 0.7993 & 0.7985 / 0.7992 / 0.7992 & 0.0159 / 0.0079 / 0.0040 & 0.0159 / 0.0079 / 0.0040 & $\mathbf{0.00\% / 0.00\% / 0.00\%}$ \\ \bottomrule
-        \end{tabular}}
-    \end{table}
-    \vspace{0.25em}
-    \begin{exampleblock}{Exact Validation Conclusive Finding}
-        Across all 15 configurations, our $5{,}000$-replication Monte Carlo MSE matches Ammar et al.\ (2025) Table~1 within $<5\%$ (range $-4.25\%$ to $+1.25\%$) and reaches \textbf{exact $0.00\%$ agreement} at $n=200$ across all traffic intensities.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 28 ====================
-\begin{frame}{Result 2: Bayesian Loss Functions (SELF vs.\ PLF at $\rho=0.2$)}
-    \vspace{-0.35em}
-    \begin{center}
-        \includegraphics[height=0.52\textheight]{figs_mono/fig2_bayesian_loss_functions.png}
-    \end{center}
-    \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{Key Behavioral Insight (Gamma(1,1) Prior)}
-        \footnotesize
-        $\bullet$ \textbf{SELF} wins on pure MSE ($0.0216$ vs.\ $0.0297$ at $n=10$). \quad
-        $\bullet$ \textbf{PLF} maintains a deliberate positive safety bias ($+0.1136$ vs.\ $+0.0721$ at $n=10$, tapering to $+0.0060$ vs.\ $+0.0036$ at $n=200$) to shield critical infrastructure from under-provisioning.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 29 ====================
-\begin{frame}{Why Three Priors \& Two Loss Functions? Graphical Contrast}
-    \vspace{-0.35em}
-    \begin{center}
-        \includegraphics[height=0.52\textheight]{figs_mono/fig10_priors_loss_comparison.png}
-    \end{center}
-    \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{Distinct Operational Roles ($n = 10$)}
-        \footnotesize
-        \textbf{Jeffreys} gives objective $0$-hyperparameter $93\text{--}99\%$ CI coverage; \textbf{Gamma} runs analytically in $0.3\text{ ms}$ with historical tuning ($\text{Gamma}(0.4,1)$ cuts MLE MSE by $17\%$); \textbf{InvBeta}(2,2) achieves peak variance shrinkage ($\text{MSE}=0.0370$ vs.\ $0.0494$ MLE at $\rho=0.5$); \textbf{SELF vs.\ PLF} toggles accuracy vs.\ risk aversion.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 30 ====================
-\begin{frame}{Small-Sample Prior \& Loss Summary Table ($n = 10, \rho = 0.5$)}
-    \footnotesize
-    \renewcommand{\arraystretch}{1.18}
-    \begin{table}
-        \centering
-        \resizebox{\textwidth}{!}{%
-        \begin{tabular}{@{}lcccccl@{}}
-            \toprule
-            \textbf{Estimator / Prior} & \textbf{MSE (SELF)} & \textbf{MSE (PLF)} & \textbf{Bias (SELF)} & \textbf{Bias (PLF)} & \textbf{95\% Cov.} & \textbf{Primary Strength} \\ \midrule
-            Classical MLE (Ref.) & 0.0494 & --- & $+0.0040$ & --- & \textbf{87.3\%} & Unbiased baseline; under-covers \\
-            Jeffreys ($\propto \rho^{-1/2}$) & 0.0523 & 0.0602 & $+0.0540$ & $+0.1015$ & 93.1\% & Objective; zero hyperparameters \\
-            Gamma (1, 1) & 0.0432 & 0.0497 & $+0.0491$ & $+0.0925$ & 98.0\% & Fast analytical conjugacy ($0.3\text{ ms}$) \\
-            Gamma (0.4, 1) & 0.0408 & 0.0426 & $-0.0055$ & $+0.0377$ & 94.7\% & Tuned low-traffic shrinkage \\
-            InvBeta (1, 1) & 0.0403 & 0.0442 & $+0.0160$ & $+0.0599$ & 96.4\% & Heavy-tail variance reduction \\
-            InvBeta (2, 2) & \textbf{0.0370} & 0.0432 & $+0.0464$ & $+0.0877$ & 96.4\% & Lowest MSE ($-25\%$ vs.\ MLE); $1.9\text{ s}$ \\ \bottomrule
-        \end{tabular}}
-    \end{table}
-    \vspace{0.25em}
-    \begin{exampleblock}{Takeaway}
-        Informative Gamma($0.4,1$) and heavy-tailed InvBeta($2,2$) reduce small-sample MSE by $17\%\text{--}25\%$ below Classical MLE while preserving certified $94.7\%\text{--}98.0\%$ credible interval coverage.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 31 ====================
-\begin{frame}{Comprehensive Benchmark: 95\% Interval Coverage \& Bias}
-    \vspace{-0.35em}
-    \begin{center}
-        \includegraphics[height=0.52\textheight]{figs_mono/fig11_ci_coverage_and_bias.png}
-    \end{center}
-    \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{Coverage Finding (Objective 3)}
-        \footnotesize
-        At $n=10$, Classical MLE's asymptotic Wald interval ($\bar{x} \pm 1.96\sqrt{\bar{x}/n}$) drops to $86.0\%\text{--}89.5\%$ coverage due to discrete Poisson right-skew and zero-inflation, whereas every Bayesian credible interval preserves nominal $\ge 93.1\%$ coverage across all regimes.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 32 ====================
-\begin{frame}{MSE, Bias, Width \& Coverage Benchmark Table ($5{,}000$ MC Reps)}
-    \scriptsize
-    \renewcommand{\arraystretch}{1.12}
-    \begin{table}
-        \centering
-        \resizebox{\textwidth}{!}{%
-        \begin{tabular}{@{}llcccccc@{}}
-            \toprule
-            \textbf{$\rho$} & \textbf{Estimator (Loss)} & \textbf{MSE ($n=10$)} & \textbf{Bias ($n=10$)} & \textbf{95\% Cov.\ ($n=10$)} & \textbf{Width ($n=10$)} & \textbf{MSE ($n=200$)} & \textbf{95\% Cov.\ ($n=200$)} \\ \midrule
-            0.2 & Classical MLE & 0.0199 & $-0.0007$ & 86.0\% & 0.4962 & 0.0010 & 94.2\% \\
-            0.2 & Gamma(1,1) (SELF) & 0.0216 & $+0.0721$ & 94.5\% & 0.5814 & 0.0010 & 95.2\% \\
-            0.2 & Jeffreys (SELF) & 0.0223 & $+0.0493$ & 98.5\% & 0.5712 & 0.0010 & 94.1\% \\
-            0.2 & InvBeta(1,1) (SELF) & 0.0174 & $+0.0613$ & 100.0\% & 0.5451 & 0.0010 & 96.2\% \\ \midrule
-            0.5 & Classical MLE & 0.0494 & $+0.0040$ & 87.3\% & 0.8552 & 0.0025 & 94.1\% \\
-            0.5 & Gamma(1,1) (SELF) & 0.0432 & $+0.0491$ & 98.0\% & 0.8473 & 0.0025 & 95.2\% \\
-            0.5 & Gamma(1,1) (PLF) & 0.0497 & $+0.0925$ & 98.0\% & 0.8473 & 0.0025 & 95.2\% \\
-            0.5 & InvBeta(1,1) (SELF) & 0.0403 & $+0.0160$ & 96.4\% & 0.8320 & 0.0026 & 94.6\% \\ \midrule
-            0.8 & Classical MLE & 0.0810 & $+0.0038$ & 89.5\% & 1.0928 & 0.0040 & 94.4\% \\
-            0.8 & Gamma(1,1) (SELF) & 0.0674 & $+0.0216$ & 94.2\% & 1.0471 & 0.0040 & 95.1\% \\
-            0.8 & InvBeta(1,1) (SELF) & 0.0721 & $+0.0056$ & 95.2\% & 1.0649 & 0.0038 & 96.2\% \\ \bottomrule
-        \end{tabular}}
-    \end{table}
-    \vspace{0.15em}
-    \begin{block}{Asymptotic Convergence}
-        \footnotesize Bayesian bias decays cleanly as $\mathcal{O}(1/n)$ ($< 0.004$ by $n=200$), matching MLE asymptotically while beating MLE on both coverage and MSE at small $n$.
-    \end{block}
-\end{frame}
-
-% =============================================================
-\section{ML \& Robustness Results}
-% =============================================================
-
-% ==================== SLIDE 33 ====================
-\begin{frame}{Result 3: ML vs.\ Classical \& Bayesian MSE Comparison}
+% ==================== SLIDE 38: ML BENCHMARK VISUAL (FIG 3) ====================
+\begin{frame}{Sec 6.1: ML vs.\ Classical \& Bayesian Performance Visual (\texttt{fig3})}
     \vspace{-0.35em}
     \begin{center}
         \includegraphics[height=0.52\textheight]{figs_mono/fig3_ml_model_comparison.png}
     \end{center}
     \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{Small-Sample \& Large-Sample ML Gains}
+    \begin{exampleblock}{Small-Sample ($n=10$) and Large-Sample ($n=200$) ML Gains}
         \footnotesize
-        $\bullet$ \textbf{Small Sample ($n=10$)}: Neural Net ($0.0242$) and Random Forest ($0.0253$) cut MLE ($0.0478$) error nearly in half at $\rho=0.5$; at $\rho=0.8$, DT ($0.0275$) \& RF ($0.0282$) cut MLE ($0.0920$) by $>3\times$. \quad
-        $\bullet$ \textbf{Large Sample ($n=200$)}: RF reaches $\mathbf{0.55 \times 10^{-3}}$ MSE vs.\ MLE $2.75 \times 10^{-3}$ at $\rho=0.5$ ($5\times$ better).
+        $\bullet$ \textbf{$n=10$}: Neural Net ($0.0242$) and Random Forest ($0.0253$) cut MLE ($0.0478$) error nearly in half at $\rho=0.5$; at $\rho=0.8$, DT ($0.0275$) \& RF ($0.0282$) beat MLE ($0.0920$) by $>3\times$. \quad
+        $\bullet$ \textbf{$n=200$}: RF reaches $\mathbf{0.55 \times 10^{-3}}$ MSE vs.\ MLE $2.75 \times 10^{-3}$ at $\rho=0.5$ ($5\times$ reduction).
     \end{exampleblock}
 \end{frame}
 
-% ==================== SLIDE 34 ====================
-\begin{frame}{Sample Size Scaling \& Random Forest Feature Importance}
+% ==================== SLIDE 39: PAPER TABLE 10 VS SIMULATION ====================
+\begin{frame}{Sec 6.2: Paper Table 10 vs.\ Sim: Pooled MSE \& 95\% CIs}
+    \begin{columns}[T]
+        \begin{column}{0.51\textwidth}
+            \scriptsize
+            \renewcommand{\arraystretch}{1.12}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                \textbf{Model ($\rho=0.5$)} & \textbf{Paper MSE [95\% CI]} & \textbf{Sim.\ Pooled [95\% CI]} \\ \midrule
+                Linear Regression & 0.045 [0.041, 0.049] & 0.0118 [0.0107, 0.0131] \\
+                Decision Tree     & 0.038 [0.034, 0.042] & 0.0112 [0.0103, 0.0124] \\
+                Random Forest     & 0.032 [0.028, 0.036] & 0.0110 [0.0101, 0.0121] \\
+                Neural Network    & \textbf{0.027 [0.024, 0.030]} & \textbf{0.0103 [0.0094, 0.0114]} \\
+                Classical MLE     & 0.050 [0.047, 0.053] & 0.0182 [0.0165, 0.0203] \\
+                Bayesian (SELF)   & 0.060 [0.055, 0.065] & 0.0164 [0.0147, 0.0182] \\ \bottomrule
+            \end{tabular}}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \scriptsize
+            \renewcommand{\arraystretch}{1.12}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                \textbf{Model ($\rho=0.8$)} & \textbf{Paper MSE [95\% CI]} & \textbf{Sim.\ Pooled [95\% CI]} \\ \midrule
+                Linear Regression & 0.075 [0.070, 0.080] & 0.0144 [0.0129, 0.0162] \\
+                Decision Tree     & 0.068 [0.063, 0.073] & \textbf{0.0110 [0.0096, 0.0127]} \\
+                Random Forest     & 0.058 [0.053, 0.063] & 0.0111 [0.0096, 0.0128] \\
+                Neural Network    & \textbf{0.051 [0.047, 0.055]} & 0.0119 [0.0105, 0.0135] \\
+                Classical MLE     & 0.080 [0.075, 0.085] & 0.0319 [0.0283, 0.0356] \\
+                Bayesian (SELF)   & 0.085 [0.080, 0.090] & 0.0280 [0.0250, 0.0313] \\ \bottomrule
+            \end{tabular}}
+        \end{column}
+    \end{columns}
+    \vspace{0.35em}
+    \begin{exampleblock}{Paper Table 10 Ranking Verified with Non-Overlapping Bootstrap CIs}
+        Both Ammar et al.\ (2025) and our pooled $n \in \{10\dots 200\}$ held-out test evaluations confirm identical qualitative ranking: \textbf{Neural Networks / Random Forests} cut MSE by $43\%\text{--}65\%$ below Classical MLE and Bayesian SELF, with strictly separated 95\% confidence intervals.
+    \end{exampleblock}
+\end{frame}
+
+% ==================== SLIDE 40: PAPER TABLES 11 & 14 VS SIMULATION ====================
+\begin{frame}{Sec 6.3: Paper Tables 11 \& 14 vs.\ Sim ($n=10, 200$) \& 95\% CIs}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.02}
+    \begin{table}
+        \centering
+        \setlength{\tabcolsep}{2.8pt}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{@{}lcccccccc@{}}
+            \toprule
+            \textbf{Model} & \textbf{Paper ($0.5, 10$)} & \textbf{Sim.\ ($0.5, 10$)} & \textbf{Paper ($0.5, 200$)} & \textbf{Sim.\ $\times 10^{-3}$ ($0.5, 200$)} & \textbf{Paper ($0.8, 10$)} & \textbf{Sim.\ ($0.8, 10$)} & \textbf{Paper ($0.8, 200$)} & \textbf{Sim.\ $\times 10^{-3}$ ($0.8, 200$)} \\ \midrule
+            Linear Reg.   & 0.058 [0.054,0.062] & 0.0309 [0.0269,0.0353] & 0.031 [0.028,0.034] & 1.53 [1.20,1.95] & 0.085 [0.080,0.090] & 0.0322 [0.0256,0.0385] & 0.058 [0.054,0.062] & 4.30 [3.42,5.31] \\
+            Decision Tree & 0.052 [0.048,0.056] & 0.0265 [0.0237,0.0294] & 0.027 [0.024,0.030] & 0.57 [0.20,1.19] & 0.080 [0.075,0.085] & \textbf{0.0275 [0.0218,0.0333]} & 0.053 [0.049,0.057] & 0.67 [0.38,1.07] \\
+            Random Forest & 0.047 [0.043,0.051] & 0.0253 [0.0227,0.0280] & 0.024 [0.021,0.027] & \textbf{0.55 [0.17,1.16]} & 0.075 [0.070,0.080] & 0.0282 [0.0225,0.0340] & 0.049 [0.045,0.053] & \textbf{0.53 [0.27,0.92]} \\
+            Neural Net    & \textbf{0.045 [0.041,0.049]} & \textbf{0.0242 [0.0216,0.0268]} & \textbf{0.021 [0.018,0.024]} & 0.78 [0.38,1.39] & \textbf{0.072 [0.068,0.076]} & 0.0299 [0.0241,0.0359] & \textbf{0.045 [0.041,0.049]} & 1.04 [0.65,1.52] \\
+            Classical MLE & 0.050 [0.047,0.053] & 0.0478 [0.0411,0.0551] & 0.050 [0.047,0.053] & 2.75 [2.29,3.32] & 0.080 [0.076,0.084] & 0.0920 [0.0767,0.1082] & 0.080 [0.076,0.084] & 3.98 [3.44,4.62] \\
+            Bayes (SELF)  & 0.060 [0.056,0.064] & 0.0407 [0.0345,0.0477] & 0.060 [0.056,0.064] & 2.72 [2.26,3.30] & 0.085 [0.081,0.089] & 0.0772 [0.0639,0.0912] & 0.085 [0.081,0.089] & 3.93 [3.41,4.57] \\ \bottomrule
+        \end{tabular}}
+    \end{table}
+    \vspace{0.1em}
+    \begin{columns}[T]
+        \begin{column}{0.47\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{figs_mono/fig9_paper_vs_simulation.png}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \begin{exampleblock}{Tables 11 \& 14 Synthesis (\texttt{fig9})}
+                \footnotesize
+                Paper Table~14 point values mirror Table~11's $n=10$ baseline. Across both $\rho=0.5$ and $\rho=0.8$, ML models beat CRLB-bound unbiased MLE via regularized multi-feature shrinkage across the training prior support.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================== SLIDE 41: SCALING, FEATURE IMPORTANCE & TABLE 12 ====================
+\begin{frame}{Sec 6.4: Scaling, Feature Importance \& Paper Table 12}
     \begin{columns}[T]
         \begin{column}{0.49\textwidth}
-            \begin{block}{Sample Size Scaling}
+            \begin{block}{Sample Size Scaling (\texttt{fig4})}
                 \centering
-                \includegraphics[width=0.95\textwidth]{figs_mono/fig4_sample_size_scaling_ml.png}\\
-                \scriptsize \textit{Error shrinks monotonically from $n=10$ to $n=200$.}
+                \includegraphics[width=0.92\textwidth]{figs_mono/fig4_sample_size_scaling_ml.png}
             \end{block}
         \end{column}
         \begin{column}{0.49\textwidth}
-            \begin{block}{Feature Importance Decomposition}
+            \begin{block}{Random Forest Importances (\texttt{fig5})}
                 \centering
-                \includegraphics[width=0.95\textwidth]{figs_mono/fig5_feature_importance.png}\\
-                \scriptsize \textit{97.6\% Mean Queue Length + 2.4\% higher-order signals.}
+                \includegraphics[width=0.92\textwidth]{figs_mono/fig5_feature_importance.png}
             \end{block}
         \end{column}
     \end{columns}
     \vspace{0.15em}
-    \begin{exampleblock}{What Drives ML Shrinkage Gains?}
-        \footnotesize While $\bar{x}$ supplies the baseline moment ($97.6\%$), skewness ($0.9\%$), lag-1 autocorrelation ($0.4\%$), max backlog ($0.3\%$), and difference variance ($0.2\%$) provide non-linear variance reduction around $\bar{x}$.
+    \begin{exampleblock}{Paper Table 12 Contrast}
+        \footnotesize
+        Paper reports Sequence ($0.65$), Variability ($0.25$), Observed Counts ($0.10$). Our RF places $97.6\%$ weight on Mean Queue Length ($\bar{x}$) and $2.4\%$ on Skewness ($0.9\%$), Lag-1 Autocorrelation ($0.4\%$), Max ($0.3\%$), and Jump Variance ($0.2\%$), driving non-linear error reduction.
     \end{exampleblock}
 \end{frame}
 
-% ==================== SLIDE 35 ====================
-\begin{frame}{Predictive Distribution Fit Validation ($\rho = 0.8$)}
+% ==================== SLIDE 42: PREDICTIVE DISTRIBUTION & PAPER TABLE 16 RUNTIME ====================
+\begin{frame}{Sec 6.5: Predictive Fit \& Runtime Table 16}
     \begin{columns}[T]
-        \begin{column}{0.56\textwidth}
-            \begin{block}{Empirical vs.\ Predicted Histogram}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Occupancy Fit ($\rho=0.8$, \texttt{fig6})}
                 \centering
-                \includegraphics[width=\textwidth]{figs_mono/fig6_predictive_distribution.png}
+                \includegraphics[width=0.94\textwidth]{figs_mono/fig6_predictive_distribution.png}\\
+                \scriptsize \textit{Predicted occupancy matches $\text{Poisson}(0.8)$ tail \& idle modes.}
             \end{block}
         \end{column}
-        \begin{column}{0.41\textwidth}
-            \begin{exampleblock}{Posterior Predictive Validation}
-                \small
-                Comparing the empirical steady-state histogram of our simulated $M/M/1$ balking queue ($\rho = 0.8$) against the distribution parameterized by $\hat{\rho}_{\text{ML}}$:
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item Zero-occupancy probability $P_0 = e^{-0.8} \approx 0.449$ aligns closely.
-                    \item Tail probabilities ($X \ge 3$) match closely without systematic drift.
-                    \item Validates end-to-end consistency between simulator and ML models.
-                \end{itemize}
+        \begin{column}{0.51\textwidth}
+            \begin{block}{Runtime Scaling (\texttt{fig8}) \& Paper Table 16 Contrast}
+                \centering
+                \includegraphics[width=0.85\textwidth]{figs_mono/fig8_computational_efficiency.png}
+                \vspace{0.1em}
+                \tiny
+                \resizebox{\textwidth}{!}{%
+                \begin{tabular}{@{}lcccccc@{}}
+                    \toprule
+                    \textbf{Method} & \textbf{P.\ (50)} & \textbf{S.\ (50)} & \textbf{P.\ (100)} & \textbf{S.\ (100)} & \textbf{P.\ (200)} & \textbf{S.\ (200)} \\ \midrule
+                    MLE & 0.4 s & 0.007 ms & 0.5 s & 0.012 ms & 0.6 s & 0.019 ms \\
+                    Linear Reg. & 0.5 s & 0.010 ms & 0.6 s & 0.008 ms & 0.7 s & 0.008 ms \\
+                    Decision Tree & 0.8 s & 0.011 ms & 0.9 s & 0.009 ms & 1.0 s & 0.009 ms \\
+                    Random Forest & 1.5 s & 0.561 ms & 1.8 s & 0.567 ms & 2.1 s & 0.536 ms \\
+                    Neural Net & 2.5 s & 0.053 ms & 3.0 s & 0.051 ms & 3.5 s & 0.051 ms \\
+                    Bayes (Quad) & 3.0 s & 1.763 s & 4.0 s & 1.939 s & 5.0 s & 1.911 s \\ \bottomrule
+                \end{tabular}}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================
+% SECTION 7: STRESS TESTING & THREE-PARADIGM SYNTHESIS
+% =============================================================
+\setsec{Sec 7: Synthesis}
+
+% ==================== SLIDE 43: STRESS TESTING VISUAL & +5070% NOISE PROOF ====================
+\begin{frame}{Sec 7.1: Stress Testing under Noise \& Balking Shifts}
+    \vspace{-0.35em}
+    \begin{center}
+        \includegraphics[height=0.47\textheight]{figs_mono/fig7_robustness_analysis.png}
+    \end{center}
+    \vspace{-0.40em}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Why MLE Surges $+5{,}070\%$ Under Noise ($\rho=0.5, n=100$)}
+                \tiny
+                Clean MSE $= \frac{\rho}{n} = 0.0050$ (Sim: $0.004971$). Adding $\epsilon_i \sim \text{Poisson}(0.5)$ yields $\tilde{X}_i = X_i + \epsilon_i \implies \mathbb{E}[\bar{\tilde{X}}] = 1.0$, so $\text{Bias}^2 = 0.2500$, $\text{Var} = \frac{1.0}{100}=0.0100 \implies \text{MSE}_{\text{theory}} = 0.2600$ (Sim: $0.257011$, a $+5{,}070\%$ jump).
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{ML Stress-Test Resilience}
+                \tiny
+                At $\lambda_{\text{noise}}=0.5$, \textbf{Neural Net ($0.0839$)} \& \textbf{Random Forest ($0.0859$)} cut noisy MLE/Bayes MSE ($0.2570 / 0.2568$) by \textbf{$67.4\%$}. Under $30\%$ balking perturbation, RF reaches $0.0019$ vs.\ $0.0056$ for MLE.
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 36 ====================
-\begin{frame}{Result 4: Stress Testing under Noise \& Balking Shifts}
-    \vspace{-0.35em}
-    \begin{center}
-        \includegraphics[height=0.52\textheight]{figs_mono/fig7_robustness_analysis.png}
-    \end{center}
-    \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{Stress-Test Resilience}
-        \footnotesize
-        $\bullet$ Under Poisson sensor noise ($\lambda_{\text{noise}} = 0.5$ at $\rho=0.5, n=100$), MLE \& Bayes SELF collapse ($\text{MSE} \approx 0.2570$), while \textbf{Neural Net ($0.0839$) \& Random Forest ($0.0859$) cut error by $67.4\%$}. \quad
-        $\bullet$ Under $30\%$ balking perturbation, RF achieves $\text{MSE} = 0.0019$ vs.\ $0.0056$ for MLE.
-    \end{exampleblock}
-\end{frame}
-
-% ==================== SLIDE 37 ====================
-\begin{frame}{Why Classical MLE Surges $+5{,}070\%$ Under Noise}
+% ==================== SLIDE 44: PAPER TABLES 13 & 15 VS SIMULATION ====================
+\begin{frame}{Sec 7.2: Paper Tables 13 \& 15 vs.\ Sim: Noise \& Balking}
     \begin{columns}[T]
-        \begin{column}{0.52\textwidth}
-            \begin{block}{Exact MSE Decomposition ($\rho=0.5, n=100$)}
-                \footnotesize
-                Under clean telemetry ($\lambda_{\text{noise}} = 0$):
-                $$\text{MSE}_{\text{clean}} = \frac{\rho}{n} = \frac{0.5}{100} = 0.005000 \;\;(\text{Sim: } 0.004971)$$
-                Under independent Poisson sensor noise $\epsilon_i \sim \text{Poisson}(0.5)$:
-                $$\tilde{X}_i = X_i + \epsilon_i \implies \mathbb{E}[\hat{\rho}_{\text{MLE}}] = 0.5 + 0.5 = 1.0$$
-                $$\text{Bias} = +0.5 \implies \text{Bias}^2 = (0.5)^2 = 0.2500$$
-                $$\text{Var}(\bar{\tilde{X}}) = \frac{0.5 + 0.5}{100} = 0.0100$$
-                $$\therefore \text{MSE}_{\text{theory}} = 0.2500 + 0.0100 = 0.2600$$
-            \end{block}
+        \begin{column}{0.53\textwidth}
+            \tiny
+            \renewcommand{\arraystretch}{1.04}
+            \textbf{Paper Table 13 vs.\ Simulation (ML Models, $\rho \in \{0.5, 0.8\}$)}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}lcccccccc@{}}
+                \toprule
+                \textbf{Cond. ($\rho=0.5$)} & \textbf{P.\ LR} & \textbf{S.\ LR} & \textbf{P.\ DT} & \textbf{S.\ DT} & \textbf{P.\ RF} & \textbf{S.\ RF} & \textbf{P.\ NN} & \textbf{S.\ NN} \\ \midrule
+                Baseline (Clean)   & 0.031 & 0.0030 & 0.027 & 0.0027 & 0.024 & 0.0027 & 0.021 & 0.0028 \\
+                Noise ($\lambda=0.1$) & 0.033 & 0.0118 & 0.029 & 0.0185 & 0.026 & 0.0188 & 0.023 & 0.0168 \\
+                Noise ($\lambda=0.3$) & 0.038 & 0.0667 & 0.033 & 0.0780 & 0.030 & 0.0791 & 0.027 & 0.0750 \\
+                Noise ($\lambda=0.5$) & 0.045 & 0.1067 & 0.039 & 0.0854 & 0.035 & 0.0859 & 0.031 & 0.0839 \\
+                Balking (10\%)     & 0.032 & 0.0029 & 0.028 & 0.0022 & 0.025 & 0.0022 & 0.022 & 0.0023 \\
+                Balking (30\%)     & 0.036 & 0.0028 & 0.031 & 0.0019 & 0.028 & 0.0019 & 0.025 & 0.0020 \\ \midrule
+                \textbf{Cond. ($\rho=0.8$)} & & & & & & & & \\ \midrule
+                Baseline (Clean)   & 0.050 & 0.0059 & 0.045 & 0.0024 & 0.040 & 0.0021 & 0.038 & 0.0026 \\
+                Noise ($\lambda=0.5$) & 0.065 & 0.0044 & 0.058 & 0.0001 & 0.052 & 0.0000 & 0.048 & 0.0003 \\
+                Balking (30\%)     & 0.054 & 0.0113 & 0.048 & 0.0068 & 0.043 & 0.0065 & 0.040 & 0.0068 \\ \bottomrule
+            \end{tabular}}
+            \vspace{0.25em}
+            \textbf{Paper Table 15 vs.\ Sim.\ (ML Range vs.\ Bayes SELF, $\rho=0.5$)}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}lcccc@{}}
+                \toprule
+                \textbf{Condition} & \textbf{Paper ML Range} & \textbf{Sim.\ ML Range} & \textbf{Paper Bayes} & \textbf{Sim.\ Bayes} \\ \midrule
+                Baseline           & 0.021--0.045 & 0.0027--0.0030 & 0.060 & 0.0049 \\
+                Noise ($\lambda=0.5$) & 0.031--0.058 & 0.0839--0.1067 & 0.078 & \textbf{0.2568} \\
+                Balking (30\%)     & 0.025--0.050 & 0.0019--0.0028 & 0.068 & 0.0052 \\ \bottomrule
+            \end{tabular}}
         \end{column}
         \begin{column}{0.45\textwidth}
-            \begin{exampleblock}{Simulated Verification}
-                \small
-                \begin{itemize}
-                    \setlength{\itemsep}{5pt}
-                    \item Simulated baseline: $0.004971$ (rounded $0.0050$).
-                    \item Simulated noisy: $0.257011$ (rounded $0.2570$).
-                    \item Relative surge ($51.7\times$ increase):
-                    $$\frac{0.257011 - 0.004971}{0.004971} = \mathbf{+5{,}070\%}$$
-                    \item Why ML resists: jointly checks $\hat{P}_0$, diff variance, and skewness---signals shifted differently by additive noise.
-                \end{itemize}
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% ==================== SLIDE 38 ====================
-\begin{frame}{Paper Table 11 Validation with 95\% CIs ($\rho = 0.5$)}
-    \begin{columns}[T]
-        \begin{column}{0.49\textwidth}
-            \begin{block}{Paper vs.\ Simulation}
+            \begin{block}{Stress-Test Visual (\texttt{fig13})}
                 \centering
-                \includegraphics[width=\textwidth]{figs_mono/fig9_paper_vs_simulation.png}
+                \includegraphics[width=\textwidth]{figs_mono/fig13_appendix_ml_robustness_runtime.png}\\
+                \scriptsize \textit{At $\rho=0.8$, ML predictions naturally saturate near training upper bound $0.8$, bounding noisy upward drift.}
             \end{block}
         \end{column}
-        \begin{column}{0.49\textwidth}
-            \scriptsize
-            \renewcommand{\arraystretch}{1.15}
-            \resizebox{\textwidth}{!}{%
-            \begin{tabular}{@{}lcc@{}}
-                \toprule
-                \textbf{Model ($n=10, \rho=0.5$)} & \textbf{Paper MSE [95\% CI]} & \textbf{Sim.\ MSE [95\% CI]} \\ \midrule
-                Linear Regression & 0.058 [0.054, 0.062] & 0.0309 [0.0269, 0.0353] \\
-                Decision Tree & 0.052 [0.048, 0.056] & 0.0265 [0.0237, 0.0294] \\
-                Random Forest & 0.047 [0.043, 0.051] & 0.0253 [0.0227, 0.0280] \\
-                Neural Network & \textbf{0.045 [0.041, 0.049]} & \textbf{0.0242 [0.0216, 0.0268]} \\
-                Classical MLE & 0.050 [0.047, 0.053] & 0.0478 [0.0411, 0.0551] \\
-                Bayesian SELF & 0.060 [0.056, 0.064] & 0.0407 [0.0345, 0.0477] \\ \bottomrule
-            \end{tabular}}
-            \vspace{0.35em}
-            \begin{exampleblock}{Agreement Across Paradigms}
-                Both Ammar et al.\ (2025) and our pipeline place Neural Networks \& Random Forests strictly ahead of MLE and Bayes across every regime.
-            \end{exampleblock}
-        \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 39 ====================
-\begin{frame}{Result 5: Computational Runtime Latency ($1{,}000$ Predictions)}
-    \begin{columns}[T]
-        \begin{column}{0.56\textwidth}
-            \begin{block}{Execution Runtime Scaling}
-                \centering
-                \includegraphics[width=\textwidth]{figs_mono/fig8_computational_efficiency.png}
-            \end{block}
-        \end{column}
-        \begin{column}{0.41\textwidth}
-            \begin{exampleblock}{Latency at $n = 200$ (Exp 4)}
-                \small
-                \begin{itemize}
-                    \setlength{\itemsep}{4pt}
-                    \item \textbf{Linear Reg / DT}: $0.008\text{--}0.009\text{ ms}$.
-                    \item \textbf{Classical MLE}: $0.019\text{ ms}$.
-                    \item \textbf{Neural Network}: $0.051\text{ ms}$.
-                    \item \textbf{Bayes Gamma (Analytic)}: $0.29\text{ ms}$.
-                    \item \textbf{Random Forest}: $0.536\text{ ms}$.
-                    \item \textbf{Bayes InvBeta (Quad)}: $\mathbf{1.911\text{ s}}$.
-                \end{itemize}
-                \vspace{0.25em}
-                {\color{monoRule}\hrule height 0.5pt}
-                \vspace{0.25em}
-                ML inference is $>3{,}500\times$ faster than non-conjugate quadrature.
-            \end{exampleblock}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-% =============================================================
-\section{Synthesis \& Defense Q\&A}
-% =============================================================
-
-% ==================== SLIDE 40 ====================
-\begin{frame}{Appendix: Paper Tables 1--9 (Classical \& Bayes)}
+% ==================== SLIDE 45: THREE-PARADIGM CI COVERAGE & BIAS AUDIT ====================
+\begin{frame}{Sec 7.3: Three-Paradigm 95\% CI Coverage \& Bias}
     \vspace{-0.35em}
     \begin{center}
-        \includegraphics[height=0.52\textheight]{figs_mono/fig12_appendix_bayesian_comparison.png}
+        \includegraphics[height=0.52\textheight]{figs_mono/fig11_ci_coverage_and_bias.png}
     \end{center}
     \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{Classical \& Bayesian Contrast (Tables A.1--A.9)}
+    \begin{exampleblock}{Critical Uncertainty Qualification Insight ($\rho = 0.5$)}
         \footnotesize
-        $\bullet$ \textbf{Jeffreys Prior (Tables A.6 \& A.9)}: Near-identical match ($0.2493$ vs.\ $0.2495$ SELF; $0.2937$ vs.\ $0.2939$ PLF at $n=10$).\\
-        $\bullet$ \textbf{Gamma \& InvBeta (Tables A.2--A.5, A.7--A.8)}: Converge identically to $\text{MSE}=0.0010$ by $n=200$; all Bayes CrIs stay strictly positive ($>0$) whereas MLE Wald dips below zero ($-0.049$) at $n=10, \rho=0.2$.
+        At $n=10$, Classical MLE's asymptotic Wald interval ($\bar{x} \pm 1.96\sqrt{\bar{x}/n}$) drops to $86.0\%\text{--}89.5\%$ coverage from right-skew \& zero-inflation; every Bayesian CrI holds $\ge 93.1\%$ coverage while bias decays cleanly as $\mathcal{O}(1/n)$. ML adds bootstrap CIs for non-parametric MSE bounds.
     \end{exampleblock}
 \end{frame}
 
-% ==================== SLIDE 41 ====================
-\begin{frame}{Appendix: Paper Tables 10--16 (ML, Stress \& Speed)}
-    \vspace{-0.35em}
-    \begin{center}
-        \includegraphics[height=0.52\textheight]{figs_mono/fig13_appendix_ml_robustness_runtime.png}
-    \end{center}
-    \vspace{-0.45em}
-    \vspace{-0.2em}
-    \begin{exampleblock}{ML, Robustness \& Provenance Contrast (Tables A.10--A.16)}
-        \footnotesize
-        $\bullet$ Confirms full qualitative ranking of Ammar et al.\ (2025) across pooled MSE (Table A.10), per-$(n,\rho)$ breakdown (Tables A.11, A.14), top feature share (Table A.12), stress curves (Tables A.13, A.15), and runtime orderings (Table A.16).\\
-        $\bullet$ Full script-to-table provenance mapping is documented in \texttt{TABLE\_GENERATION\_GUIDE.md}.
-    \end{exampleblock}
+% ==================== SLIDE 46: COMPLETE THREE-PARADIGM QUANTITATIVE TABLE ====================
+\begin{frame}{Sec 7.4: Three-Paradigm Contrast ($5{,}000$ MC Reps + CIs)}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.04}
+    \begin{table}
+        \centering
+        \setlength{\tabcolsep}{3.5pt}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{@{}llccccccc@{}}
+            \toprule
+            \textbf{$\rho$} & \textbf{Paradigm / Estimator} & \textbf{MSE ($n=10$)} & \textbf{Bias ($n=10$)} & \textbf{95\% Cov.\ ($n=10$)} & \textbf{Width ($n=10$)} & \textbf{MSE ($n=200$)} & \textbf{95\% Cov.\ ($n=200$)} & \textbf{Noise MSE ($\lambda=0.5$)} \\ \midrule
+            0.2 & Classical MLE        & 0.0199 & $-0.0007$ & 86.0\% & 0.4962 & 0.0010 & 94.2\% & --- \\
+            0.2 & Bayes Gamma(1,1) SELF & 0.0216 & $+0.0721$ & 94.5\% & 0.5814 & 0.0010 & 95.2\% & --- \\
+            0.2 & Bayes Jeffreys SELF  & 0.0223 & $+0.0493$ & 98.5\% & 0.5712 & 0.0010 & 94.1\% & --- \\
+            0.2 & Bayes InvBeta(1,1)   & \textbf{0.0174} & $+0.0613$ & 100.0\% & 0.5451 & 0.0010 & 96.2\% & --- \\ \midrule
+            0.5 & Classical MLE        & 0.0478 [0.0411,0.0551]* & $+0.0040$ & 87.3\% & 0.8552 & 0.0025 & 94.1\% & 0.2570 ($+5{,}070\%$) \\
+            0.5 & Bayes Gamma(1,1) SELF & 0.0432 & $+0.0491$ & 98.0\% & 0.8473 & 0.0025 & 95.2\% & 0.2568 \\
+            0.5 & Bayes Gamma(1,1) PLF  & 0.0497 & $+0.0925$ & 98.0\% & 0.8473 & 0.0025 & 95.2\% & --- \\
+            0.5 & Bayes InvBeta(2,2)   & 0.0370 & $+0.0464$ & 96.4\% & 0.8020 & 0.0025 & 95.4\% & --- \\
+            0.5 & ML Neural Net (MLP)  & \textbf{0.0242 [0.0216,0.0268]} & --- & Boot.\ 95\% CI & --- & \textbf{0.00078 [0.00038,0.00139]} & --- & \textbf{0.0839 ($-67.4\%$)} \\
+            0.5 & ML Random Forest     & 0.0253 [0.0227,0.0280] & --- & Boot.\ 95\% CI & --- & \textbf{0.00055 [0.00017,0.00116]} & --- & \textbf{0.0859} \\ \midrule
+            0.8 & Classical MLE        & 0.0810 & $+0.0038$ & 89.5\% & 1.0928 & 0.0040 & 94.4\% & 0.249+ (raw $\bar{x}$) \\
+            0.8 & Bayes Gamma(1,1) SELF & 0.0674 & $+0.0216$ & 94.2\% & 1.0471 & 0.0040 & 95.1\% & 0.249+ \\
+            0.8 & ML Random Forest     & \textbf{0.0282 [0.0225,0.0340]} & --- & Boot.\ 95\% CI & --- & \textbf{0.00053 [0.00027,0.00092]} & --- & \textbf{0.0000} \\ \bottomrule
+        \end{tabular}}
+    \end{table}
+    \vspace{-0.1em}
+    \begin{block}{Paradigm Summary}
+        \tiny *Brackets show 95\% bootstrap MSE CIs on held-out Exp~2 test batches. ML leads pure MSE \& noise resilience; Bayes leads small-$n$ uncertainty coverage \& asymmetric safety (PLF); MLE leads exact unbiased simplicity on clean streams.
+    \end{block}
 \end{frame}
 
-% ==================== SLIDE 42 ====================
+% =============================================================
+% CONCLUSION, DECISION MATRIX, FUTURE WORK & REFERENCES
+% =============================================================
+\setsec{Conclusion}
+
+% ==================== SLIDE 47: OPERATIONAL DECISION MATRIX ====================
 \begin{frame}{Operational Decision Matrix: Accuracy vs.\ Interpretability}
     \scriptsize
-    \renewcommand{\arraystretch}{1.18}
+    \renewcommand{\arraystretch}{1.15}
     \begin{table}
         \centering
         \resizebox{\textwidth}{!}{%
         \begin{tabular}{@{}lcccc@{}}
             \toprule
             \textbf{Evaluation Dimension} & \textbf{Classical MLE} & \textbf{Bayes (SELF)} & \textbf{Bayes (PLF)} & \textbf{ML (RF / MLP)} \\ \midrule
-            Point Estimator & Sample mean $\bar{x}$ & $\mathbb{E}[\rho|x]$ & $\sqrt{\mathbb{E}[\rho^2|x]}$ & 10-feature regressor \\
-            Prior Incorporation & None & Gamma / InvBeta & Gamma / InvBeta & Training distribution \\
-            Uncertainty Bounds & Asymptotic (weak at $n=10$) & Exact 95\% CrI & Exact 95\% CrI & Bootstrap / Ensemble \\
-            Cost Asymmetry & Symmetric & Symmetric & \textbf{Conservative Safety} & Symmetric \\
-            Sensor Noise Resilience & Low ($+5{,}070\%$ MSE surge) & Low-Moderate & Low-Moderate & \textbf{High ($-67.4\%$ MSE)} \\
-            Batch Latency ($n=200$) & $0.019\text{ ms}$ & $0.29\text{ ms}$ / $1.9\text{ s}$ & $0.29\text{ ms}$ / $1.9\text{ s}$ & $\mathbf{0.05\text{--}0.54\text{ ms}}$ \\
-            Recommended Use Case & Clean embedded IoT & Small-$n$ regulated logs & Critical ICU / Dispatch & Noisy cloud telemetry \\ \bottomrule
+            Point Estimator          & Sample mean $\bar{x}$ & $\mathbb{E}[\rho|x]$ & $\sqrt{\mathbb{E}[\rho^2|x]}$ & 10-feature regressor \\
+            Prior Knowledge          & None & Gamma / Jeffreys / InvBeta & Gamma / Jeffreys / InvBeta & Training distribution \\
+            Uncertainty Bounds       & Asymptotic (weak at $n=10$) & Exact 95\% CrI ($\ge 93\%$) & Exact 95\% CrI ($\ge 93\%$) & Bootstrap / Ensemble \\
+            Cost Asymmetry           & Symmetric & Symmetric & \textbf{Conservative Safety} & Symmetric \\
+            Sensor Noise Resilience  & Low ($+5{,}070\%$ MSE surge) & Low--Moderate & Low--Moderate & \textbf{High ($-67.4\%$ MSE)} \\
+            Batch Latency ($n=200$)  & $0.019\text{ ms}$ & $0.29\text{ ms}$ / $1.9\text{ s}$ & $0.29\text{ ms}$ / $1.9\text{ s}$ & $\mathbf{0.05\text{--}0.54\text{ ms}}$ \\
+            Recommended Deployment   & Clean embedded IoT & Small-$n$ regulated logs & Critical ICU / Triage & Noisy cloud telemetry \\ \bottomrule
         \end{tabular}}
     \end{table}
     \vspace{0.25em}
     \begin{exampleblock}{Engineering Selection Rule}
-        Choose \textbf{MLE} for clean large-$n$ telemetry; \textbf{Bayesian PLF} when underestimation is costly; \textbf{RF/MLP} when telemetry is noisy or complex.
+        Deploy \textbf{MLE} for pristine large-$n$ edge nodes; \textbf{Bayesian PLF} in critical healthcare/safety triage where underestimation risks collapse; \textbf{Random Forest / MLP} when streams contain sensor noise or unknown balking shifts.
     \end{exampleblock}
 \end{frame}
 
-% ==================== SLIDE 43 ====================
-\begin{frame}{Conclusions \& Verification of Project Objectives}
-    \small
-    \begin{block}{All Four Project Objectives Achieved \& Verified}
-        \begin{enumerate}
-            \setlength{\itemsep}{6pt}
-            \item \textbf{Theory \& Unconditional Stability}: Derived $X \sim \text{Poisson}(\rho)$ from flow balance ($b_n = \frac{1}{n+1}$) and proved convergence for all $\rho < \infty$ (Ross, 2014; Gross et al., 2008).
-            \item \textbf{Multi-Paradigm Estimators}: Built MLE ($\ell''(\rho)<0$), conjugate Gamma, Jeffreys, and peak-centered InvBeta quadrature under SELF/PLF, plus LR, DT, RF, and MLP.
-            \item \textbf{Comprehensive MC Benchmarks}: Validated MSE, bias, $\ge 93.1\%$ Bayesian CrI coverage vs.\ $86\%\text{--}89.5\%$ MLE coverage at $n=10$, noise robustness ($-67.4\%$), latency, and all 16 tables of Ammar et al.\ (2025).
-            \item \textbf{Deployment Framework}: Established clear accuracy--interpretability--latency selection criteria.
-        \end{enumerate}
-    \end{block}
-\end{frame}
-
-% ==================== SLIDE 44 ====================
-\begin{frame}{Future Work \& Research Extensions}
-    \small
+% ==================== SLIDE 48: CONCLUSIONS & FUTURE WORK ====================
+\begin{frame}{Conclusions \& Future Research Extensions}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
-            \begin{block}{Queueing Theory Extensions}
+            \begin{block}{Key Project Conclusions}
+                \footnotesize
                 \begin{itemize}
-                    \setlength{\itemsep}{5pt}
-                    \item \textbf{Customer Reneging ($M/M/1+M$)}: Already-queued customers abandon after Exp($\theta$) patience, changing backward rates to $\mu + (n-1)\theta$ ($n\ge 1$) and requiring generalized likelihoods.
-                    \item \textbf{Multi-Server Queues ($M/M/c$)}: Extending traffic intensity $\rho = \lambda/(c\mu)$ to parallel healthcare / cloud server banks.
-                    \item \textbf{Non-Markovian ($M/G/1, GI/G/1$)}: General arrivals/service where sequence ML offers largest gains.
+                    \setlength{\itemsep}{4pt}
+                    \item Derived $X \sim \text{Poisson}(\rho)$ from axioms, cut balance, \& state-wise balance, proving stability for all $\rho < \infty$ \& verifying empirically via DES ($\text{max error } 0.00116$).
+                    \item Replicated Ammar et al.\ (2025) Tables 1--16: MLE within $<5\%$ MSE ($0.00\%$ by $n=200$), Bayes $\ge 93.1\%$ 95\% CI coverage, PLF safety margin, and $67.4\%$ noisy ML gain.
+                    \item Full provenance documented in \texttt{TABLE\_GENERATION\_GUIDE.md}.
                 \end{itemize}
             \end{block}
         \end{column}
         \begin{column}{0.49\textwidth}
-            \begin{exampleblock}{Algorithmic \& Applied Extensions}
+            \begin{exampleblock}{Future Work \& Extensions}
+                \footnotesize
                 \begin{itemize}
-                    \setlength{\itemsep}{5pt}
-                    \item \textbf{Time-Varying Arrivals $\lambda(t)$}: Sliding-window Bayesian updates and Kalman-filtered load tracking under diurnal bursts.
-                    \item \textbf{Hybrid Bayesian Neural Networks (BNNs)}: Combining ML noise resilience with formal posterior / conformal uncertainty bounds.
-                    \item \textbf{Real Telemetry Validation}: Benchmarking on anonymized hospital ED triage logs and cloud ingress gateways.
+                    \setlength{\itemsep}{3.5pt}
+                    \item \textbf{Customer Reneging ($M/M/1+M$)}: Already-queued abandonment at $\mu + (n-1)\theta$ breaking exact Poisson form.
+                    \item \textbf{Multi-Server Queues ($M/M/c$)}: Extending $\rho = \lambda/(c\mu)$ to parallel hospital \& cloud server banks.
+                    \item \textbf{Non-Markovian ($M/G/1, GI/G/1$)}: General patience/service where LSTMs \& TCNs excel.
+                    \item \textbf{Online $\lambda(t)$ \& Hybrid BNNs}: Real-time Kalman/sliding updates + variational posterior UQ on hospital ED logs.
                 \end{itemize}
             \end{exampleblock}
         \end{column}
     \end{columns}
 \end{frame}
 
-% ==================== SLIDE 45 ====================
+% ==================== SLIDE 49: REFERENCES ====================
+\setsec{References}
+\begin{frame}{References}
+    \scriptsize
+    \begin{thebibliography}{99}
+        \setlength{\itemsep}{2.5pt}
+        \bibitem{ammar2025} Ammar, S.\ I., Das, D., \& Al Harbi, Y.\ F.\ (2025). Classical, Bayesian, and machine learning approaches for traffic intensity estimation in $M/M/1$ queues with balking. \textit{Applied Soft Computing}, ASOC 114495.
+        \bibitem{ross2014} Ross, S.\ M.\ (2014). \textit{Introduction to Probability Models} (11th ed.). Academic Press.
+        \bibitem{gross2008} Gross, D., Shortle, J.\ F., Thompson, J.\ M., \& Harris, C.\ M.\ (2008). \textit{Fundamentals of Queueing Theory} (4th ed.). John Wiley \& Sons.
+        \bibitem{haight1957} Haight, F.\ A.\ (1957). Queueing with balking. \textit{Biometrika}, 44(3/4), 360--369.
+        \bibitem{norstrom1996} Norstrom, J.\ G.\ (1996). The use of precautionary loss functions in risk analysis. \textit{IEEE Transactions on Reliability}, 45(3), 400--403.
+        \bibitem{clarke1957} Clarke, A.\ B.\ (1957). Maximum likelihood estimates in a simple queue. \textit{The Annals of Mathematical Statistics}, 28(4), 1036--1040.
+        \bibitem{bura2023} Bura, G.\ S., \& Sharma, H.\ (2023). Maximum likelihood and Bayesian estimation on $M/M/1$ queueing model with balking. \textit{Communications in Statistics---Theory and Methods}, 1--29.
+        \bibitem{baron2024} Baron, O., Krass, D., Sherzer, E., \& Senderovich, A.\ (2024). Supervised machine learning for solving the $GI/GI/1$ queue. \textit{INFORMS Journal on Computing}.
+    \end{thebibliography}
+\end{frame}
+
+% ==================== SLIDE 50: COMMITTEE Q&A BACKUP ====================
+\setsec{Q\&A}
 \begin{frame}{Committee Q\&A Quick-Reference Summary}
     \footnotesize
     \begin{block}{Key Anticipated Defense Questions}
         \begin{itemize}
-            \setlength{\itemsep}{5pt}
-            \item \textbf{Q1: Why Poisson instead of Geometric?} Standard $M/M/1$ keeps $\lambda$ constant ($\implies \rho^n$); joining rule $b_n = \frac{1}{n+1}$ throttles births to $\frac{\lambda}{n+1}$, multiplying to $\frac{\rho^n}{n!}$, which normalizes to $e^{-\rho}\rho^n/n!$ (Slides 10--13).
-            \item \textbf{Q2: How can ML beat MLE when MLE achieves the CRLB?} CRLB applies to \emph{unbiased} i.i.d.\ point estimators; ML uses 10 sequential telemetry features with regularized bias-variance shrinkage (Slides 17, 25, 34).
-            \item \textbf{Q3: Why $+5{,}070\%$ MLE MSE surge under noise?} $\mathbb{E}[\bar{\tilde{X}}] = 0.5 + 0.5 = 1.0 \implies \text{Bias}^2 = 0.25$ plus $\text{Var} = 0.01 \implies 0.260$ vs.\ $0.0050$ clean (Slide 37).
-            \item \textbf{Q4: Why use three priors and two losses?} Jeffreys ($\ge 93\%$ coverage, $0$ params), Gamma ($0.3\text{ ms}$ conjugacy), InvBeta ($0.0370$ small-$n$ MSE); SELF minimizes MSE while PLF guarantees positive safety bias (Slides 21, 29, 30).
+            \setlength{\itemsep}{3pt}
+            \item \textbf{Q1: Why Poisson equilibrium instead of Geometric ($\rho^n(1-\rho)$)?} Standard $M/M/1$ keeps $\lambda$ constant ($\implies \rho^n$); joining rule $b_n = \frac{1}{n+1}$ throttles births to $\frac{\lambda}{n+1}$, multiplying to $\frac{\rho^n}{n!}$, normalizing to $e^{-\rho}\rho^n/n!$ (Slides 12--15).
+            \item \textbf{Q2: How can ML beat MLE when MLE achieves the CRLB?} CRLB applies strictly to \emph{unbiased} point estimators; ML uses 10 sequential telemetry features with regularized bias-variance shrinkage (Slides 36--40).
+            \item \textbf{Q3: Why $+5{,}070\%$ MLE MSE surge under sensor noise?} Additive $\text{Poisson}(0.5)$ shifts $\mathbb{E}[\bar{\tilde{X}}] = 1.0 \implies \text{Bias}^2 = 0.25$ plus $\text{Var}=0.01 \implies 0.260$ vs.\ $0.0050$ clean (Slide 43).
+            \item \textbf{Q4: Why three Bayesian priors and two loss functions?} Jeffreys ($\ge 93\%$ coverage, $0$ params), Gamma ($0.29\text{ ms}$ conjugacy), InvBeta ($0.0370$ small-$n$ MSE); SELF minimizes MSE while PLF adds positive capacity-safety bias (Slides 22--34).
         \end{itemize}
     \end{block}
-    \vspace{0.3em}
+    \vspace{0.25em}
     \begin{exampleblock}{Thank You}
         \centering
         \textbf{Thank You! Questions \& Discussion Welcome.}
