@@ -453,7 +453,7 @@ def plot_fig10_priors_loss_comparison():
     ax2.axhline(0, color='black', linestyle='-', linewidth=0.9)
     ax2.set_xticks(x2)
     ax2.set_xticklabels([lbl for _, lbl in bayes_priors], fontsize=9)
-    ax2.set_ylabel('Estimation Bias (MSE in parentheses)', fontweight='bold')
+    ax2.set_ylabel(r'Estimation Bias ($\mathbb{E}[\hat{\rho}] - \rho$)', fontweight='bold')
     ax2.set_title(r'(b) Loss Function Contrast: SELF vs. PLF ($\rho = 0.5, n = 10$)', weight='bold', fontsize=12)
     ax2.legend(frameon=True, facecolor='white', loc='upper right')
     ax2.grid(True, axis='y', linestyle='--', alpha=0.6)
