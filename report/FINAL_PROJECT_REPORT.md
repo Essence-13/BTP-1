@@ -5,7 +5,7 @@
 **Project**: B.Tech. Project — Semester 7, Academic Year 2026-27 (3 Credits)  
 **Team Members**: Sachin Kumar Sah (2023UMA0234), Nishchay Chaudhary (2023UMA0226)  
 **Supervisor**: Dr. Nitin  
-**Department**: **Department of Mathematics and Computing**  
+**Department**: **Department of Mathematics**  
 
 ### **Indian Institute of Technology, Jammu**
 
