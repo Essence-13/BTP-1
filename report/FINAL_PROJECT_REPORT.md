@@ -6,9 +6,10 @@
 **Team Members**: Sachin Kumar Sah (2023UMA0234), Nishchay Chaudhary (2023UMA0226)  
 **Supervisor**: Dr. Nitin  
 **Department**: **Department of Mathematics and Computing**  
-**Institution**: **Indian Institute of Technology, Jammu**  
+
+### **Indian Institute of Technology, Jammu**
+
 **Date**: November 2026  
-**Core Reference Paper**: *Classical Bayesian, and Machine Learning Approaches for Traffic Intensity Estimation in M/M/1 Queues with Balking* (Ammar, Das, & Al Harbi, *Applied Soft Computing*, 2025)
 
 ---
 
@@ -331,8 +332,8 @@ The interaction between prior informativeness and loss function geometry is visu
    * However, **PLF produces a systematic positive bias** ($\hat{\rho}_{\text{PLF}} > \hat{\rho}_{\text{SELF}}$). At $n=10, \rho=0.2$, $\text{Gamma}(1,1)$ under PLF yields mean estimate $0.3136$ (Bias $= +0.1136$) compared to $0.2721$ (Bias $= +0.0721$) under SELF. Across all three priors at $\rho=0.5, n=10$, PLF adds a $+0.038$ to $+0.102$ safety buffer to prevent under-provisioning.
 2. **Contrasting the Three Prior Families (Why Each Was Used)**:
    * **Objective Jeffreys Prior ($\tau_J \propto \rho^{-1/2}$)**: Requires zero subjective hyperparameters and remains reparameterization-invariant. Crucially, at $n=10$, Jeffreys' exact posterior lifts 95% interval coverage from Classical MLE's under-covering $86.0\%\text{--}89.5\%$ up to $93.1\%\text{--}98.5\%$, while converging to $\text{MSE} = 0.0010$ at $n=200, \rho=0.2$.
-   * **Conjugate Gamma Prior ($\text{Gamma}(a,b)$)**: Enables instantaneous closed-form analytical updates ($\sim 0.3\text{ ms}$ batch runtime) via $\text{Gamma}(a+y, b+n)$, while allowing prior load tuning: $\text{Gamma}(0.4, 1.0)$ cuts small-sample MSE at $\rho=0.2$ from $0.0199$ (MLE) to $0.0167$, and at $\rho=0.5$ from $0.0494$ to $0.0408$.
-   * **Inverted Beta Prior ($\text{InvBeta}(a,b)$)**: Provides stronger heavy-tailed shrinkage when samples are scarce ($n=10$), achieving the lowest small-sample Bayesian MSE across regimes: $\text{InvBeta}(1,2)$ reaches $0.0142$ at $\rho=0.2$ and $0.0369$ at $\rho=0.5$, while $\text{InvBeta}(2,2)$ reaches $0.0370$ at $\rho=0.5$ and $0.0651$ at $\rho=0.8$ (vs. MLE $0.0810$), trading off numerical quadrature runtime ($\sim 1.91\text{ s}$).
+   * **Conjugate Gamma Prior ($\text{Gamma}(a,b)$)**: Enables instantaneous closed-form analytical updates ($\sim 2.6\text{ ms}$ per $1,000$-batch) via $\text{Gamma}(a+y, b+n)$, while allowing prior load tuning: $\text{Gamma}(0.4, 1.0)$ cuts small-sample MSE at $\rho=0.2$ from $0.0199$ (MLE) to $0.0167$, and at $\rho=0.5$ from $0.0494$ to $0.0408$.
+   * **Inverted Beta Prior ($\text{InvBeta}(a,b)$)**: Provides stronger heavy-tailed shrinkage when samples are scarce ($n=10$), achieving the lowest small-sample Bayesian MSE across regimes: $\text{InvBeta}(1,2)$ reaches $0.0142$ at $\rho=0.2$ and $0.0369$ at $\rho=0.5$, while $\text{InvBeta}(2,2)$ reaches $0.0370$ at $\rho=0.5$ and $0.0651$ at $\rho=0.8$ (vs. MLE $0.0810$), trading off numerical quadrature runtime ($\sim 1.74\text{ s}$ per $1,000$-batch).
 
 ### 6.2B Comprehensive Benchmark: MSE, Estimation Bias, and 95% Interval Coverage
 To verify Objective 3 thoroughly across accuracy, bias, and interval reliability (`figures/fig11_ci_coverage_and_bias.png`):
@@ -417,7 +418,7 @@ Comparing Table 1 of Ammar et al. (2025) with our independent simulation across 
 | Traffic Intensity ($\rho$) | Sample Size ($n$) | Paper Estimate (Table 1) | Simulated Estimate | Paper MSE (Table 1) | Simulated MSE | Relative Error (%) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | 0.2 | 10 | 0.2015 | 0.1993 | 0.0198 | 0.0199 | $+0.51\%$ |
-| 0.2 | 20 | 0.2003 | 0.1989 | 0.0101 | 0.0100 | $-0.99\%$ |
+| 0.2 | 20 | 0.2003 | 0.1988 | 0.0101 | 0.0100 | $-0.99\%$ |
 | 0.2 | 50 | 0.2018 | 0.1991 | 0.0040 | 0.0039 | $-2.50\%$ |
 | 0.2 | 100 | 0.2005 | 0.1989 | 0.0020 | 0.0020 | $0.00\%$ |
 | 0.2 | 200 | 0.2003 | 0.1996 | 0.0010 | 0.0010 | $0.00\%$ |
@@ -454,17 +455,17 @@ Comparing Table 11 of Ammar et al. (2025) with our simulation results at $\rho =
 
 ### 6.6 Computational Runtime & Complexity
 
-Benchmarked on our x86-64 Python test environment (values matching `results/experiment4_runtimes.csv` and Figure 8):
+Benchmarked per $1,000$-sequence batch on our x86-64 Python test environment (values matching `results/experiment4_runtimes.csv` and Figure 8):
 
 | Method | $n = 50$ | $n = 100$ | $n = 200$ | Complexity Class |
 | :--- | :---: | :---: | :---: | :---: |
-| Classical MLE | 0.007 ms | 0.012 ms | 0.019 ms | $\mathcal{O}(n)$ |
-| Linear Regression | 0.010 ms | 0.008 ms | 0.008 ms | $\mathcal{O}(d)$ |
-| Decision Tree | 0.011 ms | 0.009 ms | 0.009 ms | $\mathcal{O}(\text{depth})$ |
-| Neural Network (Inference) | 0.053 ms | 0.051 ms | 0.051 ms | $\mathcal{O}(\sum L_i L_{i+1})$ |
-| Bayes Gamma (Analytical) | 0.214 ms | 0.309 ms | 0.292 ms | $\mathcal{O}(n)$ |
-| Random Forest | 0.561 ms | 0.567 ms | 0.536 ms | $\mathcal{O}(T \cdot \text{depth})$ |
-| Bayes Inverted Beta (Quadrature) | 1.763 s | 1.939 s | 1.911 s | $\mathcal{O}(K \cdot \text{steps})$ |
+| Classical MLE | 0.062 ms | 0.099 ms | 0.173 ms | $\mathcal{O}(n)$ |
+| Linear Regression | 0.077 ms | 0.077 ms | 0.076 ms | $\mathcal{O}(d)$ |
+| Decision Tree | 0.088 ms | 0.091 ms | 0.087 ms | $\mathcal{O}(\text{depth})$ |
+| Neural Network (Inference) | 0.432 ms | 0.400 ms | 0.387 ms | $\mathcal{O}(\sum L_i L_{i+1})$ |
+| Bayes Gamma (Analytical) | 2.090 ms | 2.840 ms | 2.643 ms | $\mathcal{O}(n)$ |
+| Random Forest | 5.524 ms | 5.492 ms | 5.531 ms | $\mathcal{O}(T \cdot \text{depth})$ |
+| Bayes Inverted Beta (Quadrature) | 1.598 s | 1.775 s | 1.739 s | $\mathcal{O}(K \cdot \text{steps})$ |
 
 ---
 
@@ -516,6 +517,14 @@ This project has systematically analyzed and benchmarked classical, Bayesian, an
 * **Multi-Server Impatient Queues ($M/M/c$ with Balking and Reneging)**: Extending traffic intensity estimation $\rho = \lambda/(c\mu)$ to parallel server banks with load balancing.
 * **Non-Markovian General Service ($M/G/1$, $G/M/1$)**: Employing data-driven and sequence models (LSTMs, Transformers) where analytical likelihoods become intractable.
 * **Online Adaptive Bayesian-ML Hybrids & Real Telemetry**: Implementing sliding-window Bayesian updates, Kalman tracking for non-stationary $\lambda(t)$, and Hybrid Bayesian Neural Networks (BNNs) validated on real clinical ER or cloud API telemetry.
+
+---
+
+## 10. Individual Contributions
+
+* **Joint Contribution (Equal & Independent)**: Both students contributed equally and independently through the entire Bayesian component—covering mathematical theory revision (stochastic processes, Poisson process axioms and derivation, $M/M/1$ balking queue modeling, equilibrium proof, stability analysis), Discrete-Event Simulation, Classical MLE (derivation, code, validation), and Bayesian Inference (Gamma, Jeffreys, and Inverted Beta priors under SELF and PLF, credible interval coverage, and paper table contrasts).
+* **Sachin Kumar Sah (2023UMA0234)**: Machine Learning component — **Linear Regression** and **Decision Tree** regression models (implementation, evaluation, and paper table contrasts).
+* **Nishchay Chaudhary (2023UMA0226)**: Machine Learning component — **Random Forest** and **Neural Network** regression models (implementation, evaluation, stress testing, and paper table contrasts).
 
 ---
 

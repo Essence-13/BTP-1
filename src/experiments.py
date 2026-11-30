@@ -327,63 +327,69 @@ def run_experiment_4_runtime(seed: int = 42):
     
     for n in sample_sizes:
         samples = sample_stationary_queue(rho=rho, sample_size=n, num_replications=num_reps, seed=seed)
-        
-        # MLE
-        t0 = time.time()
-        for _ in range(5):
+
+        # Warmup & high-precision timing per 1,000-sequence batch
+        _ = mle_estimator(samples)
+        t0 = time.perf_counter()
+        for _ in range(50):
             _ = mle_estimator(samples)
-        t_mle = (time.time() - t0) / 5.0
-        
+        t_mle = (time.perf_counter() - t0) / 50.0
+
         # Bayes Gamma SELF
-        t0 = time.time()
-        for _ in range(5):
+        _ = bayes_gamma(samples, loss='SELF')
+        t0 = time.perf_counter()
+        for _ in range(50):
             _ = bayes_gamma(samples, loss='SELF')
-        t_bayes = (time.time() - t0) / 5.0
-        
-        # Bayes Inverted Beta quadrature
-        t0 = time.time()
+        t_bayes = (time.perf_counter() - t0) / 50.0
+
+        # Bayes Inverted Beta quadrature (scaled from 100 to 1,000 replications in seconds)
+        t0 = time.perf_counter()
         _ = bayes_inverted_beta(samples[:100], loss='SELF')
-        t_inv_beta = (time.time() - t0) * (num_reps / 100.0)
-        
+        t_inv_beta = (time.perf_counter() - t0) * (num_reps / 100.0)
+
         # Feature extraction
         feats = np.array([extract_features_from_sequence(samples[i]) for i in range(num_reps)])
-        
+
         # Linear Regression predict
         lr = LinearRegression().fit(feats, np.full(num_reps, rho))
-        t0 = time.time()
-        for _ in range(10):
+        _ = lr.predict(feats)
+        t0 = time.perf_counter()
+        for _ in range(50):
             _ = lr.predict(feats)
-        t_lr = (time.time() - t0) / 10.0
-        
+        t_lr = (time.perf_counter() - t0) / 50.0
+
         # Decision Tree predict
-        dt = DecisionTreeRegressor(max_depth=5).fit(feats, np.full(num_reps, rho))
-        t0 = time.time()
-        for _ in range(10):
+        dt = DecisionTreeRegressor(max_depth=5, random_state=seed).fit(feats, np.full(num_reps, rho))
+        _ = dt.predict(feats)
+        t0 = time.perf_counter()
+        for _ in range(50):
             _ = dt.predict(feats)
-        t_dt = (time.time() - t0) / 10.0
-        
+        t_dt = (time.perf_counter() - t0) / 50.0
+
         # Random Forest predict
-        rf = RandomForestRegressor(n_estimators=100, max_depth=6, n_jobs=1).fit(feats, np.full(num_reps, rho))
-        t0 = time.time()
-        for _ in range(5):
+        rf = RandomForestRegressor(n_estimators=100, max_depth=6, n_jobs=1, random_state=seed).fit(feats, np.full(num_reps, rho))
+        _ = rf.predict(feats)
+        t0 = time.perf_counter()
+        for _ in range(20):
             _ = rf.predict(feats)
-        t_rf = (time.time() - t0) / 5.0
-        
+        t_rf = (time.perf_counter() - t0) / 20.0
+
         # Neural Network predict
-        mlp = MLPRegressor(hidden_layer_sizes=(64, 32, 16), max_iter=50).fit(feats, np.full(num_reps, rho))
-        t0 = time.time()
-        for _ in range(5):
+        mlp = MLPRegressor(hidden_layer_sizes=(64, 32, 16), max_iter=50, random_state=seed).fit(feats, np.full(num_reps, rho))
+        _ = mlp.predict(feats)
+        t0 = time.perf_counter()
+        for _ in range(50):
             _ = mlp.predict(feats)
-        t_mlp = (time.time() - t0) / 5.0
-        
+        t_mlp = (time.perf_counter() - t0) / 50.0
+
         runtime_records.append({
             'sample_size': n,
-            'MLE': round(t_mle * 100, 3),
-            'Linear Regression': round(t_lr * 100, 3),
-            'Decision Tree': round(t_dt * 100, 3),
-            'Random Forest': round(t_rf * 100, 3),
-            'Neural Network': round(t_mlp * 100, 3),
-            'Bayes Gamma (Analytical)': round(t_bayes * 100, 3),
+            'MLE': round(t_mle * 1000.0, 3),
+            'Linear Regression': round(t_lr * 1000.0, 3),
+            'Decision Tree': round(t_dt * 1000.0, 3),
+            'Random Forest': round(t_rf * 1000.0, 3),
+            'Neural Network': round(t_mlp * 1000.0, 3),
+            'Bayes Gamma (Analytical)': round(t_bayes * 1000.0, 3),
             'Bayes Inverted Beta (MCMC/Quad)': round(t_inv_beta, 3)
         })
         

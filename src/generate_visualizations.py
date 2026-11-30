@@ -97,10 +97,10 @@ def plot_fig3_ml_model_comparison():
     models = ['Linear Regression', 'Decision Tree', 'Random Forest', 'Neural Network', 'MLE (Reference)', 'Bayesian Gamma SELF (Reference)']
     clean_labels = ['Linear\nReg.', 'Decision\nTree', 'Random\nForest', 'Neural\nNet', 'MLE\n(Base)', 'Bayes\n(SELF)']
     
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5.5), dpi=300)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.5, 5.6), dpi=300)
     
-    x = np.arange(len(models))
-    width = 0.35
+    x = np.arange(len(models)) * 1.32
+    width = 0.46
     
     # -------------------------------------------------------------------------
     # Panel (a): Small Sample Regime (n = 10)
@@ -123,11 +123,11 @@ def plot_fig3_ml_model_comparison():
     for rect in rects1:
         h = rect.get_height()
         ax1.annotate(f'{h:.4f}', xy=(rect.get_x() + rect.get_width()/2, h),
-                     xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=8, weight='bold')
+                     xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=7.2, weight='bold')
     for rect in rects2:
         h = rect.get_height()
         ax1.annotate(f'{h:.4f}', xy=(rect.get_x() + rect.get_width()/2, h),
-                     xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=8, weight='bold')
+                     xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=7.2, weight='bold')
 
     # -------------------------------------------------------------------------
     # Panel (b): Large Sample Regime (n = 200) - Scaled by 10^3 for clarity
@@ -143,9 +143,9 @@ def plot_fig3_ml_model_comparison():
     ax2.set_title(r'(b) Large Sample Regime ($n = 200$)', weight='bold', fontsize=12)
     ax2.set_xticks(x)
     ax2.set_xticklabels(clean_labels, fontsize=9)
-    ax2.legend(frameon=True, facecolor='white', loc='upper left')
+    ax2.legend(frameon=True, facecolor='white', loc='upper center', ncol=2)
     ax2.grid(True, axis='y', linestyle='--', alpha=0.6)
-    ax2.set_ylim(0, max(mse200_rho08) * 1.18)
+    ax2.set_ylim(0, max(mse200_rho08) * 1.24)
     
     for rect in rects3:
         h = rect.get_height()
@@ -314,9 +314,12 @@ def plot_fig9_paper_vs_simulation():
     x = np.arange(len(models))
     w = 0.35
     
-    # Paper Table 10/11 values (rho = 0.5, n = 10 and n = 200)
+    # Paper Table 10/11 values (rho = 0.5, n = 10) vs dynamic CSV lookup
     paper_ml_n10 = [0.058, 0.052, 0.047, 0.045, 0.050]
-    sim_ml_n10 = [0.0309, 0.0265, 0.0253, 0.0242, 0.0478]
+    df_exp2 = pd.read_csv(os.path.join(RESULTS_DIR, 'experiment2_ml_benchmark.csv'))
+    sub_ml10 = df_exp2[(df_exp2['rho'] == 0.5) & (df_exp2['sample_size'] == 10)]
+    csv_map = dict(zip(sub_ml10['model'], sub_ml10['mse']))
+    sim_ml_n10 = [csv_map['Linear Regression'], csv_map['Decision Tree'], csv_map['Random Forest'], csv_map['Neural Network'], csv_map['MLE (Reference)']]
     
     ax2.bar(x - w/2, paper_ml_n10, w, label='Paper (Ammar et al., Table 11)', color='#457b9d', alpha=0.85, edgecolor='black', linewidth=0.5)
     ax2.bar(x + w/2, sim_ml_n10, w, label='Our Monte Carlo Simulation', color='#2a9d8f', alpha=0.85, edgecolor='black', linewidth=0.5)
@@ -356,7 +359,7 @@ def plot_fig8_computational_efficiency():
         
     ax.set_xticks(x)
     ax.set_xticklabels(['MLE', 'Linear\nReg.', 'Decision\nTree', 'Random\nForest', 'Neural\nNet'])
-    ax.set_ylabel('Prediction Runtime ($ms$)')
+    ax.set_ylabel('Prediction Runtime per 1,000 Batch ($ms$)')
     ax.set_title('Computational Efficiency across Estimation Paradigms', weight='bold')
     ax.legend(frameon=True, facecolor='white')
     ax.grid(True, axis='y', linestyle='--', alpha=0.6)

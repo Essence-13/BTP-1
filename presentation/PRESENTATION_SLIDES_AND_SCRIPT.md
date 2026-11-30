@@ -57,7 +57,7 @@
 
 ### Slides 39–46: Machine Learning Results & Paper Comparison (20:05 – 23:30)
 * **Slides 39–42**: Color benchmark (`fig3`), Paper Table 10 pooled MSE with bootstrap 95% CIs, Paper Tables 11 & 14 across $n=10, 200$, and Paper-vs-Simulation alignment (`fig9`).
-* **Slides 43–46**: ML sample scaling (`fig4`), RF feature importance vs.\ Paper Table 12 (`fig5`), predictive occupancy validation (`fig6`), and execution runtime contrast matching Paper Table 16 (`fig8`: $0.05\text{--}0.54\text{ ms}$ ML vs.\ $1.91\text{ s}$ quadrature).
+* **Slides 43–46**: ML sample scaling (`fig4`), RF feature importance vs.\ Paper Table 12 (`fig5`), predictive occupancy validation (`fig6`), and execution runtime contrast matching Paper Table 16 (`fig8`: $0.39\text{--}5.53\text{ ms}$ per $1{,}000$-batch ML vs.\ $1.74\text{ s}$ quadrature).
 
 ### Slides 47–51: Stress Testing & Three-Paradigm Synthesis (23:30 – 26:15)
 * **Slides 47–49**: Color robustness plot (`fig7`), exact analytical proof of the $+5{,}070\%$ MLE noise surge ($0.0050 \to 0.2570$ vs.\ $0.0839$ Neural Net, $-67.4\%$), Paper Tables 13 & 15 vs.\ Simulation, and `fig13` stress comparison.
@@ -66,5 +66,6 @@
 ### Slides 52–55: Conclusion, Decision Matrix, Future Work, References & Q&A (26:15 – 30:00)
 * **Slide 52**: Operational Decision Matrix balancing MSE accuracy, prior interpretability, uncertainty CIs, risk asymmetry, noise immunity, and batch latency.
 * **Slide 53**: Project Conclusions & Future Extensions ($M/M/1+M$ reneging, $M/M/c$ multi-server, non-Markovian traces, online $\lambda(t)$, and hybrid BNNs).
-* **Slide 54**: References (`[1]`–`[8]`).
-* **Slide 55**: Anticipated Defense Q&A summary and closing.
+* **Slide 54**: Individual Contributions (equal & independent joint contributions through Bayesian inference; Sachin: LR + DT; Nishchay: RF + NN).
+* **Slide 55**: References (`[1]`–`[8]`).
+* **Slide 56**: Anticipated Defense Q&A summary and closing.

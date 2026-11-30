@@ -47,19 +47,17 @@
     \vspace{0.3em}
 }
 
-\title{\textbf{\Large Benchmarking Parametric, Bayesian, and Machine Learning Estimators for Congestion Analysis in Impatient Queueing Systems}\\[0.4em]
-\large A Comparative Study of Classical MLE, Bayesian Priors, and Data-Driven Learning under Customer Balking}
+\title{\textbf{\Large Benchmarking Parametric, Bayesian, and Machine Learning Estimators for Congestion Analysis in Impatient Queueing Systems}}
 
 \author{
     \textbf{B.Tech. Project} \\
-    Semester 7, Academic Year 2026--27 \\[0.35em]
+    Semester 7, Academic Year 2026--27 \\[0.45em]
     \textbf{Team Members:} \\
     Sachin Kumar Sah (2023UMA0234) \\
-    Nishchay Chaudhary (2023UMA0226) \\[0.3em]
-    \textbf{Supervisor:} Dr. Nitin \\[0.35em]
-    \textbf{Department of Mathematics and Computing} \\
-    \textbf{Indian Institute of Technology, Jammu} \\[0.3em]
-    \textit{Core Reference}: Ammar, Das, \& Al Harbi (\textit{Applied Soft Computing}, 2025)
+    Nishchay Chaudhary (2023UMA0226) \\[0.45em]
+    \textbf{Supervisor:} Dr. Nitin \\[0.45em]
+    \textbf{Department of Mathematics and Computing} \\[1.8em]
+    {\LARGE\textbf{Indian Institute of Technology, Jammu}} \\[1.6em]
 }
 \date{November 2026}
 
@@ -106,9 +104,9 @@ The objectives of this project are:
     \begin{itemize}
         \item Classical Maximum Likelihood Estimation (MLE);
         \item Bayesian inference under Gamma, Jeffreys, and Inverted Beta priors across both symmetric (SELF) and precautionary (PLF) loss functions;
-        \item Supervised machine learning algorithms (Linear Regression, Decision Trees, Random Forests, Neural Networks) operating strictly on observable queue data.
+        \item Supervised machine learning models (Linear Regression, Decision Trees, Random Forests, Neural Networks) using observable queue data only.
     \end{itemize}
-    \item Execute comprehensive Monte Carlo benchmarks assessing Mean Squared Error (MSE), estimation bias, 95\% credible/confidence interval coverage, noise robustness, and execution latency.
+    \item Execute comprehensive Monte Carlo benchmarks assessing Mean Squared Error (MSE), estimation bias, 95\% credible and confidence interval coverage, noise robustness, and execution latency.
     \item Formulate an engineering decision matrix for selecting optimal estimation architectures in practical applications.
 \end{enumerate}
 
@@ -287,7 +285,7 @@ A central methodological question in Bayesian queueing analysis is why multiple 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig10_priors_loss_comparison.png}
-    \caption{Contrasting the three Bayesian prior families and two loss functions at small sample size ($n=10$): (a) MSE under SELF across $\rho \in \{0.2, 0.5, 0.8\}$ vs. Classical MLE; (b) Bias and MSE shift between symmetric SELF and precautionary PLF at $\rho = 0.5$.}
+    \caption{Contrasting the three Bayesian prior families and two loss functions at small sample size ($n=10$): (a) MSE under SELF across $\rho \in \{0.2, 0.5, 0.8\}$ vs. Classical MLE; (b) Bias shift between symmetric SELF and precautionary PLF at $\rho = 0.5$ (corresponding MSE values shown in parentheses above each bar).}
     \label{fig:priors_loss}
 \end{figure}
 
@@ -302,18 +300,18 @@ A central methodological question in Bayesian queueing analysis is why multiple 
 \textbf{Prior Family} & \textbf{\begin{tabular}[c]{@{}c@{}}MSE\\(SELF)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}MSE\\(PLF)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Bias\\(SELF)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Bias\\(PLF)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}95\% CI\\Cov.\end{tabular}} & \textbf{Primary Strength / Role} \\ \midrule
 Classical MLE (Ref.) & 0.0494 & --- & +0.0040 & --- & 87.3\% & Unbiased baseline; under-covers \\
 Jeffreys ($\propto \rho^{-1/2}$) & 0.0523 & 0.0602 & +0.0540 & +0.1015 & 93.1\% & Objective; zero hyperparameters \\
-Gamma (1, 1) & 0.0432 & 0.0497 & +0.0491 & +0.0925 & 98.0\% & Fast analytical conjugacy ($\sim 0.3$ ms) \\
+Gamma (1, 1) & 0.0432 & 0.0497 & +0.0491 & +0.0925 & 98.0\% & Fast analytical conjugacy ($\sim 2.6$ ms / $1{,}000$) \\
 Gamma (0.4, 1) & 0.0408 & 0.0426 & $-0.0055$ & +0.0377 & 94.7\% & Tuned informative shrinkage \\
 InvBeta (1, 1) & 0.0403 & 0.0442 & +0.0160 & +0.0599 & 96.4\% & Flexible tail; strong variance cut \\
-InvBeta (2, 2) & 0.0370 & 0.0432 & +0.0464 & +0.0877 & 96.4\% & Lowest MSE; quadrature ($\sim 1.9$ s) \\ \bottomrule
+InvBeta (2, 2) & 0.0370 & 0.0432 & +0.0464 & +0.0877 & 96.4\% & Lowest MSE; quadrature ($\sim 1.7$ s / $1{,}000$) \\ \bottomrule
 \end{tabular}
 \end{table}
 
 As illustrated in Figure~\ref{fig:priors_loss}, each component serves a distinct analytical purpose:
 \begin{itemize}
     \item \textbf{Objective Jeffreys Prior ($\tau_J \propto \rho^{-1/2}$)}: Helps when historical traffic data is absent or subjective bias must be avoided. It stays invariant under reparameterization and lifts small-sample 95\% interval coverage from Classical MLE's under-covering $86.0\%\text{--}89.5\%$ up to $93.1\%\text{--}98.5\%$.
-    \item \textbf{Conjugate Gamma Prior ($\text{Gamma}(a,b)$)}: Helps achieve real-time analytical efficiency ($\sim 0.3\text{ ms}$ per batch via exact $\text{Gamma}(a+y, b+n)$ updates without numerical integration) while allowing operators to encode historical load expectations. For example, $\text{Gamma}(0.4, 1)$ reduces small-sample MSE from $0.0199$ (MLE) to $0.0167$ at $\rho=0.2$, and from $0.0494$ to $0.0408$ at $\rho=0.5$.
-    \item \textbf{Inverted Beta Prior ($\text{InvBeta}(a,b)$)}: Helps achieve maximum variance shrinkage when observations are severely limited ($n=10$). Because its polynomial tail $(1+\rho)^{-(a+b)}$ regularizes extreme sample fluctuations, $\text{InvBeta}(2,2)$ attains an MSE of $0.0370$ at $\rho=0.5$ and $0.0651$ at $\rho=0.8$ (vs. $0.0494$ and $0.0810$ for MLE), while $\text{InvBeta}(1,2)$ attains $0.0142$ at $\rho=0.2$—at the cost of numerical quadrature latency ($\sim 1.9\text{ s}$).
+    \item \textbf{Conjugate Gamma Prior ($\text{Gamma}(a,b)$)}: Helps achieve real-time analytical efficiency ($\sim 2.6\text{ ms}$ per $1{,}000$-batch via exact $\text{Gamma}(a+y, b+n)$ updates without numerical integration) while allowing operators to encode historical load expectations. For example, $\text{Gamma}(0.4, 1)$ reduces small-sample MSE from $0.0199$ (MLE) to $0.0167$ at $\rho=0.2$, and from $0.0494$ to $0.0408$ at $\rho=0.5$.
+    \item \textbf{Inverted Beta Prior ($\text{InvBeta}(a,b)$)}: Helps achieve maximum variance shrinkage when observations are severely limited ($n=10$). Because its polynomial tail $(1+\rho)^{-(a+b)}$ regularizes extreme sample fluctuations, $\text{InvBeta}(2,2)$ attains an MSE of $0.0370$ at $\rho=0.5$ and $0.0651$ at $\rho=0.8$ (vs. $0.0494$ and $0.0810$ for MLE), while $\text{InvBeta}(1,2)$ attains $0.0142$ at $\rho=0.2$—at the cost of numerical quadrature latency ($\sim 1.7\text{ s}$ per $1{,}000$-batch).
     \item \textbf{Dual Loss Functions (SELF vs. PLF)}: Panel~(b) confirms that across every prior family, SELF consistently minimizes MSE by targeting $\mathbb{E}[\rho|x]$, whereas PLF adds a positive safety shift ($+0.038$ to $+0.102$ bias at $\rho=0.5, n=10$) by targeting $\sqrt{\mathbb{E}[\rho^2|x]}$, mathematically protecting capacity-constrained systems from costly underestimation.
 \end{itemize}
 
@@ -423,7 +421,7 @@ In sharp contrast, data-driven machine learning models exhibit exceptional resil
 \subsection{Comparative Replication: Published Paper Data vs. Independent Simulation}
 To rigorously validate our research findings against the primary literature, we directly compare the empirical results obtained from our $5,000$-replication Monte Carlo simulation suite against the published findings in Ammar, Das, and Al Harbi (2025).
 
-\subsubsection{1. Classical Maximum Likelihood Estimation Replication}
+\subsubsection{Classical Maximum Likelihood Estimation Replication}
 Table~\ref{tab:paper_vs_sim_mle} contrasts the point estimates and Mean Squared Errors reported in Table~1 of the core paper against our independent simulation results across all 15 experimental configurations ($n \in \{10, 20, 50, 100, 200\}$, $\rho \in \{0.2, 0.5, 0.8\}$).
 
 \begin{table}[H]
@@ -436,7 +434,7 @@ Table~\ref{tab:paper_vs_sim_mle} contrasts the point estimates and Mean Squared 
 \toprule
 \textbf{Traffic ($\rho$)} & \textbf{Sample ($n$)} & \textbf{Paper Est.} & \textbf{Sim. Est.} & \textbf{Paper MSE} & \textbf{Sim. MSE} & \textbf{Rel. Error (\%)} \\ \midrule
 0.2 & 10 & 0.2015 & 0.1993 & 0.0198 & 0.0199 & $+0.51\%$ \\
-0.2 & 20 & 0.2003 & 0.1989 & 0.0101 & 0.0100 & $-0.99\%$ \\
+0.2 & 20 & 0.2003 & 0.1988 & 0.0101 & 0.0100 & $-0.99\%$ \\
 0.2 & 50 & 0.2018 & 0.1991 & 0.0040 & 0.0039 & $-2.50\%$ \\
 0.2 & 100 & 0.2005 & 0.1989 & 0.0020 & 0.0020 & $0.00\%$ \\
 0.2 & 200 & 0.2003 & 0.1996 & 0.0010 & 0.0010 & $0.00\%$ \\ \midrule
@@ -455,7 +453,7 @@ Table~\ref{tab:paper_vs_sim_mle} contrasts the point estimates and Mean Squared 
 
 As demonstrated in Table~\ref{tab:paper_vs_sim_mle}, our independent simulation closely replicates the paper's findings, with relative MSE deviations remaining below $5\%$ across all 15 configurations (ranging from $-4.25\%$ at $\rho=0.5, n=20$ to $+1.25\%$ at $\rho=0.8, n=10$) and converging to exact $0.00\%$ equality (to four decimal places) at $n = 200$ across all traffic intensities (as well as $n \ge 100$ for $\rho=0.2$ and $n \ge 50$ for $\rho=0.8$).
 
-\subsubsection{2. Machine Learning Model Benchmark Comparison}
+\subsubsection{Machine Learning Model Benchmark Comparison}
 Table~\ref{tab:paper_vs_sim_ml} compares the predictive performance of machine learning architectures and classical baselines reported in Table~11 of the core paper against our empirical simulation results at $\rho = 0.5$.
 
 \begin{table}[H]
@@ -493,7 +491,7 @@ Figure~\ref{fig:paper_vs_sim} visually synthesizes this comparison:
     \item \textbf{Panel (b)}: Confirms the core thesis of the paper: machine learning models operating strictly on observable queue sequences consistently outperform classical MLE and Bayesian baselines. In both the paper and our simulation, deep Neural Networks and Random Forests achieve the lowest Mean Squared Error.
 \end{itemize}
 
-Concluding the latency comparison in Figure~\ref{fig:runtime}, Classical MLE ($0.019\text{ ms}$) and analytical Bayesian Gamma updates ($0.29\text{ ms}$) execute sub-millisecond per $1,000$-batch at $n=200$, Neural Network inference runs in $0.051\text{ ms}$, and Random Forest runs in $0.536\text{ ms}$, whereas numerical quadrature for Inverted Beta requires $1.91\text{ seconds}$.
+Concluding the latency comparison in Figure~\ref{fig:runtime}, Classical MLE ($0.173\text{ ms}$) and analytical Bayesian Gamma updates ($2.643\text{ ms}$) run in a few milliseconds per $1{,}000$-batch at $n=200$, Neural Network inference takes $0.387\text{ ms}$, and Random Forest takes $5.531\text{ ms}$, whereas numerical quadrature for Inverted Beta takes $1.739\text{ s}$.
 
 % ========================================================
 \section{Discussion: The Accuracy--Interpretability Trade-off}
@@ -519,7 +517,7 @@ Prior Knowledge & No & Yes & Yes & Implicit in training \\
 Uncertainty Bounds & Asymptotic & Exact 95\% CI & Exact 95\% CI & Dropout / Ensemble \\
 Risk Protection & Symmetric & Symmetric & Conservative & Symmetric loss \\
 Noise Resilience & Low & Moderate & Moderate & High \\
-Inference Speed & Instant & Instant (Analytic) & Instant (Analytic) & Fast ($<0.1$ ms) \\
+Inference Speed & Instant & Instant (Analytic) & Instant (Analytic) & Fast ($<0.5$ ms) \\
 Interpretability & 100\% Clear & 100\% Transparent & 100\% Transparent & Black-box \\ \bottomrule
 \end{tabular}
 \end{table}
@@ -557,7 +555,24 @@ While this study provides a comprehensive benchmark for stationary $M/M/1$ queue
     \item \textbf{Empirical Validation on Real Telemetry Traces}: Evaluating the proposed estimators on real-world anonymized datasets from hospital triage logs, cloud API ingress gateways, or telecommunications contact centers.
 \end{enumerate}
 
+% ========================================================
+\section{Individual Contributions}
+\label{sec:contributions}
+% ========================================================
+
+\subsection*{Joint Contribution (Equal and Independent)}
+Both students contributed equally and independently to the following components: mathematical theory revision covering stochastic processes, Poisson process axioms and derivation, $M/M/1$ queue modeling with balking, equilibrium proof and stability analysis; the Discrete-Event Simulation framework; Classical Maximum Likelihood Estimation including derivation, Python implementation, and Monte Carlo validation against paper tables; and Bayesian Inference under all three priors (Uniform/Gamma, Jeffreys, and Inverted Beta) with both Squared Error Loss Function (SELF) and Precautionary Loss Function (PLF), including paper table contrasts and credible interval coverage analysis.
+
+\subsection*{Sachin Kumar Sah (2023UMA0234)}
+Machine Learning component: implemented and evaluated the \textbf{Linear Regression} and \textbf{Decision Tree} regression models, including feature engineering from observable queue telemetry, hyperparameter tuning, and contrast of simulated results against Paper Tables~10--12.
+
+\subsection*{Nishchay Chaudhary (2023UMA0226)}
+Machine Learning component: implemented and evaluated the \textbf{Random Forest} and \textbf{Neural Network} regression models, including architecture design, training pipeline development, stress testing under Poisson sensor noise and balking shifts, and contrast of simulated results against Paper Tables~13--16.
+
+{\small
 \begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
 \bibitem{ammar2025} Ammar, S. I., Das, D., \& Al Harbi, Y. F. (2025). Classical Bayesian, and Machine Learning Approaches for Traffic Intensity Estimation in M/M/1 Queues with Balking. \textit{Applied Soft Computing}, ASOC 114495.
 \bibitem{baron2024} Baron, O., Krass, D., Sherzer, E., \& Senderovich, A. (2024). Supervised machine learning for solving the GI/GI/1 queue. \textit{INFORMS Journal on Computing}.
 \bibitem{clarke1957} Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue. \textit{The Annals of Mathematical Statistics}, 28(4), 1036--1040.
@@ -566,6 +581,7 @@ While this study provides a comprehensive benchmark for stationary $M/M/1$ queue
 \bibitem{norstrom1996} Norstrom, J. G. (1996). The use of precautionary loss functions in risk analysis. \textit{IEEE Transactions on Reliability}, 45(3), 400--403.
 \bibitem{ross2014} Ross, S. M. (2014). \textit{Introduction to Probability Models} (11th ed.). Academic Press.
 \end{thebibliography}
+}
 
 % ========================================================
 \newpage
@@ -595,7 +611,7 @@ This appendix systematically reproduces every numerical table published in Ammar
 \toprule
 \textbf{$\rho$} & \textbf{$n$} & \textbf{Paper Est.} & \textbf{Sim. Est.} & \textbf{Paper MSE} & \textbf{Sim. MSE} & \textbf{Sim. 95\% Cov.} \\ \midrule
 0.2 & 10 & 0.2015 & 0.1993 & 0.0198 & 0.0199 & 0.860 \\
-0.2 & 20 & 0.2003 & 0.1989 & 0.0101 & 0.0100 & 0.896 \\
+0.2 & 20 & 0.2003 & 0.1988 & 0.0101 & 0.0100 & 0.896 \\
 0.2 & 50 & 0.2018 & 0.1991 & 0.0040 & 0.0039 & 0.922 \\
 0.2 & 100 & 0.2005 & 0.1989 & 0.0020 & 0.0020 & 0.943 \\
 0.2 & 200 & 0.2003 & 0.1996 & 0.0010 & 0.0010 & 0.942 \\ \midrule
@@ -605,9 +621,9 @@ This appendix systematically reproduces every numerical table published in Ammar
 0.5 & 100 & 0.4989 & 0.4987 & 0.0050 & 0.0049 & 0.949 \\
 0.5 & 200 & 0.4999 & 0.4991 & 0.0025 & 0.0025 & 0.941 \\ \midrule
 0.8 & 10 & 0.7989 & 0.8038 & 0.0800 & 0.0810 & 0.895 \\
-0.8 & 20 & 0.7981 & 0.8027 & 0.0414 & 0.0399 & 0.931 \\
+0.8 & 20 & 0.7981 & 0.8027 & 0.0414 & 0.0399 & 0.946 \\
 0.8 & 50 & 0.8012 & 0.7985 & 0.0159 & 0.0159 & 0.941 \\
-0.8 & 100 & 0.7992 & 0.7992 & 0.0079 & 0.0079 & 0.944 \\
+0.8 & 100 & 0.7992 & 0.7992 & 0.0079 & 0.0079 & 0.945 \\
 0.8 & 200 & 0.7993 & 0.7992 & 0.0040 & 0.0040 & 0.944 \\ \bottomrule
 \end{tabular}
 \end{table}
@@ -888,7 +904,7 @@ Bayes (SELF)  & \begin{tabular}[c]{@{}c@{}}0.060\\{[}0.056,0.064{]}\end{tabular}
 \textbf{Paper Feature Group (Table 12)} & \textbf{Paper Score} & \textbf{Our Top Observable Features (\texttt{exp2\_feat})} & \textbf{Sim. Score} \\ \midrule
 Queue Length Sequence & 0.65 & Mean Queue Length ($\bar{x}$) & 0.976 \\
 Queue Length Variability & 0.25 & Skewness + Jump Var. + Variance & 0.012 \\
-Observed Number of Customers & 0.10 & Autocorrelation + Max + $\hat{P}_0$ + Rolling Means & 0.012 \\ \bottomrule
+Observed Number of Customers & 0.10 & Autocorr. + Max + $\hat{P}_0$ + Rolling + Cong. & 0.011 \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -960,20 +976,20 @@ Balking Shift (30\%)      & 0.025 -- 0.050 & 0.0019 -- 0.0028 & 0.068 & 0.0052 \
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{Appendix Table A.16 (Paper Table 16): Computational Efficiency Comparison ($n = 50, 100, 200$)}
+\caption{Appendix Table A.16 (Paper Table 16): Computational Efficiency per $1{,}000$-Batch ($n = 50, 100, 200$)}
 \label{tab:app_t16}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 \textbf{Method} & \textbf{\begin{tabular}[c]{@{}c@{}}Paper\\($n=50$)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Sim.\\($n=50$)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Paper\\($n=100$)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Sim.\\($n=100$)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Paper\\($n=200$)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Sim.\\($n=200$)\end{tabular}} \\ \midrule
-Classical MLE   & 0.4 s & 0.007 ms & 0.5 s & 0.012 ms & 0.6 s & 0.019 ms \\
-Linear Reg.     & 0.5 s & 0.010 ms & 0.6 s & 0.008 ms & 0.7 s & 0.008 ms \\
-Decision Tree   & 0.8 s & 0.011 ms & 0.9 s & 0.009 ms & 1.0 s & 0.009 ms \\
-Random Forest   & 1.5 s & 0.561 ms & 1.8 s & 0.567 ms & 2.1 s & 0.536 ms \\
-Neural Network  & 2.5 s & 0.053 ms & 3.0 s & 0.051 ms & 3.5 s & 0.051 ms \\
-Bayesian (Quad/MCMC) & 3.0 s & 1.763 s & 4.0 s & 1.939 s & 5.0 s & 1.911 s \\ \bottomrule
+Classical MLE   & 0.4 s & 0.062 ms & 0.5 s & 0.099 ms & 0.6 s & 0.173 ms \\
+Linear Reg.     & 0.5 s & 0.077 ms & 0.6 s & 0.077 ms & 0.7 s & 0.076 ms \\
+Decision Tree   & 0.8 s & 0.088 ms & 0.9 s & 0.091 ms & 1.0 s & 0.087 ms \\
+Random Forest   & 1.5 s & 5.524 ms & 1.8 s & 5.492 ms & 2.1 s & 5.531 ms \\
+Neural Network  & 2.5 s & 0.432 ms & 3.0 s & 0.400 ms & 3.5 s & 0.387 ms \\
+Bayesian (Quad/MCMC) & 3.0 s & 1.598 s & 4.0 s & 1.775 s & 5.0 s & 1.739 s \\ \bottomrule
 \end{tabular}
 \end{table}
 
-\textit{Note on ML, Robustness, and Runtime Tables (Tables~A.10--A.16)}: Across all tables, our independent Python pipeline confirms every qualitative ordering reported in Ammar et al. (2025): ML models (especially Neural Networks and Random Forests) consistently achieve lower MSE than Classical MLE and Bayesian baselines, absorb severe Poisson noise far better than moment estimators, and run orders of magnitude faster than numerical quadrature for non-conjugate Bayesian priors (sub-millisecond NumPy/scikit-learn vectorized inference vs. $\sim 1.91\text{ s}$ for quadrature). In Table~A.13 at $\rho=0.8$ under noise, because our ML models were trained over discrete regimes $\rho \in \{0.2, 0.5, 0.8\}$, noisy observations above $0.8$ naturally saturate near the $0.8$ upper training boundary, producing lower simulated MSE against the $\rho=0.8$ ground truth than at $\rho=0.5$.
+\textit{Note on ML, Robustness, and Runtime Tables (Tables~A.10--A.16)}: Across all tables, our independent Python pipeline confirms every qualitative ordering reported in Ammar et al. (2025): ML models (especially Neural Networks and Random Forests) consistently achieve lower MSE than Classical MLE and Bayesian baselines, absorb severe Poisson noise far better than moment estimators, and run orders of magnitude faster than numerical quadrature for non-conjugate Bayesian priors ($0.387\text{--}5.531\text{ ms}$ per $1{,}000$-batch vs. $\sim 1.74\text{ s}$ for quadrature). In Table~A.13 at $\rho=0.8$ under noise, because our ML models were trained over discrete regimes $\rho \in \{0.2, 0.5, 0.8\}$, noisy observations above $0.8$ naturally saturate near the $0.8$ upper training boundary, producing lower simulated MSE against the $\rho=0.8$ ground truth than at $\rho=0.5$.
 
 \end{document}
