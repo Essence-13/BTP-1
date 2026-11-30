@@ -1,10 +1,7 @@
 # 30-Minute Defense Slide Deck & Verbatim Speaker Script (45 Slides)
 
 **Project Title**: Traffic Intensity Estimation in Impatient $M/M/1$ Queues  
-**Decks Generated**:
-- PowerPoint (Animated + Transitions + Embedded Notes): `presentation/BTP_Final_Defense.pptx`
-- Interactive Animated HTML5 Deck (Transitions + Fragment Builds + Timer/Notes): `presentation/slides.html`
-- LaTeX Beamer PDF (45 Slides with Transitions): `presentation/presentation.pdf`
+**Presentation Deck**: Monochrome 45-Slide LaTeX Beamer PDF (`presentation/presentation.pdf`, source `presentation/presentation.tex`)  
 
 **Context**: B.Tech. Project Final Defense — Semester 7, Academic Year 2026-27  
 **Target Duration**: 25–27 Minutes Presentation + 3–5 Minutes Committee Q&A (Total 30:00)  
