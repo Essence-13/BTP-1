@@ -535,31 +535,8 @@ mle_cov  = np.mean((rho >= mle_ci_l) & (rho <= mle_ci_u))
         \item \textbf{SELF} $\big(L_{\text{SELF}}(\hat{\rho}, \rho) = (\hat{\rho} - \rho)^2\big)$: Symmetric penalty minimized by the posterior mean, $\hat{\rho}_{\text{SELF}} = \mathbb{E}[\rho \mid x]$.
         \item \textbf{PLF} $\big(L_{\text{PLF}}(\hat{\rho}, \rho) = \frac{(\hat{\rho} - \rho)^2}{\hat{\rho}}\big)$: Asymmetric penalty against underestimation minimized by $\hat{\rho}_{\text{PLF}} = \sqrt{\mathbb{E}[\rho^2 \mid x]}$.
     \end{itemize}
-\end{frame}
-
-% ==================== SLIDE 21: GAMMA & JEFFREYS PRIORS ====================
-\begin{frame}{Conjugate Gamma \& Objective Jeffreys Prior Formulations}
-    \small
-    \subhead{Conjugate Gamma Prior}
-    With $\rho \sim \text{Gamma}(a, b)$, $\tau_G(\rho) = \frac{b^a}{\Gamma(a)}\rho^{a-1}e^{-b\rho}$ ($a,b > 0$), multiplying by $e^{-n\rho}\rho^y$ yields exact conjugate posterior $\rho \mid x \sim \text{Gamma}(a+y,\, b+n)$. Thus:
-    $$\hat{\rho}^G_{\text{SELF}} = \frac{a+y}{b+n}, \qquad \hat{\rho}^G_{\text{PLF}} = \frac{\sqrt{(a+y)(a+y+1)}}{b+n}.$$
-    Closed-form updates eliminate MCMC or quadrature overhead entirely ($\sim 2.6\text{ ms}$ per $1{,}000$-batch).
-
-    \subhead{Objective Jeffreys Prior}
-    Using Poisson Fisher information $I(\rho) = n/\rho$, Jeffreys' non-informative invariant prior is $\tau_J(\rho) \propto \sqrt{I(\rho)} \propto \rho^{-1/2}$ ($a=0.5, b=0$). The exact posterior $\rho \mid x \sim \text{Gamma}(y+0.5,\, n)$ produces:
-    $$\hat{\rho}^J_{\text{SELF}} = \frac{y + 0.5}{n}, \qquad \hat{\rho}^J_{\text{PLF}} = \frac{\sqrt{(y+0.5)(y+1.5)}}{n}.$$
-\end{frame}
-
-% ==================== SLIDE 22: INVERTED BETA & PREDICTIVE PMFs ====================
-\begin{frame}{Inverted Beta Prior, Quadrature Stability \& Predictive Distributions}
-    \small
-    \subhead{Heavy-Tailed Inverted Beta Prior \& Numerical Integration}
-    On $\rho \in (0, \infty)$ with $a,b > 0$, $\tau_B(\rho) = \frac{1}{B(a,b)}\frac{\rho^{a-1}}{(1+\rho)^{a+b}}$ leads to non-conjugate posterior kernel $g(\rho|x) \propto \rho^{a+y-1}(1+\rho)^{-(a+b)}e^{-n\rho}$ and closed-form Tricomi $U$ estimators:
-    $$\hat{\rho}^B_{\text{SELF}} = \frac{(a+y)U(a+b, b-y, n)}{n\,U(a+b, b-y+1, n)}, \qquad \hat{\rho}^B_{\text{PLF}} = \sqrt{\frac{(a+y)(a+y+1)U(a+b, b-y-1, n)}{n^2\,U(a+b, b-y+1, n)}}.$$
-    Notice that Ammar et al.\ (2025) Table~2--3 labels this family as bounded $\text{Beta}(a,b)$, whereas on $\rho \in (0,\infty)$ it is the \textbf{Inverted Beta} (Beta Prime) prior. We evaluate exact moments via mode-centered quadrature at $\rho_0 = \max(0.01, \frac{a+y-1}{n+0.1})$.
-
-    \subhead{Posterior Predictive Occupancy PMFs}
-    Integrating $P(M=m|x) = \int_0^\infty \frac{e^{-\rho}\rho^m}{m!}g(\rho|x)\,d\rho$ yields negative-binomial predictive PMFs for Gamma/Jeffreys and confluent hypergeometric predictive PMFs for Inverted Beta.
+    \vspace{0.10em}
+    {\footnotesize\textit{Note: Detailed closed-form and quadrature derivations for the three priors are placed in Annexures~A.7--A.8.}}
 \end{frame}
 
 % ==================== SLIDE 23: CODE SNIPPET - BAYESIAN ====================
@@ -807,7 +784,7 @@ def get_ml_models():
 \begin{frame}{Critical Audit: Grid-Prior Bias vs.\ Unseen Off-Grid Generalization}
     \small
     \subhead{Why ML Beats CRLB On-Grid — And Is Not a ``Fair Fight'' Against Unbiased MLE}
-    In the on-grid benchmark (Slide~32), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
+    In the on-grid benchmark (Slide~30), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
 
     \subhead{Direct Experimental Stress Test on Unseen Off-Grid Values ($\rho = 0.35, 0.65$, $1{,}000$ Trials)}
     \begin{center}
@@ -1003,13 +980,13 @@ def get_ml_models():
     \begin{itemize}
         \setlength{\itemsep}{3.5pt}
         \item \textbf{Q1: Why Poisson equilibrium instead of Geometric?} State-dependent joining $b_n = \frac{1}{n+1}$ reduces effective births to $\frac{\lambda}{n+1}$, giving factorial product $\frac{\rho^n}{n!}$ and $P_n = e^{-\rho}\rho^n/n!$ for every finite $\rho < \infty$ (Slides 8--9).
-        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 34).
-        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 38).
-        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 39).
+        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 32).
+        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 36).
+        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 37).
     \end{itemize}
     \vspace{0.25em}
     \centering
-    {\normalsize\bfseries Thank You! Questions Welcome --- Annexures A.1--A.6 Follow.}
+    {\normalsize\bfseries Thank You! Questions Welcome --- Annexures A.1--A.8 Follow.}
 \end{frame}
 
 % =============================================================
@@ -1113,6 +1090,31 @@ def get_ml_models():
 
     \subhead{System Stability}
     A queueing system is stable when occupancy remains probabilistically bounded over infinite time: empty-state probability is strictly positive ($P_0 > 0$), the normalizing series converges ($\sum_{n=0}^\infty P_n = 1 < \infty$), and expected backlog is finite ($L = \mathbb{E}[X] < \infty$).
+\end{frame}
+
+% ==================== SLIDE 49: ANNEXURE A.7 (GAMMA & JEFFREYS PRIORS) ====================
+\begin{frame}{Annexure A.7: Conjugate Gamma \& Objective Jeffreys Prior Formulations}
+    \small
+    \subhead{Conjugate Gamma Prior}
+    With $\rho \sim \text{Gamma}(a, b)$, $\tau_G(\rho) = \frac{b^a}{\Gamma(a)}\rho^{a-1}e^{-b\rho}$ ($a,b > 0$), multiplying by $e^{-n\rho}\rho^y$ yields exact conjugate posterior $\rho \mid x \sim \text{Gamma}(a+y,\, b+n)$. Thus:
+    $$\hat{\rho}^G_{\text{SELF}} = \frac{a+y}{b+n}, \qquad \hat{\rho}^G_{\text{PLF}} = \frac{\sqrt{(a+y)(a+y+1)}}{b+n}.$$
+    Closed-form updates eliminate MCMC or quadrature overhead entirely ($\sim 2.6\text{ ms}$ per $1{,}000$-batch).
+
+    \subhead{Objective Jeffreys Prior}
+    Using Poisson Fisher information $I(\rho) = n/\rho$, Jeffreys' non-informative invariant prior is $\tau_J(\rho) \propto \sqrt{I(\rho)} \propto \rho^{-1/2}$ ($a=0.5, b=0$). The exact posterior $\rho \mid x \sim \text{Gamma}(y+0.5,\, n)$ produces:
+    $$\hat{\rho}^J_{\text{SELF}} = \frac{y + 0.5}{n}, \qquad \hat{\rho}^J_{\text{PLF}} = \frac{\sqrt{(y+0.5)(y+1.5)}}{n}.$$
+\end{frame}
+
+% ==================== SLIDE 50: ANNEXURE A.8 (INVERTED BETA & PREDICTIVE PMFs) ====================
+\begin{frame}{Annexure A.8: Inverted Beta Prior, Quadrature Stability \& Predictive PMFs}
+    \small
+    \subhead{Heavy-Tailed Inverted Beta Prior \& Numerical Integration}
+    On $\rho \in (0, \infty)$ with $a,b > 0$, $\tau_B(\rho) = \frac{1}{B(a,b)}\frac{\rho^{a-1}}{(1+\rho)^{a+b}}$ leads to non-conjugate posterior kernel $g(\rho|x) \propto \rho^{a+y-1}(1+\rho)^{-(a+b)}e^{-n\rho}$ and closed-form Tricomi $U$ estimators:
+    $$\hat{\rho}^B_{\text{SELF}} = \frac{(a+y)U(a+b, b-y, n)}{n\,U(a+b, b-y+1, n)}, \qquad \hat{\rho}^B_{\text{PLF}} = \sqrt{\frac{(a+y)(a+y+1)U(a+b, b-y-1, n)}{n^2\,U(a+b, b-y+1, n)}}.$$
+    Notice that Ammar et al.\ (2025) Table~2--3 labels this family as bounded $\text{Beta}(a,b)$, whereas on $\rho \in (0,\infty)$ it is the \textbf{Inverted Beta} (Beta Prime) prior. We evaluate exact moments via mode-centered quadrature at $\rho_0 = \max(0.01, \frac{a+y-1}{n+0.1})$.
+
+    \subhead{Posterior Predictive Occupancy PMFs}
+    Integrating $P(M=m|x) = \int_0^\infty \frac{e^{-\rho}\rho^m}{m!}g(\rho|x)\,d\rho$ yields negative-binomial predictive PMFs for Gamma/Jeffreys and confluent hypergeometric predictive PMFs for Inverted Beta.
 \end{frame}
 
 \end{document}
