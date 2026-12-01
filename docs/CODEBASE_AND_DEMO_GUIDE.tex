@@ -1,0 +1,315 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.68in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings}
+\usepackage{hyperref}
+\sloppy
+
+\definecolor{pureblack}{RGB}{0, 0, 0}
+\definecolor{navyaccent}{RGB}{25, 75, 145}
+\definecolor{tealaccent}{RGB}{15, 118, 110}
+\definecolor{slatebg}{RGB}{244, 246, 250}
+\definecolor{rulegray}{RGB}{185, 193, 204}
+\definecolor{codebg}{RGB}{247, 248, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navyaccent,
+    urlcolor=navyaccent
+}
+
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize B.Tech.\ Project -- 1 \textbar{} Codebase, Live Demo \& Technical Reference Guide}
+\rhead{\footnotesize IIT Jammu --- Department of Mathematics}
+\cfoot{\footnotesize \thepage}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\fontsize{8}{10.5}\selectfont\color{pureblack},
+    keywordstyle=\bfseries\color{navyaccent},
+    commentstyle=\itshape\color{tealaccent},
+    stringstyle=\color{pureblack},
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{rulegray},
+    framesep=5pt,
+    xleftmargin=0.6em,
+    xrightmargin=0.4em,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    aboveskip=0.5em,
+    belowskip=0.5em
+}
+
+\newcommand{\cmdbox}[1]{\noindent\colorbox{slatebg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\ttfamily\small #1}}\par}
+
+\begin{document}
+
+% ==================== TITLE BLOCK ====================
+\begin{center}
+    {\scriptsize\bfseries\color{navyaccent} B.TECH.\ PROJECT -- 1 \quad\textbar{}\quad TEAM REFERENCE \& DEFENSE DEMO HANDBOOK}\\[0.35em]
+    {\Large\bfseries Codebase Architecture, Live Demo Playbook, and Technical Implementation Reference}\\[0.35em]
+    {\small\textit{Benchmarking Parametric, Bayesian, and Machine Learning Estimators for Congestion Analysis in Impatient Queueing Systems}}\\[0.5em]
+    {\small\textbf{Team:} Sachin Kumar Sah (2023UMA0234) \textbar{} Nishchay Chaudhary (2023UMA0226) \quad---\quad \textbf{Supervisor:} Dr.\ Nitin}\\
+    {\small Department of Mathematics, Indian Institute of Technology, Jammu}
+\end{center}
+\noindent\rule{\textwidth}{0.8pt}
+
+\tableofcontents
+\vspace{0.5em}
+\noindent\rule{\textwidth}{0.4pt}
+
+% =====================================================
+% PART I: COMPLETE CODEBASE ARCHITECTURE
+% =====================================================
+\section{Complete Codebase Map \& File Architecture}
+
+All source code lives inside \texttt{src/} ($2{,}428$ total Python lines), outputs CSV tables to \texttt{results/}, writes 13 publication plots to \texttt{figures/} plus the DES check plot to \texttt{presentation/figs\_color/}, and feeds the LaTeX report (\texttt{report/final\_report.tex}) and Beamer defense deck (\texttt{presentation/presentation.tex}).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcl>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\textbf{File / Folder} & \textbf{Lines} & \textbf{Primary Outputs} & \textbf{Exact Responsibility} \\ \midrule
+\texttt{src/queue\_simulator.py} & 168 & In-memory arrays / features & Continuous-time DES class (\texttt{MM1BalkingDiscreteEventSimulator}), fast stationary sampler (\texttt{sample\_stationary\_queue}), and 10-feature extractor (\texttt{extract\_features\_from\_sequence}). \\
+\texttt{src/validate\_des.py} & 174 & \texttt{results/des\_validation\_summary.csv}, \texttt{fig\_des\_poisson\_match.png} & Independent DES verification across $\rho \in \{0.2, 0.5, 0.8\}$ without Poisson shortcuts; $\chi^2$ and lag-1 checks. \\
+\texttt{src/estimators.py} & 169 & In-memory estimates / models & Vectorized \texttt{mle\_estimator}, analytical \texttt{bayes\_gamma} \& \texttt{bayes\_jeffreys}, quadrature \texttt{bayes\_inverted\_beta}, and \texttt{get\_ml\_models}. \\
+\texttt{src/experiments.py} & 415 & \texttt{results/experiment1..4*.csv} & Runs Experiments 1--4 (Classical/Bayes 5,000-rep grid, ML 30k benchmark, robustness noise/balking shifts, 1,000-batch timing). \\
+\texttt{src/appendix\_simulation.py} & 219 & \texttt{results/appendix\_*.csv} & Supplementary priors (\texttt{InvBeta} sweeps), exact 95\% CI mean bounds, and 1,000-resample ML bootstrap 95\% CIs. \\
+\texttt{src/generate\_visualizations.py} & 694 & \texttt{figures/fig1..fig13*.png} & Reads \texttt{results/*.csv} and generates all 13 main + appendix PNG plots at 300\,DPI. \\
+\texttt{src/generate\_report\_pdf.py} & 589 & \texttt{report/report.html} (+ Chrome PDF) & Legacy HTML/MathJax report builder (separate from the primary LaTeX \texttt{tectonic} build in \texttt{report/final\_report.tex}). \\ \midrule
+\texttt{bin/tectonic} & --- & \texttt{presentation.pdf}, \texttt{final\_report.pdf} & Standalone local TeX compiler binary ($\sim 60$\,MB, works offline). \\
+\texttt{venv/} & --- & Python 3.14 runtime & Symlinked virtual environment containing \texttt{numpy}, \texttt{scipy}, \texttt{pandas}, \texttt{scikit-learn}, \texttt{matplotlib}. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Module Dependency \& Data-Flow Diagram}
+
+\begin{center}
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=2pt, draw=pureblack, fill=slatebg, thick, minimum width=3.1cm, minimum height=1.15cm, align=center, font=\scriptsize},
+    bluebox/.style={rectangle, rounded corners=2pt, draw=navyaccent, fill=slatebg, very thick, minimum width=3.1cm, minimum height=1.15cm, align=center, font=\scriptsize},
+    tealbox/.style={rectangle, rounded corners=2pt, draw=tealaccent, fill=slatebg, very thick, minimum width=3.1cm, minimum height=1.15cm, align=center, font=\scriptsize},
+    arr/.style={->, >=Stealth, thick, color=navyaccent},
+    tarr/.style={->, >=Stealth, thick, color=tealaccent}
+]
+    \node[bluebox] (qsim) at (0, 1.3) {\texttt{queue\_simulator.py}\\DES class, \texttt{rng.poisson},\\10-feature extractor};
+    \node[bluebox] (est) at (0, -1.3) {\texttt{estimators.py}\\MLE, 3 Bayes priors,\\LR / DT / RF / MLP};
+
+    \node[tealbox] (des) at (4.5, 2.1) {\texttt{validate\_des.py}\\Physical DES check\\$\to$ \texttt{fig\_des\_poisson\_match.png}};
+    \node[box] (exp) at (4.5, 0) {\texttt{experiments.py}\\Exp 1--4 pipelines\\$\to$ \texttt{results/experiment1..4.csv}};
+    \node[box] (app) at (4.5, -2.0) {\texttt{appendix\_simulation.py}\\Extra priors \& CIs\\$\to$ \texttt{results/appendix\_*.csv}};
+
+    \node[box] (viz) at (9.0, -0.8) {\texttt{generate\_visualizations.py}\\Plots 1--13\\$\to$ \texttt{figures/fig1..13.png}};
+    \node[tealbox] (tex) at (13.3, 0.5) {\texttt{bin/tectonic}\\Compiles \texttt{presentation.tex}\\and \texttt{final\_report.tex}};
+
+    \draw[tarr] (qsim.east) |- (des.west);
+    \draw[arr] (qsim.east) -- (exp.west);
+    \draw[arr] (est.east) -- (exp.west);
+    \draw[arr] (qsim.east) |- (app.west);
+    \draw[arr] (est.east) |- (app.west);
+    \draw[arr] (exp.east) -- (viz.west);
+    \draw[arr] (app.east) -- (viz.west);
+    \draw[tarr] (des.east) -| (tex.north);
+    \draw[arr] (viz.east) -- (tex.west);
+\end{tikzpicture}
+}
+\end{center}
+
+\subsection{Key Architectural Design Fact (DES vs.\ Fast Monte Carlo)}
+A crucial detail for defense clarity: \texttt{src/queue\_simulator.py} implements \textbf{both} the full continuous-time next-event simulator (\texttt{MM1BalkingDiscreteEventSimulator}, lines 22--102) \textbf{and} \texttt{sample\_stationary\_queue} (lines 105--114), which directly calls \texttt{rng.poisson(lam=rho, size=(num\_replications, sample\_size))}.
+\begin{itemize}
+    \setlength{\itemsep}{2pt}
+    \item \texttt{src/validate\_des.py} runs \texttt{MM1BalkingDiscreteEventSimulator} across $\rho \in \{0.2, 0.5, 0.8\}$ ($240{,}000$ post-warmup physical events each, zero \texttt{rng.poisson} calls) to prove empirically that physical exponential arrivals + $1/(X+1)$ balking + exponential service match analytical $\text{Poisson}(\rho)$ within $\max_n |\hat{P}_n - P_n| \le 0.00116$ ($\chi^2$ $p \in [0.126, 0.431]$).
+    \item Once physical equivalence is established, \texttt{experiments.py} and \texttt{appendix\_simulation.py} safely use vectorized \texttt{rng.poisson} draws so $75{,}000$+ Monte Carlo batches and $30{,}000$ ML sequences execute in seconds instead of hours.
+\end{itemize}
+
+% =====================================================
+% PART II: LIVE PROFESSOR DEMO PLAYBOOK
+% =====================================================
+\section{Live Professor Demo Playbook (When to Run Which File)}
+
+Always run Python scripts using the project virtual environment (\texttt{./venv/bin/python}) from the repository root (\texttt{BTP\_FRESH}). Never rely on bare system \texttt{python3}, which may lack \texttt{scipy} or \texttt{scikit-learn}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.5cm}c>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+\textbf{What the Professor Asks For} & \textbf{Exact Command to Run} & \textbf{Time} & \textbf{Outputs / What to Point Out} \\ \midrule
+\textbf{1. Prove physical queue simulator gives Poisson($\rho$)} & \texttt{./venv/bin/python src/validate\_des.py} & $\sim 5$\,s & Prints $\hat{P}_0, \hat{L}$, balking \%, $\max|\Delta P|$, lag-1 corr ($\approx 0$), and $\chi^2$ $p$-values; writes \texttt{des\_validation\_summary.csv} \& \texttt{fig\_des\_poisson\_match.png}. \\
+\textbf{2. Run quick live inference on synthetic queue batch} & Inline \texttt{python -c} snippet (see Section~2.2) & $< 1$\,s & Shows DES sample $\to$ MLE, Gamma, Jeffreys, InvBeta estimates live without touching cached CSVs. \\
+\textbf{3. Re-run ML, robustness \& runtime benchmarks (Exp 2--4)} & \texttt{./venv/bin/python src/experiments.py} & $\sim 15$\,s & Overwrites \texttt{experiment2..4.csv} deterministically (\texttt{seed=42}). \textbf{Note:} skips Exp 1 if its CSV already exists! \\
+\textbf{4. Force full fresh Exp 1 run (MLE + 3 Bayes priors, 5k reps)} & \texttt{./venv/bin/python -c "import sys; sys.path.insert(0,'src'); from experiments import run\_experiment\_1\_classical\_bayesian; run\_experiment\_1\_classical\_bayesian()"} & $\sim 35$\,s & Regenerates \texttt{experiment1\_classical\_bayesian.csv} across all 15 $(\rho, n)$ cells ($5{,}000$ reps; $500$ reps for InvBeta quadrature). \\
+\textbf{5. Re-run supplementary Bayes priors \& bootstrap 95\% CIs} & \texttt{./venv/bin/python src/appendix\_simulation.py} & $\sim 20$\,s & Regenerates \texttt{appendix\_extra\_priors.csv}, \texttt{appendix\_ci\_bounds.csv}, \texttt{appendix\_ml\_bootstrap\_ci.csv}. \\
+\textbf{6. Regenerate all 13 report/deck plots from CSVs} & \texttt{./venv/bin/python src/generate\_visualizations.py} & $\sim 12$\,s & Writes \texttt{figures/fig1..fig13*.png} at 300\,DPI from \texttt{results/*.csv}. \\
+\textbf{7. Show off-grid ($\rho \in \{0.35, 0.65\}$) \& noise-corrected MLE audit} & Inline audit command (see Section~2.3) & $\sim 12$\,s & Demonstrates MLE beating RF by $3.4\text{--}6\times$ off-grid at $n=200$, and debiased MLE cutting MSE from $0.258$ to $\sim 0.010$ under $\lambda_{\text{noise}}=0.5$. \\
+\textbf{8. Recompile slides or report PDF cleanly offline} & \texttt{./bin/tectonic presentation/ presentation.tex -o presentation/} & $\sim 10$\,s & Produces 49-slide PDF with zero warnings (for report use \texttt{report/final\_report.tex -o report/}). \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Critical Demo Warning: Experiment 1 Caching Guard (\texttt{src/experiments.py}, lines 405--410)}
+When you run \texttt{./venv/bin/python src/experiments.py}, \texttt{\_\_main\_\_} checks:
+\begin{lstlisting}
+if not os.path.exists(exp1_path) or os.path.getsize(exp1_path) == 0:
+    df_exp1 = run_experiment_1_classical_bayesian(num_reps=5000)
+else:
+    print(f"Experiment 1 results already cached in {exp1_path}, proceeding...")
+\end{lstlisting}
+If a professor asks to re-run \emph{only} the ML/stress/runtime experiments, plain \texttt{src/experiments.py} finishes fast ($\sim 15$\,s) because Exp~1 stays cached. If they explicitly ask to re-run Experiment~1 live, run Demo Command~4 above so you do not get surprised by the cache message.
+
+\subsection{Safe 1-Second Live Estimator Demo Snippet}
+\begin{lstlisting}[language=bash]
+./venv/bin/python -c "
+import sys, numpy as np; sys.path.insert(0, 'src')
+from queue_simulator import MM1BalkingDiscreteEventSimulator
+from estimators import mle_estimator, bayes_gamma, bayes_jeffreys, bayes_inverted_beta
+sim = MM1BalkingDiscreteEventSimulator(lam=0.5, mu=1.0, seed=42)
+out = sim.run_simulation(max_events=25000, warmup_events=5000)
+# Sample at fixed time gaps (dt=20) so snapshots are uniform-time steady-state draws
+tg = np.arange(0.0, out['times'][-1] - 1e-9, 20.0)
+snap = out['states'][np.clip(np.searchsorted(out['times'], tg, side='right') - 1, 0, len(out['states'])-1)]
+print('N snapshots:', len(snap), '| Balk rate:', round(out['balk_fraction']*100, 2), '%')
+print('MLE        :', round(float(mle_estimator(snap)), 4))
+print('Gamma      :', [round(float(v), 4) for v in bayes_gamma(snap, 1, 1, 'SELF')])
+print('Jeffreys   :', [round(float(v), 4) for v in bayes_jeffreys(snap, 'PLF')])
+print('InvBeta    :', [round(float(v), 4) for v in bayes_inverted_beta(snap, 2, 2, 'SELF')])
+"
+\end{lstlisting}
+{\footnotesize\textit{Why \texttt{tg} clock sampling?} Sampling \texttt{out['states']} at fixed clock intervals (\texttt{dt=20}) matches true steady-state occupancy ($\text{MLE} \approx 0.5009$ above), whereas slicing raw event indices (\texttt{states[::k]}) size-biases toward busier states because transitions occur faster when $X > 0$.}
+
+\subsection{Live Off-Grid (\texorpdfstring{$\rho = 0.35, 0.65$}{rho = 0.35, 0.65}) \& Noise-Corrected MLE Demo}
+\begin{lstlisting}[language=bash]
+./venv/bin/python -c "
+import sys, numpy as np; sys.path.insert(0, 'src')
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error
+from queue_simulator import extract_features_from_sequence
+from estimators import get_ml_models
+rng = np.random.default_rng(42); X, y, m = [], [], []
+for r in [0.2, 0.5, 0.8]:
+    for n in [10, 20, 50, 100, 200]:
+        for s in rng.poisson(r, (2000, n)):
+            X.append(extract_features_from_sequence(s)); y.append(r); m.append((r, n))
+X, y, m = np.array(X), np.array(y), np.array(m)
+Xtv, _, ytv, _ = train_test_split(X, y, test_size=0.15, random_state=42, stratify=m[:,0])
+Xtr, _, ytr, _ = train_test_split(Xtv, ytv, test_size=0.1765, random_state=42)
+sc = StandardScaler().fit(Xtr); mods = get_ml_models()
+for k, v in mods.items(): v.fit(sc.transform(Xtr) if k in ['Linear Regression','Neural Network'] else Xtr, ytr)
+r2 = np.random.default_rng(123)
+for ru in [0.35, 0.65]:
+    Xu = np.array([extract_features_from_sequence(s) for s in r2.poisson(ru, (1000, 200))])
+    print(f'Off-grid rho={ru}, n=200 | MLE={mean_squared_error(np.full(1000,ru), Xu[:,0]):.5f} | RF={mean_squared_error(np.full(1000,ru), mods[\"Random Forest\"].predict(Xu)):.5f}')
+r3 = np.random.default_rng(42)
+sq = r3.poisson(0.5, (1500, 100)) + r3.poisson(0.5, (1500, 100))
+print('Noise=0.5 | Raw MLE:', round(mean_squared_error(np.full(1500,0.5), sq.mean(-1)), 5), '| Corrected:', round(mean_squared_error(np.full(1500,0.5), np.maximum(0, sq.mean(-1)-0.5)), 5))
+"
+\end{lstlisting}
+
+% =====================================================
+% PART III: DETAILED IMPLEMENTATION OF MLE, BAYES & ML
+% =====================================================
+\section{Detailed Technical Reference: How Each Estimator Was Implemented}
+
+\subsection{Classical Maximum Likelihood Estimation (MLE)}
+\textbf{Mathematical Rule:} Given spaced i.i.d.\ stationary counts $X_1, \dots, X_n \sim \text{Poisson}(\rho)$ with total $y = \sum_{i=1}^n x_i$, maximizing $\ell(\rho) = -n\rho + y\ln\rho - \sum \ln(x_i!)$ gives $\hat{\rho}_{\text{MLE}} = \bar{x} = \frac{y}{n}$, with exact theoretical $\text{MSE} = \frac{\rho}{n}$.
+
+\textbf{Implementation (\texttt{src/estimators.py}, lines 31--37 \& \texttt{src/experiments.py}, lines 52--69):}
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Vectorized Batch Evaluation:} \texttt{mle\_estimator(samples)} returns \texttt{np.mean(samples, axis=-1)}, processing all $5{,}000$ replications of size $n$ simultaneously ($0.173\text{ ms}$ per $1{,}000$ batches at $n=200$).
+    \item \textbf{Wald 95\% Confidence Interval:} Standard error is guarded against zero sample mean via \texttt{mle\_se = np.sqrt(np.maximum(1e-6, mle\_est / n))}, then \texttt{mle\_est +/- 1.96 * mle\_se}. At $n=10$, discrete Poisson skewness causes empirical coverage to drop to $86.0\%\text{--}89.5\%$ (and lower bounds can turn negative, e.g., $-0.049$ at $\rho=0.2$).
+    \item \textbf{Two Evaluation Scopes:} Experiment~1 evaluates $5{,}000$ batches per $(\rho, n)$ cell (\texttt{0.0494} at $\rho=0.5, n=10$; \texttt{0.0025} at $n=200$). Experiment~2 evaluates \texttt{X\_sub[:, 0]} (mean queue length) on the exact same held-out test slice used by ML models (\texttt{0.0478} at $n=10$; \texttt{0.00275} at $n=200$) for apples-to-apples comparison.
+\end{enumerate}
+
+\subsection{Bayesian Framework (\texorpdfstring{3 Prior Families $\times$ 2 Loss Functions}{3 Prior Families x 2 Loss Functions})}
+Every Bayesian estimator updates prior $\tau(\rho)$ using $L(\rho \mid x) \propto e^{-n\rho}\rho^y$ and returns a point estimate under two loss (error) functions alongside 95\% credible intervals (CrIs):
+\begin{itemize}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{SELF (Squared Error Loss Function):} $(\hat{\rho}-\rho)^2 \implies \hat{\rho}_{\text{SELF}} = \mathbb{E}[\rho \mid x]$.
+    \item \textbf{PLF (Precautionary Loss Function):} $\frac{(\hat{\rho}-\rho)^2}{\hat{\rho}} \implies \hat{\rho}_{\text{PLF}} = \sqrt{\mathbb{E}[\rho^2 \mid x]}$ (builds an upward buffer against underestimating congestion).
+\end{itemize}
+
+\begin{enumerate}
+    \setlength{\itemsep}{3pt}
+    \item \textbf{Conjugate Gamma Prior --- \texttt{bayes\_gamma(samples, a, b, loss)}:}
+    Prior $\rho \sim \text{Gamma}(a, b)$ produces exact conjugate posterior $\rho \mid x \sim \text{Gamma}(a+y, b+n)$.
+    \begin{itemize}
+        \item \emph{Point estimators:} \texttt{(a + y) / (b + n)} for SELF; \texttt{np.sqrt((a + y) * (a + y + 1.0)) / (b + n)} for PLF.
+        \item \emph{95\% CrI:} Exact quantiles \texttt{stats.gamma.ppf([0.025, 0.975], a=a+y, scale=1.0/(b+n))}.
+        \item \emph{Configurations in Exp~1:} $(a, b) \in \{(1,1), (0.4,0.4), (0.4,1.0), (1.0,0.4)\}$ across $5{,}000$ replications. Pure closed-form arithmetic runs in just $2.643\text{ ms}$ per $1{,}000$ batches at $n=200$.
+    \end{itemize}
+
+    \item \textbf{Objective Jeffreys Prior --- \texttt{bayes\_jeffreys}:}
+    Non-informative prior $\tau_J(\rho) \propto \rho^{-1/2}$ is algebraically identical to $\text{Gamma}(a=0.5, b=0)$. Posterior $\rho \mid x \sim \text{Gamma}(y+0.5, n)$ uses \texttt{(y+0.5)/n} (SELF), \texttt{sqrt((y+0.5)*(y+1.5))/n} (PLF), and \texttt{stats.gamma.ppf(..., a=y+0.5, scale=1/n)}. Achieves $\ge 93.1\%$ coverage and closely matches Paper Tables~6 \& 9.
+
+    \item \textbf{Heavy-Tailed Inverted Beta Prior --- \texttt{bayes\_inverted\_beta}:}
+    Prior $\tau_B(\rho) = \frac{1}{B(a,b)}\frac{\rho^{a-1}}{(1+\rho)^{a+b}}$ on $(0, \infty)$ gives non-conjugate posterior kernel $g(\rho \mid x) \propto \rho^{a+y-1}(1+\rho)^{-(a+b)}e^{-n\rho}$.
+    \begin{itemize}
+        \item \emph{Overflow-safe quadrature:} Evaluating $\rho^y e^{-n\rho}$ naively overflows float64 when $y, n \approx 200$. Our code locates mode $\rho_0 = \max\big(0.01, \frac{a+y-1}{n+0.1}\big)$, evaluates \texttt{log\_k(r) = (a+y-1)*log(r) - (a+b)*log1p(r) - n*r}, shifts by \texttt{exp(log\_k(r) - log\_k(rho0))} so the peak equals $1.0$, and integrates $1$, $\rho$, $\rho^2$ over $(0, \infty)$ via \texttt{scipy.integrate.quad} (\texttt{limit=200}, with Gamma fallback if \texttt{denom <= 0}).
+        \item \emph{CrI \& Runtime Note:} Approximated via \texttt{max(0, e\_rho - 1.96*post\_sd)} to \texttt{e\_rho + 1.96*post\_sd} with \texttt{post\_sd = sqrt(max(1e-6, e\_rho2 - e\_rho**2))}. At $\rho=0.2, n=10$, symmetric $\pm 1.96\sigma$ makes \texttt{InvBeta(1,1)} over-wide (\texttt{100\%} coverage). Because \texttt{quad} runs sequentially ($1.739\text{ s}$ per 1,000 at $n=200$), Exp~1 uses $500$ replications (\texttt{samples[:500]}) for $(1,1), (2,2), (1,2)$, and \texttt{appendix\_simulation.py} adds $(0.5,0.5), (3,3), (5,5), (2,1)$.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Machine Learning Pipeline \& Individual Model Details}
+
+\subsubsection*{Data Generation, Feature Engineering \& Leakage-Free Split (\texttt{experiments.py}, \texttt{queue\_simulator.py})}
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Training/Test Corpus:} Generated in \texttt{\_\_main\_\_} with \texttt{num\_samples\_per\_cond=2000} (function default is \texttt{3000}, overridden to \texttt{2000} at line 412) across $3\,\rho \in \{0.2, 0.5, 0.8\}$ and $5\,n \in \{10, 20, 50, 100, 200\}$ using \texttt{seed=42} $\implies$ \textbf{$30{,}000$ total sequences}.
+    \item \textbf{10 Observable Features (\texttt{extract\_features\_from\_sequence}):} From each sequence $x$ (hiding true $\lambda, \mu, b_n$), extracts indices \texttt{0..9}:
+    (0) \texttt{mean\_val} $\bar{x}$, (1) \texttt{var\_val} $s^2$, (2) skewness proxy $\bar{x} - \text{median}(x)$, (3) idle proxy $\hat{P}_0 = \text{mean}(x = 0)$, (4) congestion proxy $\text{mean}(x \ge 2)$, (5) \texttt{max\_val}, (6) first-difference variance \texttt{var(diff(x))}, (7) lag-1 autocorrelation \texttt{corrcoef} (guarded by \texttt{std > 1e-5} and \texttt{nan\_to\_num}, returning \texttt{0.0} if $n \le 1$), (8) early half mean \texttt{mean(x[:n//2])}, and (9) late half mean \texttt{mean(x[n//2:])}.
+    \item \textbf{70/15/15 Split \& Scaling:} First \texttt{train\_test\_split} with \texttt{test\_size=0.15}, \texttt{random\_state=42}, and \texttt{stratify=meta[:,0]} holds out $4{,}500$ test sequences ($15\%$) evenly across $\rho$. Second split (\texttt{test\_size=0.1765}) divides the remaining $25{,}500$ rows into $\approx 21{,}000$ train ($70\%$) and $\approx 4{,}500$ validation ($15\%$). \texttt{StandardScaler()} fits \textbf{only on \texttt{X\_train}} and transforms \texttt{X\_val}/\texttt{X\_test} strictly for linear and neural models.
+\end{enumerate}
+
+\subsubsection*{Exact Model Configurations, Roles \& Behavior (\texttt{src/estimators.py}, lines 161--169)}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Owner} & \textbf{Inputs} & \textbf{Exact Scikit-Learn Config} & \textbf{Strengths, Weaknesses \& Speed ($n=200$)} \\ \midrule
+\textbf{Linear Regression} & Sachin & Scaled & \texttt{LinearRegression()} (OLS on 10 scaled features) & Simplest ML baseline (\texttt{0.0309} at $\rho=0.5, n=10$; \texttt{1.53e-3} at $n=200$). Best ML extrapolation off-grid (\texttt{0.00305} at $\rho=0.35$) because it is linear; latency \texttt{0.076\,ms}. \\
+\textbf{Decision Tree} & Sachin & Raw & \texttt{DecisionTreeRegressor(max\_depth=5, random\_state=42)} & Piecewise-constant axis splits ($\le 32$ leaves). Strong on-grid (\texttt{0.0265} at $n=10$; \texttt{0.57e-3} at $n=200$); quantization error hurts off-grid (\texttt{0.01073}); latency \texttt{0.087\,ms}. \\
+\textbf{Random Forest} & Nishchay & Raw & \texttt{RandomForestRegressor(n\_estimators = 100, max\_depth = 6, random\_state = 42, n\_jobs = -1)} & 100 depth-6 bagged trees (\texttt{97.6\%} importance on $\bar{x}$). Best on-grid at $n=200$ (\texttt{0.55e-3} at $\rho=0.5$; \texttt{0.53e-3} at $\rho=0.8$), worst off-grid ($6\times$ worse than MLE at $\rho=0.35$); \texttt{5.531\,ms}. \\
+\textbf{Neural Network (MLP)} & Nishchay & Scaled & \texttt{MLPRegressor(hidden\_layer\_sizes = (64, 32, 16), activation='relu', alpha=0.01, learning\_rate\_init=0.005, max\_iter=200, random\_state=42)} & 3 hidden ReLU layers + Adam + L2 reg. Best at $n=10, \rho=0.5$ (\texttt{0.0242}); smoother off-grid than trees (\texttt{0.00739}), yet still snaps toward grid points; saturates at $[0.2, 0.8]$ under noise (\texttt{0.0839} vs.\ raw MLE \texttt{0.2570}); latency \texttt{0.387\,ms}. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Important Benchmarking Nuances to Know in Defense Q\&A}
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Exp 4 Runtime Overrides:} In \texttt{run\_experiment\_4\_runtime()} (\texttt{src/experiments.py}, lines 370 \& 378), timing runs \texttt{RandomForestRegressor} with \texttt{n\_jobs=1} (single-core clean timing avoiding thread-pool overhead on 1,000 rows) and \texttt{MLPRegressor} with \texttt{max\_iter=50} during the dummy fit, timing only \texttt{.predict(feats)} averaged over 50 calls (20 for RF). Inverted Beta runtime (\texttt{1.739\,s}) is timed on 100 replications and multiplied by $1{,}000/100 = 10$.
+    \item \textbf{Exp 3 Robustness Simulation (\texttt{src/experiments.py}, lines 255--286):} Evaluates $1{,}500$ batches at $n=100$ by adding independent \texttt{rng.poisson(nl)} counts for sensor noise $\lambda_{\text{noise}} \in \{0.1, 0.3, 0.5\}$, and shifts effective intensity via \texttt{eff\_rho = rho * (1.0 - 0.2 * bs)} for balking shifts of $10\%$ and $30\%$.
+    \item \textbf{Exact Runtime Benchmark Snapshot (\texttt{results/experiment4\_runtimes.csv}, per 1,000 Batches):}
+    MLE takes \texttt{0.062 / 0.099 / 0.173\,ms} ($n=50/100/200$); LR \texttt{0.077 / 0.077 / 0.076\,ms}; DT \texttt{0.088 / 0.091 / 0.087\,ms}; MLP \texttt{0.432 / 0.400 / 0.387\,ms}; RF \texttt{5.524 / 5.492 / 5.531\,ms}; Analytical Bayes Gamma \texttt{2.090 / 2.840 / 2.643\,ms}; Quadrature InvBeta \texttt{1.598 / 1.775 / 1.739\,s}.
+\end{enumerate}
+
+\end{document}
