@@ -445,9 +445,6 @@ def sample_stationary_queue(rho: float, sample_size: int, num_replications: int 
     For one observation $X \sim \text{Poisson}(\rho)$, $\ln f(X;\rho) = -\rho + X\ln\rho - \ln(X!)$. Taking two derivatives gives $-\frac{\partial^2 \ln f}{\partial \rho^2} = \frac{X}{\rho^2}$, so single-sample and $n$-sample Fisher information equal:
     $$I_1(\rho) = \mathbb{E}\!\left[\frac{X}{\rho^2}\right] = \frac{\rho}{\rho^2} = \frac{1}{\rho}, \qquad I_n(\rho) = n\,I_1(\rho) = \frac{n}{\rho} \implies \text{CRLB}(\rho) = \frac{1}{I_n(\rho)} = \frac{\rho}{n}.$$
     Since $\text{Var}(\hat{\rho}_{\text{MLE}}) = \frac{\rho}{n} = \text{CRLB}(\rho)$, $\hat{\rho}_{\text{MLE}} = \bar{x}$ attains the bound with equality (UMVUE).
-
-    \subhead{Scope of CRLB \& Small-Sample Wald CI Limitation}
-    The CRLB applies strictly to \textbf{unbiased} estimators (biased shrinkage can lower MSE below $\rho/n$). Moreover, asymptotic Wald 95\% CIs ($\bar{x} \pm 1.96\sqrt{\bar{x}/n}$) under-cover at $n=10$ and can dip negative ($-0.049$ at $\rho=0.2$).
 \end{frame}
 
 % ==================== SLIDE 17: CODE SNIPPET - MLE ====================
@@ -523,18 +520,21 @@ mle_cov  = np.mean((rho >= mle_ci_l) & (rho <= mle_ci_u))
 % =============================================================
 
 % ==================== SLIDE 20: BAYES UPDATING, SELF & PLF ====================
-\begin{frame}{Bayesian Inference: Posterior Updating, SELF \& Precautionary Loss}
+\begin{frame}{Bayesian Inference: Priors, Posterior Updating \& Loss Functions}
     \small
+    \subhead{Overview: What We Implemented}
+    In the Bayesian framework, we evaluate \textbf{three prior families} (\textbf{Conjugate Gamma}, \textbf{Objective Jeffreys}, and \textbf{Inverted Beta}) under \textbf{two different error (loss) functions}: \textbf{Squared Error Loss (SELF)} and \textbf{Precautionary Loss (PLF)}.
+
     \subhead{Prior-to-Posterior Updating}
-    Treating $\rho \in (0, \infty)$ as random with prior $\tau(\rho)$ and combining with $L(\rho|x) \propto e^{-n\rho}\rho^y$ yields:
+    Treating $\rho \in (0, \infty)$ as random with prior $\tau(\rho)$ and likelihood $L(\rho \mid x) \propto e^{-n\rho}\rho^y$ yields:
     $$g(\rho \mid x) = \frac{L(\rho \mid x)\,\tau(\rho)}{\int_0^\infty L(\rho \mid x)\,\tau(\rho)\,d\rho}.$$
 
-    \subhead{Squared Error Loss Function (SELF)}
-    Under symmetric penalty $L(\hat{\rho}, \rho) = (\hat{\rho} - \rho)^2$, solving $\frac{d}{d\hat{\rho}}\mathbb{E}[(\hat{\rho}-\rho)^2|x] = 0$ yields the posterior mean $\hat{\rho}_{\text{SELF}} = \mathbb{E}[\rho \mid x]$, minimizing posterior MSE.
-
-    \subhead{Precautionary Loss Function (PLF, Norstrom 1996)}
-    Because capacity under-estimation is costlier than over-estimation, $L_{\text{PLF}}(\hat{\rho}, \rho) = \frac{(\hat{\rho}-\rho)^2}{\hat{\rho}}$ diverges as $\hat{\rho} \to 0$. Minimizing posterior risk yields:
-    $$\hat{\rho}_{\text{PLF}} = \sqrt{\mathbb{E}[\rho^2 \mid x]} \ge \mathbb{E}[\rho \mid x] = \hat{\rho}_{\text{SELF}} \qquad (\text{strict safety buffer via Jensen's inequality}).$$
+    \subhead{Squared Error Loss (SELF) \& Precautionary Loss (PLF)}
+    \begin{itemize}
+        \setlength{\itemsep}{2pt}
+        \item \textbf{SELF} $\big(L_{\text{SELF}}(\hat{\rho}, \rho) = (\hat{\rho} - \rho)^2\big)$: Symmetric penalty minimized by the posterior mean, $\hat{\rho}_{\text{SELF}} = \mathbb{E}[\rho \mid x]$.
+        \item \textbf{PLF} $\big(L_{\text{PLF}}(\hat{\rho}, \rho) = \frac{(\hat{\rho} - \rho)^2}{\hat{\rho}}\big)$: Asymmetric penalty against underestimation minimized by $\hat{\rho}_{\text{PLF}} = \sqrt{\mathbb{E}[\rho^2 \mid x]}$.
+    \end{itemize}
 \end{frame}
 
 % ==================== SLIDE 21: GAMMA & JEFFREYS PRIORS ====================

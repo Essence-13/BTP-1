@@ -36,12 +36,12 @@
 ### Slides 13–18: Classical Maximum Likelihood Estimation (7:45 – 11:15)
 * **Slide 13 (Step 1)**: Sampling model $X_i \overset{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$, joint likelihood $L(\rho \mid x)$, log-likelihood $\ell(\rho)$, and score solution $\hat{\rho}_{\text{MLE}} = \bar{x}$.
 * **Slide 14 (Step 2)**: Strict global concavity $\ell''(\rho) = -y/\rho^2 < 0$ for $y>0$, boundary supremum at $y=0$, and Fisher–Neyman factorization proving $\bar{x}$ is minimal complete sufficient for $\rho$.
-* **Slide 15 (Step 3)**: Exact unbiasedness ($\mathbb{E}[\bar{x}] = \rho$), exact MSE $\rho/n$, Fisher information $I_n(\rho) = n/\rho$, Cramér–Rao Lower Bound ($\rho/n$), plus critical scope caveat: **CRLB binds unbiased estimators only**, and Wald CIs under-cover at small $n$ (`-0.049` at $\rho=0.2$).
+* **Slide 15 (Step 3)**: Exact unbiasedness ($\mathbb{E}[\bar{x}] = \rho$), exact MSE $\rho/n$, Fisher information $I_n(\rho) = n/\rho$, Cramér–Rao Lower Bound ($\rho/n$), proving $\hat{\rho}_{\text{MLE}} = \bar{x}$ attains CRLB with equality (UMVUE).
 * **Slide 16**: Syntax-highlighted MLE & 95% Wald CI code snippet.
 * **Slides 17–18**: Color $\mathcal{O}(1/n)$ convergence plot (`fig1`) and significant **Paper Table 1** 15-cell contrast ($<5\%$ deviation across all cells, $0.00\%$ error at $n=200$, $86.0\%\text{--}89.5\%$ Wald coverage at $n=10$).
 
 ### Slides 19–28: Bayesian Inference & Empirical Calibration Audit (11:15 – 16:15)
-* **Slides 19–22**: Posterior updating, SELF vs.\ Norstrom's PLF, conjugate Gamma$(a,b)$, objective Jeffreys prior ($\rho^{-1/2}$), non-conjugate Inverted Beta with Tricomi $U$, mode-centered quadrature stability fix, posterior predictive PMFs, and `estimators.py` code snippet.
+* **Slides 19–22**: Summary of evaluating three priors (Conjugate Gamma, Objective Jeffreys, Inverted Beta) under two error/loss functions (SELF and PLF), posterior updating, closed-form/Tricomi $U$ formulas, mode-centered quadrature stability fix, posterior predictive PMFs, and `estimators.py` code snippet.
 * **Slides 23–24**: Color loss comparison plots (`fig2` SELF vs.\ PLF safety buffer; `fig10` all 3 prior families under both losses).
 * **Slide 25 (Significant Bayesian Table & Paper Audit)**: Compact table at $n=10, \rho=0.5$ + honest audit of Paper Tables 2–5 and 7–8 (published Beta/InvBeta naming conflation and small-$n$ bias/CI mismatch vs.\ exact posterior shrinkage).
 * **Slide 26 (Significant Table: Jeffreys Exact Replication)**: Paper Tables 6 & 9 contrast showing tight objective agreement across all sample sizes ($n=10 \dots 200$).
