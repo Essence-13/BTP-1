@@ -647,21 +647,8 @@ def bayes_inverted_beta(samples: np.ndarray, a: float = 2.0, b: float = 2.0, los
     \footnotesize
     \subhead{Visualizing Coherent Replication vs.\ Small-$n$ Divergence}
     Full 20-row parameter sweep tables (Tables~4, 5, 7, 8) are summarized visually here: Jeffreys SELF/PLF curves coincide with the paper across all $n$, while Gamma/InvBeta diverge at $n=10$ (prior-strength differences) and converge to $\text{MSE}=0.0010$ at $n=200$.
-\end{frame}
 
-% ==================== SLIDE 29: 95% COVERAGE NUANCED AUDIT ====================
-\begin{frame}{95\% Interval Coverage Audit: Under-Coverage vs.\ Over-Conservatism}
-    \begin{center}
-        \includegraphics[height=0.44\textheight]{figures/fig11_ci_coverage_and_bias.png}
-    \end{center}
-    \vspace{0.06em}
-    \footnotesize
-    \subhead{Calibrated Interpretation of Coverage ($\rho = 0.2, 0.5, 0.8$)}
-    \begin{itemize}
-        \setlength{\itemsep}{1.5pt}
-        \item \textbf{Genuine Under-Coverage (MLE):} Wald CI dips to $86.0\%\text{--}89.5\%$ at $n=10$ due to discrete Poisson skewness and even violates positivity ($-0.049$ at $\rho=0.2$).
-        \item \textbf{Over-Conservatism Pitfall:} $\text{InvBeta}(1,1)$ reaches $100.0\%$ at $\rho=0.2, n=10$ (not ``better'' than $95\%$): its symmetric $\hat{\rho} \pm 1.96\,\text{SD}$ interval is over-wide ($0.5451$ vs.\ $0.4962$ MLE), whereas tuned $\text{Gamma}(0.4,1)$ ($94.7\%$) stays close to nominal $95\%$.
-    \end{itemize}
+    {\footnotesize\textit{Note: Detailed 95\% interval coverage vs.\ over-conservatism audit is in Annexure~A.9.}}
 \end{frame}
 
 % =============================================================
@@ -696,30 +683,8 @@ def bayes_inverted_beta(samples: np.ndarray, a: float = 2.0, b: float = 2.0, los
     \small
     \subhead{Protocol \& Splitting Discipline}
     Models consume observable telemetry only ($\lambda, \mu, b_n$ hidden). Stratified 70/15/15 splitting over $\rho \in \{0.2, 0.5, 0.8\}$ prevents distribution skew, \texttt{StandardScaler} fits solely on \texttt{X\_train} for LR/MLP, and evaluation reports $1{,}000$-resample 95\% bootstrap CIs plus unseen off-grid ($\rho \in \{0.35, 0.65\}$) and noise tests.
-\end{frame}
 
-% ==================== SLIDE 31: FEATURE EXTRACTION & IID CONSISTENCY CRITIQUE ====================
-\begin{frame}[fragile]{Feature Extraction \& The i.i.d.\ Snapshot Consistency Critique}
-    \footnotesize
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.3}{7.3}\selectfont\color{pureblack}, framesep=3.5pt]
-def extract_features_from_sequence(seq: np.ndarray) -> np.ndarray:
-    n = len(seq)
-    mean_val, var_val, median_val = np.mean(seq), np.var(seq), np.median(seq)
-    p0_proxy, p_high_proxy, max_val = np.mean(seq == 0), np.mean(seq >= 2), np.max(seq)
-    if n > 1:
-        diff_var = float(np.var(np.diff(seq)))
-        s1, s2 = np.std(seq[:-1]), np.std(seq[1:])
-        lag1_corr = float(np.corrcoef(seq[:-1], seq[1:])[0, 1]) if s1 > 1e-5 and s2 > 1e-5 else 0.0
-    else:
-        diff_var, lag1_corr = 0.0, 0.0
-    half = max(1, n // 2)
-    return np.array([mean_val, var_val, mean_val - median_val, p0_proxy,
-                     p_high_proxy, max_val, diff_var, np.nan_to_num(lag1_corr),
-                     np.mean(seq[:half]), np.mean(seq[half:])])
-\end{lstlisting}
-    \vspace{-0.1em}
-    \subhead{Methodological Critique: i.i.d.\ Snapshots vs.\ Temporal Features}
-    To benchmark Ammar et al.\ (2025) faithfully, we extract distributional ($\bar{x}, s^2, \hat{P}_0$) and sequential (\texttt{lag1\_corr}, \texttt{diff\_var}, rolling means) features. \textbf{Key inconsistency in the paper's setup:} classical MLE/Bayes assume spaced \textbf{i.i.d.\ snapshots} where sequential autocorrelation is zero by design; lag and rolling features carry true signal only in contiguous DES time series, so ML and MLE do not strictly face identical modeling assumptions.
+    {\footnotesize\textit{Note: Feature extractor implementation and i.i.d.\ snapshot consistency analysis are in Annexure~A.10.}}
 \end{frame}
 
 % ==================== SLIDE 32: CODE SNIPPET - ML TRAINING ====================
@@ -784,7 +749,7 @@ def get_ml_models():
 \begin{frame}{Critical Audit: Grid-Prior Bias vs.\ Unseen Off-Grid Generalization}
     \small
     \subhead{Why ML Beats CRLB On-Grid — And Is Not a ``Fair Fight'' Against Unbiased MLE}
-    In the on-grid benchmark (Slide~30), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
+    In the on-grid benchmark (Slide~28), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
 
     \subhead{Direct Experimental Stress Test on Unseen Off-Grid Values ($\rho = 0.35, 0.65$, $1{,}000$ Trials)}
     \begin{center}
@@ -980,13 +945,13 @@ def get_ml_models():
     \begin{itemize}
         \setlength{\itemsep}{3.5pt}
         \item \textbf{Q1: Why Poisson equilibrium instead of Geometric?} State-dependent joining $b_n = \frac{1}{n+1}$ reduces effective births to $\frac{\lambda}{n+1}$, giving factorial product $\frac{\rho^n}{n!}$ and $P_n = e^{-\rho}\rho^n/n!$ for every finite $\rho < \infty$ (Slides 8--9).
-        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 32).
-        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 36).
-        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 37).
+        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 30).
+        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 34).
+        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 35).
     \end{itemize}
     \vspace{0.25em}
     \centering
-    {\normalsize\bfseries Thank You! Questions Welcome --- Annexures A.1--A.8 Follow.}
+    {\normalsize\bfseries Thank You! Questions Welcome --- Annexures A.1--A.10 Follow.}
 \end{frame}
 
 % =============================================================
@@ -1115,6 +1080,45 @@ def get_ml_models():
 
     \subhead{Posterior Predictive Occupancy PMFs}
     Integrating $P(M=m|x) = \int_0^\infty \frac{e^{-\rho}\rho^m}{m!}g(\rho|x)\,d\rho$ yields negative-binomial predictive PMFs for Gamma/Jeffreys and confluent hypergeometric predictive PMFs for Inverted Beta.
+\end{frame}
+
+% ==================== SLIDE 49: ANNEXURE A.9 (95% COVERAGE AUDIT) ====================
+\begin{frame}{Annexure A.9: 95\% Interval Coverage Audit}
+    \begin{center}
+        \includegraphics[height=0.44\textheight]{figures/fig11_ci_coverage_and_bias.png}
+    \end{center}
+    \vspace{0.06em}
+    \footnotesize
+    \subhead{Calibrated Interpretation of Coverage ($\rho = 0.2, 0.5, 0.8$)}
+    \begin{itemize}
+        \setlength{\itemsep}{1.5pt}
+        \item \textbf{Genuine Under-Coverage (MLE):} Wald CI dips to $86.0\%\text{--}89.5\%$ at $n=10$ due to discrete Poisson skewness and even violates positivity ($-0.049$ at $\rho=0.2$).
+        \item \textbf{Over-Conservatism Pitfall:} $\text{InvBeta}(1,1)$ reaches $100.0\%$ at $\rho=0.2, n=10$ (not ``better'' than $95\%$): its symmetric $\hat{\rho} \pm 1.96\,\text{SD}$ interval is over-wide ($0.5451$ vs.\ $0.4962$ MLE), whereas tuned $\text{Gamma}(0.4,1)$ ($94.7\%$) stays close to nominal $95\%$.
+    \end{itemize}
+\end{frame}
+
+% ==================== SLIDE 50: ANNEXURE A.10 (FEATURE EXTRACTION & IID CRITIQUE) ====================
+\begin{frame}[fragile]{Annexure A.10: Feature Extraction \& The i.i.d.\ Snapshot Consistency Critique}
+    \footnotesize
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.3}{7.3}\selectfont\color{pureblack}, framesep=3.5pt]
+def extract_features_from_sequence(seq: np.ndarray) -> np.ndarray:
+    n = len(seq)
+    mean_val, var_val, median_val = np.mean(seq), np.var(seq), np.median(seq)
+    p0_proxy, p_high_proxy, max_val = np.mean(seq == 0), np.mean(seq >= 2), np.max(seq)
+    if n > 1:
+        diff_var = float(np.var(np.diff(seq)))
+        s1, s2 = np.std(seq[:-1]), np.std(seq[1:])
+        lag1_corr = float(np.corrcoef(seq[:-1], seq[1:])[0, 1]) if s1 > 1e-5 and s2 > 1e-5 else 0.0
+    else:
+        diff_var, lag1_corr = 0.0, 0.0
+    half = max(1, n // 2)
+    return np.array([mean_val, var_val, mean_val - median_val, p0_proxy,
+                     p_high_proxy, max_val, diff_var, np.nan_to_num(lag1_corr),
+                     np.mean(seq[:half]), np.mean(seq[half:])])
+\end{lstlisting}
+    \vspace{-0.1em}
+    \subhead{Methodological Critique: i.i.d.\ Snapshots vs.\ Temporal Features}
+    To benchmark Ammar et al.\ (2025) faithfully, we extract distributional ($\bar{x}, s^2, \hat{P}_0$) and sequential (\texttt{lag1\_corr}, \texttt{diff\_var}, rolling means) features. \textbf{Key inconsistency in the paper's setup:} classical MLE/Bayes assume spaced \textbf{i.i.d.\ snapshots} where sequential autocorrelation is zero by design; lag and rolling features carry true signal only in contiguous DES time series, so ML and MLE do not strictly face identical modeling assumptions.
 \end{frame}
 
 \end{document}
