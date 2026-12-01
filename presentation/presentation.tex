@@ -410,7 +410,7 @@ def sample_stationary_queue(rho: float, sample_size: int, num_replications: int 
 % ==================== SLIDE 14: MLE PART 1 (LIKELIHOOD & SCORE) ====================
 \begin{frame}{Classical MLE --- Step 1: Sampling Model, Likelihood \& Score Equation}
     \small
-    \subhead{Sampling Assumption \& Sufficient Statistic Setup}
+    \subhead{Sampling Setup \& Definitions}
     Consider $n$ spaced steady-state observations $X_1, X_2, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$ with realized sample $x = (x_1, \dots, x_n) \in \{0,1,2,\dots\}^n$, total occupancy $y = \sum_{i=1}^n x_i$, and sample mean $\bar{x} = \frac{y}{n}$.
 
     \subhead{Step 1: Joint Likelihood Function $L(\rho \mid x)$}
@@ -424,8 +424,8 @@ def sample_stationary_queue(rho: float, sample_size: int, num_replications: int 
     $$\ell'(\rho) = \frac{d\ell}{d\rho} = -n + \frac{y}{\rho} = 0 \implies \frac{y}{\rho} = n \implies \hat{\rho}_{\text{MLE}} = \frac{y}{n} = \bar{x}.$$
 \end{frame}
 
-% ==================== SLIDE 15: MLE PART 2 (CONCAVITY, BOUNDARY & SUFFICIENCY) ====================
-\begin{frame}{Classical MLE --- Step 2: Strict Concavity, Boundary Case \& Sufficiency}
+% ==================== SLIDE 15: MLE PART 2 (CONCAVITY & BOUNDARY) ====================
+\begin{frame}{Classical MLE --- Step 2: Strict Concavity \& Boundary Case}
     \small
     \subhead{Second-Derivative Proof of Unique Global Maximum ($y > 0$)}
     Differentiating $\ell'(\rho) = -n + \frac{y}{\rho}$ once more gives the second derivative across all $\rho \in (0, \infty)$:
@@ -434,23 +434,6 @@ def sample_stationary_queue(rho: float, sample_size: int, num_replications: int 
 
     \subhead{Boundary Case ($y = 0$: All Snapshots Empty)}
     When $x_1 = \dots = x_n = 0$, $\rho^0 = 1$, so $L(\rho \mid x) = e^{-n\rho}$ and $\ell(\rho) = -n\rho$. Since $\ell'(\rho) = -n < 0$, $\ell(\rho)$ decreases strictly on $[0, \infty)$, attaining its boundary supremum at $\hat{\rho}_{\text{MLE}} = 0 = \bar{x}$.
-
-    \subhead{Fisher--Neyman Factorization \& Sufficiency of $\bar{x}$}
-    Writing $L(\rho \mid x) = \underbrace{e^{-n\rho}\rho^{n\bar{x}}}_{g(\bar{x};\,\rho)} \cdot \underbrace{\Big(\prod_{i=1}^n x_i!\Big)^{-1}}_{h(x)}$ shows $\bar{x}$ is a \textbf{complete sufficient statistic} for $\rho$: under clean i.i.d.\ Poisson data, no additional feature of $x$ holds information about $\rho$ absent from $\bar{x}$ (Ross, 2014).
-\end{frame}
-
-% ==================== SLIDE 16: MLE PART 3 (UNBIASEDNESS, VARIANCE & MSE PROOF) ====================
-\begin{frame}{Classical MLE --- Step 3: Unbiasedness, Variance \& $\text{MSE} = \rho/n$ Proof}
-    \small
-    \subhead{Exact Mean \& Zero Bias}
-    Because each independent observation $X_i \sim \text{Poisson}(\rho)$ satisfies $\mathbb{E}[X_i] = \rho$ and $\text{Var}(X_i) = \rho$, linearity of expectation gives:
-    $$\mathbb{E}[\hat{\rho}_{\text{MLE}}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = \frac{1}{n}(n\rho) = \rho \implies \text{Bias}(\hat{\rho}_{\text{MLE}}) = \mathbb{E}[\hat{\rho}_{\text{MLE}}] - \rho = 0 \;\;(\text{unbiased}).$$
-
-    \subhead{Exact Sampling Variance \& MSE Derivation}
-    By independence across $X_1, \dots, X_n$ and the Bias--Variance decomposition ($\text{MSE} = \text{Var} + \text{Bias}^2$):
-    $$\text{Var}(\hat{\rho}_{\text{MLE}}) = \text{Var}\!\left(\frac{1}{n}\sum_{i=1}^n X_i\right) = \frac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \frac{1}{n^2}(n\rho) = \frac{\rho}{n},$$
-    $$\text{MSE}(\hat{\rho}_{\text{MLE}}) = \mathbb{E}\big[(\hat{\rho}_{\text{MLE}} - \rho)^2\big] = \text{Var}(\hat{\rho}_{\text{MLE}}) + \big[\text{Bias}(\hat{\rho}_{\text{MLE}})\big]^2 = \frac{\rho}{n} + 0^2 = \frac{\rho}{n}.$$
-    Because $\frac{\rho}{n} \to 0$ as $n \to \infty$, $\hat{\rho}_{\text{MLE}} = \bar{x}$ is consistent with exact $\mathcal{O}(1/n)$ error decay.
 \end{frame}
 
 % ==================== SLIDE 17: CODE SNIPPET - MLE ====================
@@ -755,7 +738,7 @@ def get_ml_models():
 \begin{frame}{Critical Audit: Grid-Prior Bias vs.\ Unseen Off-Grid Generalization}
     \small
     \subhead{Why ML Beats Unbiased MLE On-Grid --- Discrete Grid-Prior Effect}
-    In the on-grid benchmark (Slide~28), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below MLE's $\rho/n = 2.50\times 10^{-3}$. Training and evaluating ML strictly on the three fixed values $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete prior into the learned mapping, shrinking estimates toward those exact grid points.
+    In the on-grid benchmark (Slide~27), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below MLE's $\rho/n = 2.50\times 10^{-3}$. Training and evaluating ML strictly on the three fixed values $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete prior into the learned mapping, shrinking estimates toward those exact grid points.
 
     \subhead{Direct Experimental Stress Test on Unseen Off-Grid Values ($\rho = 0.35, 0.65$, $1{,}000$ Trials)}
     \begin{center}
@@ -803,7 +786,7 @@ def get_ml_models():
     \end{center}
     \vspace{0.04em}
     \footnotesize
-    \textbf{Statistical Sufficiency Critique:} With \textbf{97.6\%} RF importance on $\bar{x}$, ML primarily learns a \textbf{grid-calibrated shrinkage function of $\bar{x}$}. For clean i.i.d.\ $\text{Poisson}(\rho)$ samples, $\bar{x}$ is minimal sufficient—extra features add \emph{zero} Fisher information about $\rho$; MSE reductions stem from shrinkage bias rather than hidden structural signal.
+    \textbf{Statistical Sufficiency Critique:} With \textbf{97.6\%} RF importance on $\bar{x}$, ML primarily learns a \textbf{grid-calibrated shrinkage function of $\bar{x}$}. For clean i.i.d.\ $\text{Poisson}(\rho)$ samples, $\bar{x}$ already captures all statistical information about $\rho$—extra features carry no new signal; MSE reductions stem from shrinkage bias rather than hidden structure.
 \end{frame}
 
 % ==================== SLIDE 38: COMPUTATIONAL EFFICIENCY & FAIRNESS ====================
@@ -951,9 +934,9 @@ def get_ml_models():
     \begin{itemize}
         \setlength{\itemsep}{3.5pt}
         \item \textbf{Q1: Why Poisson equilibrium instead of Geometric?} State-dependent joining $b_n = \frac{1}{n+1}$ reduces effective births to $\frac{\lambda}{n+1}$, giving factorial product $\frac{\rho^n}{n!}$ and $P_n = e^{-\rho}\rho^n/n!$ for every finite $\rho < \infty$ (Slides 8--9).
-        \item \textbf{Q2: Why does ML beat MLE on-grid, and what happens off-grid?} Training and testing only on $\{0.2, 0.5, 0.8\}$ bakes a discrete prior into ML, shrinking estimates toward those three grid points. On unseen off-grid $\rho \in \{0.35, 0.65\}$ at $n=200$, consistent MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 30).
-        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 34).
-        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 35).
+        \item \textbf{Q2: Why does ML beat MLE on-grid, and what happens off-grid?} Training and testing only on $\{0.2, 0.5, 0.8\}$ bakes a discrete prior into ML, shrinking estimates toward those three grid points. On unseen off-grid $\rho \in \{0.35, 0.65\}$ at $n=200$, consistent MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 29).
+        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 33).
+        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 34).
     \end{itemize}
     \vspace{0.25em}
     \centering
