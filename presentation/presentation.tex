@@ -202,48 +202,49 @@
 % ==================== SLIDE 5: QUEUE MODEL STEP 1 (VARIABLES) ====================
 \begin{frame}{Queue Model Formulation --- Step 1: Random Variables \& Notation}
     \small
-    Before formulating rate equations, we define all primitives, random variables, and probabilities step by step (Gross et al., 2008):
+    We define all queue variables and state probabilities explicitly before formulating rate equations:
 
     \begin{enumerate}
         \setlength{\itemsep}{5pt}
-        \item \textbf{Potential Arrival Stream:} Potential arrivals follow a homogeneous Poisson process $\{N(t), t \ge 0\}$ at constant rate $\lambda > 0$ (postulates and PMF proof in Annexures~A.1--A.4).
-        \item \textbf{Service Duration Law:} Individual service times $S_k \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\mu)$ have rate $\mu > 0$ and mean $1/\mu$ (memoryless property proved in Annexure~A.5).
-        \item \textbf{System Occupancy Variable:} Let $X(t) \in S = \{0, 1, 2, \dots\}$ be the discrete random variable denoting total customers in the system at time $t$ (waiting $+$ in service).
-        \item \textbf{Transient Probability:} For each state $n \ge 0$ and time $t \ge 0$, define $p_n(t) = P\big(X(t) = n\big)$.
-        \item \textbf{Equilibrium Probability:} When long-run behavior stabilizes, define $P_n = \lim_{t \to \infty} p_n(t)$ (formal definitions of steady-state, stationarity, and stability in Annexure~A.6).
+        \item \textbf{Potential Arrival Stream:} Potential customers arrive as a homogeneous Poisson process $\{N(t), t \ge 0\}$ at constant rate $\lambda > 0$.
+        \item \textbf{Service Duration Law:} Service durations $S_k \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\mu)$ have constant service rate $\mu > 0$ (mean service time $1/\mu$).
+        \item \textbf{System Occupancy Variable:} Let $X(t) \in \{0, 1, 2, \dots\}$ be the random variable counting total customers in the system at time $t$ (waiting $+$ in service).
+        \item \textbf{Transient Probability:} At any finite time $t \ge 0$, define $p_n(t) = P\big(X(t) = n\big)$ for each state $n \ge 0$.
+        \item \textbf{Steady-State Probability:} Once long-run behavior stabilizes ($t \to \infty$), define $P_n = \lim_{t \to \infty} p_n(t)$.
     \end{enumerate}
+    \vspace{0.15em}
+    {\footnotesize\textit{Note: Foundational Poisson and steady-state proofs are placed in Annexures~A.1--A.6.}}
 \end{frame}
 
 % ==================== SLIDE 6: QUEUE MODEL STEP 2 (BALKING & RATES) ====================
 \begin{frame}{Queue Model Formulation --- Step 2: Balking Rule \& Effective Rates}
     \small
-    Next, we incorporate customer impatience into the continuous-time birth--death dynamics:
+    State-dependent customer impatience modifies the standard arrival stream as follows:
 
     \begin{enumerate}
-        \setlength{\itemsep}{5pt}
-        \item \textbf{Inspection at Arrival:} Whenever a potential customer arrives and observes $X(t) = n$ customers already in the system, the customer inspects the backlog before deciding to enter.
-        \item \textbf{Joining \& Balking Probabilities:}
+        \setlength{\itemsep}{6pt}
+        \item \textbf{Joining \& Balking Probabilities:} Upon seeing $X(t) = n$ customers already in the system, an arrival joins with probability $b_n$ or balks (leaves immediately) with probability $1 - b_n$:
         $$b_n = P(\text{join} \mid X(t) = n) = \frac{1}{n+1}, \qquad 1 - b_n = P(\text{balk} \mid X(t) = n) = \frac{n}{n+1}.$$
-        \item \textbf{Effective State-Dependent Arrival Rate:} Random thinning of the Poisson stream $\{N(t), t \ge 0\}$ by $b_n$ yields effective birth rate:
+        \item \textbf{Effective State-Dependent Arrival Rate:} Thinning the arrival rate $\lambda$ by $b_n$ yields the effective entry rate at state $n$:
         $$\lambda_n = \lambda\,b_n = \frac{\lambda}{n+1}, \quad n \in \{0, 1, 2, \dots\}.$$
-        \item \textbf{Service Completion Rate \& Traffic Intensity:} Single server maintains $\mu_n = \mu > 0$ for all $n \ge 1$ ($\mu_0 = 0$), and nominal traffic intensity is $\rho = \frac{\lambda}{\mu} \in (0, \infty)$.
+        \item \textbf{Service Rate \& Traffic Intensity:} The single server operates at $\mu_n = \mu > 0$ for all $n \ge 1$ ($\mu_0 = 0$), giving nominal traffic intensity $\rho = \frac{\lambda}{\mu} \in (0, \infty)$.
     \end{enumerate}
 \end{frame}
 
 % ==================== SLIDE 7: QUEUE MODEL STEP 3 (ASSUMPTIONS) ====================
-\begin{frame}{Queue Model Formulation --- Step 3: Structural Operating Assumptions}
+\begin{frame}{Queue Model Formulation --- Step 3: Core Operating Assumptions}
     \small
-    Combining Haight (1957), Gross et al.\ (2008), and Ammar et al.\ (2025), the single-server $M/M/1$ balking queue satisfies seven explicit operating assumptions:
+    In simple terms, the single-server $M/M/1$ queue with balking follows seven rules:
 
     \begin{enumerate}
-        \setlength{\itemsep}{3.5pt}
-        \item \textbf{Arrival Process:} Potential arrivals occur via homogeneous Poisson stream $\{N(t), t \ge 0\}$ at rate $\lambda > 0$.
-        \item \textbf{Customer Balking Behavior:} Inspecting $X(t) = n$, arrivals join with probability $b_n = \frac{1}{n+1}$ and balk immediately with probability $\frac{n}{n+1}$ (no retries).
-        \item \textbf{Effective Birth Rate:} Admitted arrivals enter state $n \to n+1$ at rate $\lambda_n = \frac{\lambda}{n+1}$.
-        \item \textbf{Service Distribution:} Service times are i.i.d.\ $\text{Exp}(\mu)$ with constant service rate $\mu > 0$ when $n \ge 1$.
-        \item \textbf{Mutual Independence:} Inter-arrival times $\{T_k\}$ and service durations $\{S_k\}$ are mutually independent.
-        \item \textbf{System Architecture:} Single server ($c=1$), infinite waiting room, infinite calling population, and First-Come, First-Served (FCFS) queue discipline.
-        \item \textbf{Equilibrium Regime:} Queue observations are drawn once the system reaches steady state ($t \to \infty$).
+        \setlength{\itemsep}{4pt}
+        \item \textbf{Random Arrivals:} Potential customers arrive randomly at a constant average rate $\lambda > 0$.
+        \item \textbf{One-Shot Impatience:} Each arrival sees the queue length $n$ once and either joins with probability $\frac{1}{n+1}$ or leaves immediately with no retries.
+        \item \textbf{Slowing Inflow:} As the queue grows longer, fewer arrivals join, reducing the actual entry rate to $\lambda_n = \frac{\lambda}{n+1}$.
+        \item \textbf{Single Server:} Whenever the system is non-empty ($n \ge 1$), one server completes jobs at an average rate $\mu > 0$.
+        \item \textbf{Independence:} Gaps between arriving customers and service durations do not depend on one another.
+        \item \textbf{Queue Architecture:} Unlimited waiting room, infinite potential customer pool, and First-Come, First-Served (FCFS) order.
+        \item \textbf{Steady-State Data Collection (Equilibrium Regime):} Queue counts are recorded only after initial startup fluctuations settle down and state probabilities $P_n$ remain constant over time.
     \end{enumerate}
 \end{frame}
 
@@ -295,59 +296,66 @@
     $$\frac{dp_0(t)}{dt} = \mu p_1(t) - \lambda_0 p_0(t), \qquad \frac{dp_n(t)}{dt} = \lambda_{n-1}p_{n-1}(t) + \mu p_{n+1}(t) - (\lambda_n + \mu)p_n(t) \;\;(n \ge 1).$$
 \end{frame}
 
-% ==================== SLIDE 9: STATE-WISE BALANCE EQUILIBRIUM PROOF ====================
-\begin{frame}{Equilibrium Proof: State-Wise Flow Balance ($X \sim \text{Poisson}(\rho)$)}
-    \small
+% ==================== SLIDE 9: STATE-WISE BALANCE EQUILIBRIUM PROOF & STABILITY ====================
+\begin{frame}{Equilibrium Proof: State-Wise Flow Balance \& Stability}
+    \footnotesize
     At steady state, $\lim_{t \to \infty} p_n(t) = P_n$ and $\frac{dp_n(t)}{dt} = 0$. Fix each state $n$ and equate \textbf{Probability Flow In $=$ Flow Out}:
 
     \begin{enumerate}
-        \setlength{\itemsep}{3pt}
+        \setlength{\itemsep}{2pt}
         \item \textbf{Fix state $n = 0$:} $\mu P_1 = \lambda_0 P_0 = \lambda P_0 \implies P_1 = \frac{\lambda}{\mu}P_0 = \rho P_0$.
-        \item \textbf{Fix state $n = 1$:} $\lambda_0 P_0 + \mu P_2 = (\lambda_1 + \mu)P_1$. Substituting $\lambda_0 P_0 = \mu P_1$ cancels to:
-        $$\mu P_2 = \lambda_1 P_1 = \frac{\lambda}{2}P_1 \implies P_2 = \frac{\rho}{2}P_1 = \frac{\rho^2}{2!}P_0.$$
-        \item \textbf{Fix state $n = 2$:} $\lambda_1 P_1 + \mu P_3 = (\lambda_2 + \mu)P_2 \implies \mu P_3 = \frac{\lambda}{3}P_2 \implies P_3 = \frac{\rho}{3}P_2 = \frac{\rho^3}{3!}P_0$.
-        \item \textbf{Fix general state $n \ge 1$ (Induction):} Equating $\lambda_{n-1}P_{n-1} + \mu P_{n+1} = (\lambda_n + \mu)P_n$ and substituting $\lambda_{n-1}P_{n-1} = \mu P_n$ leaves $\mu P_{n+1} = \lambda_n P_n = \frac{\lambda}{n+1}P_n$, proving $P_n = \frac{\rho^n}{n!}P_0$ for all $n \ge 0$.
-        \item \textbf{Normalization Constraint:} Enforcing $\sum_{n=0}^\infty P_n = P_0\sum_{n=0}^\infty \frac{\rho^n}{n!} = P_0 e^\rho = 1$ gives $P_0 = e^{-\rho}$, so:
+        \item \textbf{Fix state $n = 1$:} $\lambda_0 P_0 + \mu P_2 = (\lambda_1 + \mu)P_1$. Substituting $\lambda_0 P_0 = \mu P_1$ leaves $\mu P_2 = \frac{\lambda}{2}P_1 \implies P_2 = \frac{\rho^2}{2!}P_0$.
+        \item \textbf{Fix state $n = 2$:} $\lambda_1 P_1 + \mu P_3 = (\lambda_2 + \mu)P_2 \implies \mu P_3 = \frac{\lambda}{3}P_2 \implies P_3 = \frac{\rho^3}{3!}P_0$.
+        \item \textbf{Fix general state $n \ge 1$ (Induction):} Equating $\lambda_{n-1}P_{n-1} + \mu P_{n+1} = (\lambda_n + \mu)P_n$ and substituting $\lambda_{n-1}P_{n-1} = \mu P_n$ yields $\mu P_{n+1} = \frac{\lambda}{n+1}P_n$, proving $P_n = \frac{\rho^n}{n!}P_0$ for all $n \ge 0$.
+        \item \textbf{Normalization:} Enforcing $\sum_{n=0}^\infty P_n = P_0 e^\rho = 1$ gives $P_0 = e^{-\rho}$, so:
         $$P_n = P(X = n) = \frac{e^{-\rho}\rho^n}{n!}, \quad n = 0, 1, 2, \dots \qquad \big(X \sim \text{Poisson}(\rho)\big).$$
     \end{enumerate}
+
+    \subhead{Simple Proof of Unconditional Stability ($\rho < \infty$)}
+    As queue size $n$ increases, the effective arrival rate $\lambda_n = \frac{\lambda}{n+1}$ strictly decreases toward $0$, while service rate remains constant at $\mu$. Once $n + 1 > \rho$ (so $\lambda_n < \mu$), departures outpace arrivals and pull the queue back down; hence $P_0 = e^{-\rho} > 0$ and $\sum_{n=0}^\infty P_n = 1 < \infty$ for \emph{any} finite $\rho$ (whereas a patient $M/M/1$ queue blows up at $\rho \ge 1$).
 \end{frame}
 
-% ==================== SLIDE 10: STABILITY PROOF & PHYSICAL CONCLUSION ====================
-\begin{frame}{Theorem: Unconditional Stability ($\rho < \infty$) \& Physical Conclusion}
-    \small
-    \subhead{Proof of Stability for Every Finite $\rho \in (0, \infty)$}
-    We verify all three stability conditions for any finite nominal traffic intensity $\rho = \lambda / \mu < \infty$:
-    \begin{enumerate}
-        \setlength{\itemsep}{3pt}
-        \item \textbf{Series Convergence:} $\sum_{n=0}^\infty P_n = e^{-\rho}\sum_{n=0}^\infty \frac{\rho^n}{n!} = 1 < \infty$. By the ratio test, effective arrival-to-service ratio $\frac{\lambda_n}{\mu} = \frac{\rho}{n+1} \to 0 < 1$ as $n \to \infty$ (falling below $1$ once $n > \rho - 1$).
-        \item \textbf{Strict Positivity of Empty State:} $P_0 = e^{-\rho} > 0$ for every finite $\rho$ (e.g., at $\rho = 10$, $P_0 \approx 4.54 \times 10^{-5} > 0$), so the queue returns to zero infinitely often.
-        \item \textbf{Finite Expected Backlog \& Throughput:}
-        $$L = \mathbb{E}[X] = \sum_{n=1}^\infty n \frac{e^{-\rho}\rho^n}{n!} = \rho e^{-\rho}\sum_{n=1}^\infty \frac{\rho^{n-1}}{(n-1)!} = \rho < \infty, \qquad \lambda_{\text{eff}} = \mu(1 - P_0) = \mu(1 - e^{-\rho}) < \mu.$$
-    \end{enumerate}
-
-    \subhead{Physical Conclusion}
-    Customer balking creates automatic negative feedback: factorial growth $n!$ always dominates $\rho^n$, ensuring unconditional stability even when nominal $\rho \ge 1$ would blow up a patient $M/M/1$ queue.
-\end{frame}
-
-% ==================== SLIDE 11: DES METHODOLOGY (WHY & HOW) ====================
-\begin{frame}{Discrete-Event Simulation: Objective, Methodology \& Sampling Bridge}
+% ==================== SLIDE 10: DES METHODOLOGY FLOWCHART ====================
+\begin{frame}{Discrete-Event Simulation: Physical Validation Flowchart}
     \small
     \subhead{What This Validation Achieves}
-    Flow balance derives $X \sim \text{Poisson}(\rho)$ algebraically. Before generating $5{,}000$-batch Monte Carlo benchmarks, we build a continuous-time physical queue simulator (\texttt{MM1BalkingDiscreteEventSimulator}) \textbf{without hardcoding any Poisson formula} to confirm that real asynchronous arrival/balking/departure mechanics reproduce $\text{Poisson}(\rho)$ equilibrium.
+    Flow balance derives $X \sim \text{Poisson}(\rho)$ algebraically. Before running $5{,}000$-batch benchmarks, our continuous-time simulator (\texttt{MM1BalkingDiscreteEventSimulator}) runs physical arrival, balking, and departure events \textbf{without hardcoding any Poisson formula} to confirm that real queue mechanics converge to $\text{Poisson}(\rho)$.
 
-    \subhead{Stage 1: Continuous-Time Next-Event Loop}
-    \begin{itemize}
-        \setlength{\itemsep}{2pt}
-        \item Initialize $t=0$, occupancy $X=0$, first arrival $\text{Exp}(\lambda)$, and advance clock to $\min(\text{next\_arrival}, \text{next\_departure})$.
-        \item \textbf{Arrival:} Draw $u \sim U(0,1)$; customer joins iff $u < \frac{1}{X+1}$ ($X \leftarrow X+1$); else increment balked counter.
-        \item \textbf{Departure:} Decrement $X \leftarrow X-1$; schedule next completion via $\text{Exp}(\mu)$ if $X > 0$. Discard warmup.
-    \end{itemize}
+    \begin{center}
+        \vspace{0.08cm}
+        \resizebox{0.97\textwidth}{!}{
+        \begin{tikzpicture}[
+            box/.style={rectangle, rounded corners=2pt, draw=pureblack, fill=codebg, thick, minimum width=2.55cm, minimum height=1.25cm, align=center, font=\scriptsize, text=pureblack},
+            accent1/.style={rectangle, rounded corners=2pt, draw=arcblue, fill=codebg, very thick, minimum width=2.75cm, minimum height=1.12cm, align=center, font=\scriptsize, text=pureblack},
+            accent2/.style={rectangle, rounded corners=2pt, draw=arcteal, fill=codebg, very thick, minimum width=2.75cm, minimum height=1.12cm, align=center, font=\scriptsize, text=pureblack},
+            arrow/.style={->, >=Stealth, thick, color=arcblue},
+            dep/.style={->, >=Stealth, thick, color=arcteal}
+        ]
+            \node[box] (init) at (0, 0) {\textbf{Initialize System}\\ $t = 0,\; X = 0$\\ Next arrival $\sim \text{Exp}(\lambda)$};
+            \node[box] (clock) at (3.65, 0) {\textbf{Next-Event Clock}\\ Advance $t$ to\\ $\min(\text{arr},\, \text{dep})$};
+            \node[accent1] (arr) at (7.45, 0.92) {\textbf{Arrival Event}\\ Draw $u \sim U(0,1)$\\ If $u < 1/(X+1)$: $X \leftarrow X+1$\\ else count balk};
+            \node[accent2] (dep) at (7.45, -0.92) {\textbf{Departure Event}\\ Reduce $X \leftarrow X - 1$;\\ Schedule $\text{Exp}(\mu)$\\ if $X > 0$};
+            \node[box] (steady) at (11.25, 0) {\textbf{Discard Warmup}\\ Measure fraction of time\\ $\hat{P}_n = \Delta t_n / T$ at state $n$};
+            \node[accent2] (sample) at (14.85, 0) {\textbf{Verify \& Sample}\\ Confirms $\text{Poisson}(\rho)$ $\implies$\\ Draw spaced i.i.d.\ batches\\ (\texttt{seed=42})};
 
-    \subhead{Stage 2: Sampling Bridge \& Conceptual Consistency Note (\texttt{sample\_stationary\_queue})}
-    Continuous DES readings are temporally correlated. Classical MLE and Bayes require \textbf{widely spaced steady-state epochs} so $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$ (\texttt{seed=42}). \textit{Important caveat:} lag-1 autocorrelation and difference variance are meaningful on contiguous DES traces, but vanish identically on spaced i.i.d.\ snapshots.
+            \draw[->, >=Stealth, thick, color=pureblack] (init) -- (clock);
+            \draw[thick, color=pureblack] (clock.east) -- (5.50, 0);
+            \draw[arrow] (5.50, 0) |- (arr.west);
+            \draw[dep] (5.50, 0) |- (dep.west);
+            \draw[thick, color=arcblue] (arr.east) -| (9.40, 0);
+            \draw[thick, color=arcteal] (dep.east) -| (9.40, 0);
+            \draw[->, >=Stealth, thick, color=pureblack] (9.40, 0) -- (steady.west);
+            \draw[->, >=Stealth, thick, color=pureblack] (steady) -- (sample);
+            \draw[dashed, ->, >=Stealth, color=pureblack] (9.40, 0) -- (9.40, -1.88) -| node[below, pos=0.25, font=\scriptsize, text=pureblack] {Repeat next-event loop until warmup $+$ $N$ events complete} (clock.south);
+        \end{tikzpicture}
+        }
+    \end{center}
+    \vspace{0.05cm}
+    \footnotesize
+    \textbf{Sampling Consistency Note:} Spaced snapshots give $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$ (zero lag correlation by design, whereas contiguous DES traces retain time-order correlation).
 \end{frame}
 
-% ==================== SLIDE 12: EMPIRICAL DES VERIFICATION ====================
+% ==================== SLIDE 11: EMPIRICAL DES VERIFICATION ====================
 \begin{frame}{Empirical DES Verification: Physical Simulator Confirms $\text{Poisson}(\rho = 0.8)$}
     \begin{center}
         \includegraphics[height=0.53\textheight]{figs_color/fig_des_poisson_match.png}
@@ -355,7 +363,7 @@
     \vspace{0.08em}
     \footnotesize
     \subhead{What This Result Establishes ($\lambda = 0.8, \mu = 1.0$, $240{,}000$ Post-Warmup Events)}
-    Time-averaged DES sojourn probabilities $\hat{P}_n = \Delta t_n / T$ (blue bars) match analytical $\text{Poisson}(0.8)$ PMF values (orange bars) within $\max_n |\hat{P}_n - P_n| = 0.00116$: empty-state $\hat{P}_0 = 0.4493$ (exact $0.4493$), empirical mean $\hat{L} = 0.8038$ vs.\ $0.8000$, variance $0.8130$, and physical balking rate $31.17\%$ — directly justifying fast i.i.d.\ steady-state sampling from $\text{Poisson}(\rho)$.
+    The observed fraction of total steady-state time spent with $n$ customers ($\hat{P}_n = \Delta t_n / T$, blue bars) matches the analytical $\text{Poisson}(0.8)$ PMF (orange bars) within $\max_n |\hat{P}_n - P_n| = 0.00116$: empty-state $\hat{P}_0 = 0.4493$ (exact $0.4493$), average queue length $\hat{L} = 0.8038$ vs.\ $0.8000$, variance $0.8130$, and physical balking rate $31.17\%$ — directly justifying fast i.i.d.\ steady-state sampling from $\text{Poisson}(\rho)$.
 \end{frame}
 
 % ==================== SLIDE 13: CODE SNIPPET - DES SIMULATOR ====================
@@ -799,7 +807,7 @@ def get_ml_models():
 \begin{frame}{Critical Audit: Grid-Prior Bias vs.\ Unseen Off-Grid Generalization}
     \small
     \subhead{Why ML Beats CRLB On-Grid — And Is Not a ``Fair Fight'' Against Unbiased MLE}
-    In the on-grid benchmark (Slide~33), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
+    In the on-grid benchmark (Slide~32), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
 
     \subhead{Direct Experimental Stress Test on Unseen Off-Grid Values ($\rho = 0.35, 0.65$, $1{,}000$ Trials)}
     \begin{center}
@@ -994,10 +1002,10 @@ def get_ml_models():
     \small
     \begin{itemize}
         \setlength{\itemsep}{3.5pt}
-        \item \textbf{Q1: Why Poisson equilibrium instead of Geometric?} State-dependent joining $b_n = \frac{1}{n+1}$ reduces effective births to $\frac{\lambda}{n+1}$, giving factorial product $\frac{\rho^n}{n!}$ and $P_n = e^{-\rho}\rho^n/n!$ for every finite $\rho < \infty$ (Slides 8--10).
-        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 35).
-        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 39).
-        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 40).
+        \item \textbf{Q1: Why Poisson equilibrium instead of Geometric?} State-dependent joining $b_n = \frac{1}{n+1}$ reduces effective births to $\frac{\lambda}{n+1}$, giving factorial product $\frac{\rho^n}{n!}$ and $P_n = e^{-\rho}\rho^n/n!$ for every finite $\rho < \infty$ (Slides 8--9).
+        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 34).
+        \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 38).
+        \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 39).
     \end{itemize}
     \vspace{0.25em}
     \centering
