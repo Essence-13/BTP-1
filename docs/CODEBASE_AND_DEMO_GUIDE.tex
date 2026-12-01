@@ -95,6 +95,7 @@ All source code lives inside \texttt{src/} ($2{,}428$ total Python lines), outpu
 \texttt{src/appendix\_simulation.py} & 219 & \texttt{results/appendix\_*.csv} & Supplementary priors (\texttt{InvBeta} sweeps), exact 95\% CI mean bounds, and 1,000-resample ML bootstrap 95\% CIs. \\
 \texttt{src/generate\_visualizations.py} & 694 & \texttt{figures/fig1..fig13*.png} & Reads \texttt{results/*.csv} and generates all 13 main + appendix PNG plots at 300\,DPI. \\
 \texttt{src/generate\_report\_pdf.py} & 589 & \texttt{report/report.html} (+ Chrome PDF) & Legacy HTML/MathJax report builder (separate from the primary LaTeX \texttt{tectonic} build in \texttt{report/final\_report.tex}). \\ \midrule
+\texttt{demo/demo\_1..4*.py} & 4 scripts & Live terminal tables (read-only except Demo~4) & One-command defense demo scripts replacing inline commands: DES vs.\ Poisson, single-run MLE/Bayes, off-grid \& noise audits, and forced Exp~1. \\
 \texttt{bin/tectonic} & --- & \texttt{presentation.pdf}, \texttt{final\_report.pdf} & Standalone local TeX compiler binary ($\sim 60$\,MB, works offline). \\
 \texttt{venv/} & --- & Python 3.14 runtime & Symlinked virtual environment containing \texttt{numpy}, \texttt{scipy}, \texttt{pandas}, \texttt{scikit-learn}, \texttt{matplotlib}. \\
 \bottomrule
@@ -158,13 +159,13 @@ Always run Python scripts using the project virtual environment (\texttt{./venv/
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.5cm}c>{\raggedright\arraybackslash}p{5.5cm}@{}}
 \toprule
 \textbf{What the Professor Asks For} & \textbf{Exact Command to Run} & \textbf{Time} & \textbf{Outputs / What to Point Out} \\ \midrule
-\textbf{1. Prove physical queue simulator gives Poisson($\rho$)} & \texttt{./venv/bin/python src/validate\_des.py} & $\sim 5$\,s & Prints $\hat{P}_0, \hat{L}$, balking \%, $\max|\Delta P|$, lag-1 corr ($\approx 0$), and $\chi^2$ $p$-values; writes \texttt{des\_validation\_summary.csv} \& \texttt{fig\_des\_poisson\_match.png}. \\
-\textbf{2. Run quick live inference on synthetic queue batch} & Inline \texttt{python -c} snippet (see Section~2.2) & $< 1$\,s & Shows DES sample $\to$ MLE, Gamma, Jeffreys, InvBeta estimates live without touching cached CSVs. \\
+\textbf{1. Prove physical queue simulator gives Poisson($\rho$) (live)} & \texttt{./venv/bin/python demo/demo\_1\_des\_vs\_poisson.py} & $\sim 5$\,s & Read-only terminal check across $\{0.2, 0.5, 0.8\}$ (add \texttt{--rho 1.5} to show stability even at $\rho > 1$!). To also overwrite CSV + slide plot, run \texttt{src/validate\_des.py}. \\
+\textbf{2. Run quick live inference on synthetic DES queue batch} & \texttt{./venv/bin/python demo/demo\_2\_live\_estimation.py} & $< 1$\,s & Simulates continuous-time DES, draws $50$ uniform-time snapshots, and prints live MLE, Gamma, Jeffreys \& InvBeta estimates + 95\% CIs (optional \texttt{--rho 0.8 --n 50}). \\
 \textbf{3. Re-run ML, robustness \& runtime benchmarks (Exp 2--4)} & \texttt{./venv/bin/python src/experiments.py} & $\sim 15$\,s & Overwrites \texttt{experiment2..4.csv} deterministically (\texttt{seed=42}). \textbf{Note:} skips Exp 1 if its CSV already exists! \\
-\textbf{4. Force full fresh Exp 1 run (MLE + 3 Bayes priors, 5k reps)} & \texttt{./venv/bin/python -c "import sys; sys.path.insert(0,'src'); from experiments import run\_experiment\_1\_classical\_bayesian; run\_experiment\_1\_classical\_bayesian()"} & $\sim 35$\,s & Regenerates \texttt{experiment1\_classical\_bayesian.csv} across all 15 $(\rho, n)$ cells ($5{,}000$ reps; $500$ reps for InvBeta quadrature). \\
+\textbf{4. Force full fresh Exp 1 run (MLE + 3 Bayes priors, 5k reps)} & \texttt{./venv/bin/python demo/demo\_4\_force\_exp1.py} & $\sim 35$\,s & Bypasses Exp 1 cache and regenerates \texttt{experiment1\_classical\_bayesian.csv} across all 15 $(\rho, n)$ cells (use \texttt{--reps 500} for a 4\,s test). \\
 \textbf{5. Re-run supplementary Bayes priors \& bootstrap 95\% CIs} & \texttt{./venv/bin/python src/appendix\_simulation.py} & $\sim 20$\,s & Regenerates \texttt{appendix\_extra\_priors.csv}, \texttt{appendix\_ci\_bounds.csv}, \texttt{appendix\_ml\_bootstrap\_ci.csv}. \\
 \textbf{6. Regenerate all 13 report/deck plots from CSVs} & \texttt{./venv/bin/python src/generate\_visualizations.py} & $\sim 12$\,s & Writes \texttt{figures/fig1..fig13*.png} at 300\,DPI from \texttt{results/*.csv}. \\
-\textbf{7. Show off-grid ($\rho \in \{0.35, 0.65\}$) \& noise-corrected MLE audit} & Inline audit command (see Section~2.3) & $\sim 12$\,s & Demonstrates MLE beating RF by $3.4\text{--}6\times$ off-grid at $n=200$, and debiased MLE cutting MSE from $0.258$ to $\sim 0.010$ under $\lambda_{\text{noise}}=0.5$. \\
+\textbf{7. Show off-grid ($\rho \in \{0.35, 0.65\}$) \& noise-corrected MLE audit} & \texttt{./venv/bin/python demo/demo\_3\_offgrid\_and\_noise.py} & $\sim 12$\,s & Read-only demo: trains grid ML models and prints MLE beating RF by $3.5\text{--}6\times$ off-grid ($n=200$) plus debiased MLE \texttt{0.01017} under $\lambda_{\text{noise}}=0.5$. \\
 \textbf{8. Recompile slides or report PDF cleanly offline} & \texttt{./bin/tectonic presentation/ presentation.tex -o presentation/} & $\sim 10$\,s & Produces 49-slide PDF with zero warnings (for report use \texttt{report/final\_report.tex -o report/}). \\
 \bottomrule
 \end{tabular}}
@@ -178,56 +179,24 @@ if not os.path.exists(exp1_path) or os.path.getsize(exp1_path) == 0:
 else:
     print(f"Experiment 1 results already cached in {exp1_path}, proceeding...")
 \end{lstlisting}
-If a professor asks to re-run \emph{only} the ML/stress/runtime experiments, plain \texttt{src/experiments.py} finishes fast ($\sim 15$\,s) because Exp~1 stays cached. If they explicitly ask to re-run Experiment~1 live, run Demo Command~4 above so you do not get surprised by the cache message.
+If a professor asks to re-run \emph{only} the ML/stress/runtime experiments, plain \texttt{src/experiments.py} finishes fast ($\sim 15$\,s) because Exp~1 stays cached. If they explicitly ask to re-run Experiment~1 live, run \texttt{./venv/bin/python demo/demo\_4\_force\_exp1.py} cleanly instead.
 
-\subsection{Safe 1-Second Live Estimator Demo Snippet}
+\subsection{Quick Reference: Inside \texttt{demo/} Ready-to-Run Scripts}
+All four standalone scripts live in \texttt{demo/} and never touch cached CSVs or plots (except \texttt{demo\_4\_force\_exp1.py}):
 \begin{lstlisting}[language=bash]
-./venv/bin/python -c "
-import sys, numpy as np; sys.path.insert(0, 'src')
-from queue_simulator import MM1BalkingDiscreteEventSimulator
-from estimators import mle_estimator, bayes_gamma, bayes_jeffreys, bayes_inverted_beta
-sim = MM1BalkingDiscreteEventSimulator(lam=0.5, mu=1.0, seed=42)
-out = sim.run_simulation(max_events=25000, warmup_events=5000)
-# Sample at fixed time gaps (dt=20) so snapshots are uniform-time steady-state draws
-tg = np.arange(0.0, out['times'][-1] - 1e-9, 20.0)
-snap = out['states'][np.clip(np.searchsorted(out['times'], tg, side='right') - 1, 0, len(out['states'])-1)]
-print('N snapshots:', len(snap), '| Balk rate:', round(out['balk_fraction']*100, 2), '%')
-print('MLE        :', round(float(mle_estimator(snap)), 4))
-print('Gamma      :', [round(float(v), 4) for v in bayes_gamma(snap, 1, 1, 'SELF')])
-print('Jeffreys   :', [round(float(v), 4) for v in bayes_jeffreys(snap, 'PLF')])
-print('InvBeta    :', [round(float(v), 4) for v in bayes_inverted_beta(snap, 2, 2, 'SELF')])
-"
-\end{lstlisting}
-{\footnotesize\textit{Why \texttt{tg} clock sampling?} Sampling \texttt{out['states']} at fixed clock intervals (\texttt{dt=20}) matches true steady-state occupancy ($\text{MLE} \approx 0.5009$ above), whereas slicing raw event indices (\texttt{states[::k]}) size-biases toward busier states because transitions occur faster when $X > 0$.}
+# 1. Physical DES check (add --rho 1.5 to prove overloaded queue stability!)
+./venv/bin/python demo/demo_1_des_vs_poisson.py --rho 1.5
 
-\subsection{Live Off-Grid (\texorpdfstring{$\rho = 0.35, 0.65$}{rho = 0.35, 0.65}) \& Noise-Corrected MLE Demo}
-\begin{lstlisting}[language=bash]
-./venv/bin/python -c "
-import sys, numpy as np; sys.path.insert(0, 'src')
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import mean_squared_error
-from queue_simulator import extract_features_from_sequence
-from estimators import get_ml_models
-rng = np.random.default_rng(42); X, y, m = [], [], []
-for r in [0.2, 0.5, 0.8]:
-    for n in [10, 20, 50, 100, 200]:
-        for s in rng.poisson(r, (2000, n)):
-            X.append(extract_features_from_sequence(s)); y.append(r); m.append((r, n))
-X, y, m = np.array(X), np.array(y), np.array(m)
-Xtv, _, ytv, _ = train_test_split(X, y, test_size=0.15, random_state=42, stratify=m[:,0])
-Xtr, _, ytr, _ = train_test_split(Xtv, ytv, test_size=0.1765, random_state=42)
-sc = StandardScaler().fit(Xtr); mods = get_ml_models()
-for k, v in mods.items(): v.fit(sc.transform(Xtr) if k in ['Linear Regression','Neural Network'] else Xtr, ytr)
-r2 = np.random.default_rng(123)
-for ru in [0.35, 0.65]:
-    Xu = np.array([extract_features_from_sequence(s) for s in r2.poisson(ru, (1000, 200))])
-    print(f'Off-grid rho={ru}, n=200 | MLE={mean_squared_error(np.full(1000,ru), Xu[:,0]):.5f} | RF={mean_squared_error(np.full(1000,ru), mods[\"Random Forest\"].predict(Xu)):.5f}')
-r3 = np.random.default_rng(42)
-sq = r3.poisson(0.5, (1500, 100)) + r3.poisson(0.5, (1500, 100))
-print('Noise=0.5 | Raw MLE:', round(mean_squared_error(np.full(1500,0.5), sq.mean(-1)), 5), '| Corrected:', round(mean_squared_error(np.full(1500,0.5), np.maximum(0, sq.mean(-1)-0.5)), 5))
-"
+# 2. Live estimation (uniform-time clock snapshots dt=20 from DES -> MLE + 3 Bayes priors)
+./venv/bin/python demo/demo_2_live_estimation.py --rho 0.5 --n 50
+
+# 3. Unseen off-grid (rho in {0.35, 0.65}) & noise-corrected MLE (max(0, x_bar - lam_noise))
+./venv/bin/python demo/demo_3_offgrid_and_noise.py
+
+# 4. Bypass cache and regenerate Experiment 1 CSV live
+./venv/bin/python demo/demo_4_force_exp1.py --reps 5000
 \end{lstlisting}
+{\footnotesize\textit{Note on \texttt{demo\_2}:} It samples \texttt{out['states']} at fixed clock intervals (\texttt{dt=20}) rather than raw event indices (\texttt{states[::k]}), because busier states trigger more frequent transitions and raw event slicing would otherwise size-bias the occupancy mean upward.}
 
 % =====================================================
 % PART III: DETAILED IMPLEMENTATION OF MLE, BAYES & ML
@@ -285,9 +254,9 @@ Every Bayesian estimator updates prior $\tau(\rho)$ using $L(\rho \mid x) \propt
     \item \textbf{70/15/15 Split \& Scaling:} First \texttt{train\_test\_split} with \texttt{test\_size=0.15}, \texttt{random\_state=42}, and \texttt{stratify=meta[:,0]} holds out $4{,}500$ test sequences ($15\%$) evenly across $\rho$. Second split (\texttt{test\_size=0.1765}) divides the remaining $25{,}500$ rows into $\approx 21{,}000$ train ($70\%$) and $\approx 4{,}500$ validation ($15\%$). \texttt{StandardScaler()} fits \textbf{only on \texttt{X\_train}} and transforms \texttt{X\_val}/\texttt{X\_test} strictly for linear and neural models.
 \end{enumerate}
 
+\noindent\begin{minipage}{\textwidth}
 \subsubsection*{Exact Model Configurations, Roles \& Behavior (\texttt{src/estimators.py}, lines 161--169)}
-
-\begin{table}[htbp]
+\vspace{0.3em}
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.18}
@@ -301,7 +270,8 @@ Every Bayesian estimator updates prior $\tau(\rho)$ using $L(\rho \mid x) \propt
 \textbf{Neural Network (MLP)} & Nishchay & Scaled & \texttt{MLPRegressor(hidden\_layer\_sizes = (64, 32, 16), activation='relu', alpha=0.01, learning\_rate\_init=0.005, max\_iter=200, random\_state=42)} & 3 hidden ReLU layers + Adam + L2 reg. Best at $n=10, \rho=0.5$ (\texttt{0.0242}); smoother off-grid than trees (\texttt{0.00739}), yet still snaps toward grid points; saturates at $[0.2, 0.8]$ under noise (\texttt{0.0839} vs.\ raw MLE \texttt{0.2570}); latency \texttt{0.387\,ms}. \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{minipage}
+\vspace{0.5em}
 
 \subsection{Important Benchmarking Nuances to Know in Defense Q\&A}
 \begin{enumerate}
