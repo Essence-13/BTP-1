@@ -356,14 +356,19 @@
 \end{frame}
 
 % ==================== SLIDE 11: EMPIRICAL DES VERIFICATION ====================
-\begin{frame}{Empirical DES Verification: Physical Simulator Confirms $\text{Poisson}(\rho = 0.8)$}
+\begin{frame}{Empirical DES Verification: Simulator Confirms $\text{Poisson}(\rho = 0.8)$}
     \begin{center}
-        \includegraphics[height=0.53\textheight]{figs_color/fig_des_poisson_match.png}
+        \includegraphics[height=0.39\textheight]{figs_color/fig_des_poisson_match.png}
     \end{center}
-    \vspace{0.08em}
+    \vspace{0.04em}
     \footnotesize
-    \subhead{What This Result Establishes ($\lambda = 0.8, \mu = 1.0$, $240{,}000$ Post-Warmup Events)}
-    The observed fraction of total steady-state time spent with $n$ customers ($\hat{P}_n = \Delta t_n / T$, blue bars) matches the analytical $\text{Poisson}(0.8)$ PMF (orange bars) within $\max_n |\hat{P}_n - P_n| = 0.00116$: empty-state $\hat{P}_0 = 0.4493$ (exact $0.4493$), average queue length $\hat{L} = 0.8038$ vs.\ $0.8000$, variance $0.8130$, and physical balking rate $31.17\%$ — directly justifying fast i.i.d.\ steady-state sampling from $\text{Poisson}(\rho)$.
+    \subhead{Plain-Language Verification ($\lambda = 0.8, \mu = 1.0$, $240{,}000$ Simulated Events)}
+    \begin{itemize}
+        \setlength{\itemsep}{1.5pt}
+        \item \textbf{Simulator Matches Formula:} The physical event-by-event queue (blue bars) spends nearly the exact same time in each queue length $n$ as the analytical $\text{Poisson}(0.8)$ formula (orange bars; largest gap across all states is $0.00116$).
+        \item \textbf{Physical Summary Checks:} Empty-queue chance $= 0.4493$ (exact $0.4493$), average queue length $= 0.8038$ (exact $0.8000$), and $31.17\%$ of arriving customers balked (exact $31.17\%$).
+        \item \textbf{Takeaway:} Confirms real physical balking obeys $\text{Poisson}(\rho)$, justifying fast $\text{Poisson}(\rho)$ draws in our large Monte Carlo runs.
+    \end{itemize}
 \end{frame}
 
 % ==================== SLIDE 13: CODE SNIPPET - DES SIMULATOR ====================
@@ -434,17 +439,18 @@ def sample_stationary_queue(rho: float, sample_size: int, num_replications: int 
     Writing $L(\rho \mid x) = \underbrace{e^{-n\rho}\rho^{n\bar{x}}}_{g(\bar{x};\,\rho)} \cdot \underbrace{\Big(\prod_{i=1}^n x_i!\Big)^{-1}}_{h(x)}$ shows $\bar{x}$ is a \textbf{complete sufficient statistic} for $\rho$: under clean i.i.d.\ Poisson data, no additional feature of $x$ holds information about $\rho$ absent from $\bar{x}$ (Ross, 2014).
 \end{frame}
 
-% ==================== SLIDE 16: MLE PART 3 (UNBIASEDNESS, FISHER INFO & CRLB) ====================
-\begin{frame}{Classical MLE --- Step 3: Unbiasedness, Fisher Information \& CRLB}
+% ==================== SLIDE 16: MLE PART 3 (UNBIASEDNESS, VARIANCE & MSE PROOF) ====================
+\begin{frame}{Classical MLE --- Step 3: Unbiasedness, Variance \& $\text{MSE} = \rho/n$ Proof}
     \small
-    \subhead{Exact Mean \& Sampling Variance}
-    Because each $X_i \sim \text{Poisson}(\rho)$ has $\mathbb{E}[X_i] = \rho$ and $\text{Var}(X_i) = \rho$, linearity gives:
-    $$\mathbb{E}[\hat{\rho}_{\text{MLE}}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = \rho \;\;(\text{unbiased}), \qquad \text{Var}(\hat{\rho}_{\text{MLE}}) = \frac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \frac{\rho}{n} = \text{MSE}(\hat{\rho}_{\text{MLE}}).$$
+    \subhead{Exact Mean \& Zero Bias}
+    Because each independent observation $X_i \sim \text{Poisson}(\rho)$ satisfies $\mathbb{E}[X_i] = \rho$ and $\text{Var}(X_i) = \rho$, linearity of expectation gives:
+    $$\mathbb{E}[\hat{\rho}_{\text{MLE}}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = \frac{1}{n}(n\rho) = \rho \implies \text{Bias}(\hat{\rho}_{\text{MLE}}) = \mathbb{E}[\hat{\rho}_{\text{MLE}}] - \rho = 0 \;\;(\text{unbiased}).$$
 
-    \subhead{Fisher Information \& Cram\'er--Rao Lower Bound (CRLB) Proof}
-    For one observation $X \sim \text{Poisson}(\rho)$, $\ln f(X;\rho) = -\rho + X\ln\rho - \ln(X!)$. Taking two derivatives gives $-\frac{\partial^2 \ln f}{\partial \rho^2} = \frac{X}{\rho^2}$, so single-sample and $n$-sample Fisher information equal:
-    $$I_1(\rho) = \mathbb{E}\!\left[\frac{X}{\rho^2}\right] = \frac{\rho}{\rho^2} = \frac{1}{\rho}, \qquad I_n(\rho) = n\,I_1(\rho) = \frac{n}{\rho} \implies \text{CRLB}(\rho) = \frac{1}{I_n(\rho)} = \frac{\rho}{n}.$$
-    Since $\text{Var}(\hat{\rho}_{\text{MLE}}) = \frac{\rho}{n} = \text{CRLB}(\rho)$, $\hat{\rho}_{\text{MLE}} = \bar{x}$ attains the bound with equality (UMVUE).
+    \subhead{Exact Sampling Variance \& MSE Derivation}
+    By independence across $X_1, \dots, X_n$ and the Bias--Variance decomposition ($\text{MSE} = \text{Var} + \text{Bias}^2$):
+    $$\text{Var}(\hat{\rho}_{\text{MLE}}) = \text{Var}\!\left(\frac{1}{n}\sum_{i=1}^n X_i\right) = \frac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \frac{1}{n^2}(n\rho) = \frac{\rho}{n},$$
+    $$\text{MSE}(\hat{\rho}_{\text{MLE}}) = \mathbb{E}\big[(\hat{\rho}_{\text{MLE}} - \rho)^2\big] = \text{Var}(\hat{\rho}_{\text{MLE}}) + \big[\text{Bias}(\hat{\rho}_{\text{MLE}})\big]^2 = \frac{\rho}{n} + 0^2 = \frac{\rho}{n}.$$
+    Because $\frac{\rho}{n} \to 0$ as $n \to \infty$, $\hat{\rho}_{\text{MLE}} = \bar{x}$ is consistent with exact $\mathcal{O}(1/n)$ error decay.
 \end{frame}
 
 % ==================== SLIDE 17: CODE SNIPPET - MLE ====================
@@ -748,8 +754,8 @@ def get_ml_models():
 % ==================== SLIDE 35: UNFAIR FIGHT & OFF-GRID EVALUATION ====================
 \begin{frame}{Critical Audit: Grid-Prior Bias vs.\ Unseen Off-Grid Generalization}
     \small
-    \subhead{Why ML Beats CRLB On-Grid — And Is Not a ``Fair Fight'' Against Unbiased MLE}
-    In the on-grid benchmark (Slide~28), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below $\text{CRLB} = \rho/n = 2.50\times 10^{-3}$. That does \textbf{not} violate CRLB: CRLB bounds \textbf{unbiased} estimators only. Training and evaluating ML strictly on the discrete grid $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete informative prior into the learned mapping.
+    \subhead{Why ML Beats Unbiased MLE On-Grid --- Discrete Grid-Prior Effect}
+    In the on-grid benchmark (Slide~28), RF reaches $0.55\times 10^{-3}$ at $n=200$ ($\rho=0.5$), below MLE's $\rho/n = 2.50\times 10^{-3}$. Training and evaluating ML strictly on the three fixed values $\rho \in \{0.2, 0.5, 0.8\}$ bakes a strong discrete prior into the learned mapping, shrinking estimates toward those exact grid points.
 
     \subhead{Direct Experimental Stress Test on Unseen Off-Grid Values ($\rho = 0.35, 0.65$, $1{,}000$ Trials)}
     \begin{center}
@@ -914,7 +920,7 @@ def get_ml_models():
     \small
 
     \subhead{Joint Contribution (Equal \& Independent)}
-    Both students contributed equally and independently to the following components: mathematical theory revision (stochastic processes, Poisson process axioms and derivation, $M/M/1$ queue modeling, state-wise flow balance proof), Discrete-Event Simulation framework, Classical Maximum Likelihood Estimation (likelihood, concavity, CRLB derivations, code, validation), Bayesian Inference (all three priors under SELF/PLF, credible intervals, paper contrasts), and the theoretical consistency audit.
+    Both students contributed equally and independently to the following components: mathematical theory revision (stochastic processes, Poisson process axioms and derivation, $M/M/1$ queue modeling, state-wise flow balance proof), Discrete-Event Simulation framework, Classical Maximum Likelihood Estimation (likelihood, concavity, MSE derivations, code, validation), Bayesian Inference (all three priors under SELF/PLF, credible intervals, paper contrasts), and the theoretical consistency audit.
 
     \subhead{Sachin Kumar Sah (2023UMA0234)}
     Machine Learning component: implemented and evaluated the \textbf{Linear Regression} and \textbf{Decision Tree} models, feature engineering, hyperparameter tuning, and contrast against paper Tables~10--12.
@@ -945,7 +951,7 @@ def get_ml_models():
     \begin{itemize}
         \setlength{\itemsep}{3.5pt}
         \item \textbf{Q1: Why Poisson equilibrium instead of Geometric?} State-dependent joining $b_n = \frac{1}{n+1}$ reduces effective births to $\frac{\lambda}{n+1}$, giving factorial product $\frac{\rho^n}{n!}$ and $P_n = e^{-\rho}\rho^n/n!$ for every finite $\rho < \infty$ (Slides 8--9).
-        \item \textbf{Q2: How can ML beat CRLB ($\rho/n$) on-grid, and what happens off-grid?} CRLB binds unbiased estimators only; discrete-grid training embeds an informative prior over $\{0.2, 0.5, 0.8\}$. Off-grid at $n=200$ ($\rho=0.35, 0.65$), unbiased MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 30).
+        \item \textbf{Q2: Why does ML beat MLE on-grid, and what happens off-grid?} Training and testing only on $\{0.2, 0.5, 0.8\}$ bakes a discrete prior into ML, shrinking estimates toward those three grid points. On unseen off-grid $\rho \in \{0.35, 0.65\}$ at $n=200$, consistent MLE ($0.00185, 0.00314$) beats RF by $3.5\text{--}6\times$ (Slide 30).
         \item \textbf{Q3: Why do MLE/Bayes differ under noise, and what if $\lambda_{\text{noise}}$ is known?} Additive noise biases $\bar{x}$ by $+0.5$, yielding $(0.5)^2 + 1.0/100 = 0.260$ (Sim $0.2570$); when $\lambda_{\text{noise}}$ is known, $\max(0,\bar{x}-\lambda_{\text{noise}})$ achieves $0.0102$ (Slide 34).
         \item \textbf{Q4: Why do Paper Tables 10--16 disagree with your simulation?} Paper Table~11 fixes MLE at $0.050$ across both $n=10$ and $n=200$ (contradicting Table~1's $0.0025$), and Table~16 omits closed-form Gamma Bayes ($2.64\text{ ms}$). Our simulation agrees closely on coherent baselines (Tables~1, 6, 9) and stays strictly self-consistent (Slide 35).
     \end{itemize}

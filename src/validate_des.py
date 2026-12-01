@@ -115,11 +115,11 @@ def plot_des_verification(res_08: dict, output_path: str) -> None:
 
     fig, ax = plt.subplots(figsize=(9.5, 5.2), dpi=300)
     ax.bar(k - width / 2, p_emp, width=width, color='#1f77b4', edgecolor='#222222', linewidth=0.7,
-           label=r'DES Time-Averaged Occupancy ($\hat{P}_n$)')
+           label='Physical Queue Simulator (DES)')
     ax.bar(k + width / 2, p_th, width=width, color='#ff7f0e', edgecolor='#222222', linewidth=0.7,
-           label=r'Analytical Poisson($\rho = 0.8$) PMF ($P_n$)')
+           label=r'Analytical Poisson($\rho = 0.8$) Formula')
     ax.plot(k + width / 2, p_th, color='#d62728', marker='D', markersize=5.5, linewidth=1.6, alpha=0.85,
-            label=r'Theoretical Envelope $e^{-0.8}(0.8)^n / n!$')
+            label=r'Exact Poisson Decay Curve $e^{-0.8}(0.8)^n / n!$')
 
     for i in range(5):
         ax.text(k[i] - width / 2, p_emp[i] + 0.012, f'{p_emp[i]:.3f}', ha='center', va='bottom',

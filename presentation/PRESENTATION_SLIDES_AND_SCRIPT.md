@@ -30,13 +30,13 @@
 
 ### Slides 10–12: Discrete-Event Simulation (DES) Validation & Sampling Bridge (6:00 – 7:45)
 * **Slide 10**: Explains what DES achieves (simulating physical arrival/balking/departure events *without* hardcoding any Poisson formula) via a clean **TikZ flowchart** from system init and next-event clock through warmup removal to steady-state snapshot verification and i.i.d. batch sampling (`seed=42`).
-* **Slide 11**: Empirical DES verification chart (`figs_color/fig_des_poisson_match.png`) over $240{,}000$ post-warmup events at $\rho=0.8$: fraction of total time spent with $n$ customers ($\hat{P}_n = \Delta t_n / T$) matches $\text{Poisson}(0.8)$ within $\max_n |\hat{P}_n - P_n| = 0.00116$ ($\hat{P}_0 = 0.4493$, $\hat{L} = 0.8038$, balking $31.17\%$).
+* **Slide 11**: Empirical DES verification chart (`figs_color/fig_des_poisson_match.png`) over $240{,}000$ post-warmup simulated events at $\rho=0.8$: physical simulator probabilities match the analytical $\text{Poisson}(0.8)$ formula within `0.00116` (`P_0 = 0.4493`, average queue length `0.8038`, balking `31.17%`).
 * **Slide 12**: Syntax-highlighted code block (`src/queue_simulator.py`).
 
 ### Slides 13–18: Classical Maximum Likelihood Estimation (7:45 – 11:15)
 * **Slide 13 (Step 1)**: Sampling model $X_i \overset{\text{i.i.d.}}{\sim} \text{Poisson}(\rho)$, joint likelihood $L(\rho \mid x)$, log-likelihood $\ell(\rho)$, and score solution $\hat{\rho}_{\text{MLE}} = \bar{x}$.
 * **Slide 14 (Step 2)**: Strict global concavity $\ell''(\rho) = -y/\rho^2 < 0$ for $y>0$, boundary supremum at $y=0$, and Fisher–Neyman factorization proving $\bar{x}$ is minimal complete sufficient for $\rho$.
-* **Slide 15 (Step 3)**: Exact unbiasedness ($\mathbb{E}[\bar{x}] = \rho$), exact MSE $\rho/n$, Fisher information $I_n(\rho) = n/\rho$, Cramér–Rao Lower Bound ($\rho/n$), proving $\hat{\rho}_{\text{MLE}} = \bar{x}$ attains CRLB with equality (UMVUE).
+* **Slide 15 (Step 3)**: Exact unbiasedness ($\mathbb{E}[\bar{x}] = \rho$), zero bias, variance $\rho/n$, and complete Bias–Variance proof of $\text{MSE}(\hat{\rho}_{\text{MLE}}) = \rho/n \to 0$.
 * **Slide 16**: Syntax-highlighted MLE & 95% Wald CI code snippet.
 * **Slides 17–18**: Color $\mathcal{O}(1/n)$ convergence plot (`fig1`) and significant **Paper Table 1** 15-cell contrast ($<5\%$ deviation across all cells, $0.00\%$ error at $n=200$, $86.0\%\text{--}89.5\%$ Wald coverage at $n=10$).
 
@@ -50,7 +50,7 @@
 ### Slides 26–34: Machine Learning Pipeline, Results & Critical Scientific Audit (15:15 – 21:30)
 * **Slides 26–27**: Color TikZ ML pipeline flowchart ($30{,}000$ sequences, stratified $70/15/15$ split, zero leakage) and ML architectures (`LinearRegression`, `DecisionTree`, `RandomForest`, `MLPRegressor`); feature extractor code & i.i.d.\ consistency critique moved to Annexure A.10.
 * **Slides 28–29**: Color ML benchmark plot (`fig3`) and significant **Paper Table 11** contrast exposing internal contradictions (published Table 11 freezes MLE at `0.050`/`0.080` across both $n=10$ and $n=200$, violating $\rho/n = 0.0025$ verified in Table 1; NN `0.021` at $n=200$ is $\sim 8\times$ worse than true MLE; Table 10 vs.\ 11 and Sec.\ 7.1 vs.\ 7.2 clashes).
-* **Slide 30 (Off-Grid Generalization Stress Test)**: Explains why on-grid RF (`0.55e-3`) sits below CRLB (`2.50e-3`) via discrete grid-prior shrinkage and shows unseen off-grid results ($\rho \in \{0.35, 0.65\}$, $1{,}000$ trials): at $n=200$, consistent MLE (`0.00185` / `0.00314`) beats RF (`0.01110` / `0.01083`) by **$3.5\text{--}6\times$**.
+* **Slide 30 (Off-Grid Generalization Stress Test)**: Explains why on-grid RF (`0.55e-3`) beats MLE (`2.50e-3`) via discrete grid-prior shrinkage and shows unseen off-grid results ($\rho \in \{0.35, 0.65\}$, $1{,}000$ trials): at $n=200$, consistent MLE (`0.00185` / `0.00314`) beats RF (`0.01110` / `0.01083`) by **$3.5\text{--}6\times$**.
 * **Slides 31–32**: Sample scaling plots (`fig4`, `fig9`) and **Paper Table 12** RF feature importance (`fig5`, `97.6%` weight on sufficient statistic $\bar{x}$).
 * **Slide 33**: Computational Efficiency (**Paper Table 16**, `fig8`) contrasting realistic timings ($0.062\text{--}0.173\text{ ms}$ MLE vs.\ Paper's $0.4\text{--}0.6\text{ s}$) and including closed-form conjugate **Bayes Gamma** (`2.64 ms`).
 * **Slide 34**: Stress Testing (**Paper Table 13**, `fig7`) auditing published anomalies, explaining `[0.2, 0.8]` saturation behind ML's "67.4\% cut", and showing **noise-corrected MLE** $\max(0, \bar{x} - \lambda_{\text{noise}})$ achieves **MSE $= 0.0102$** (theory $0.0100$) at $\lambda_{\text{noise}}=0.5$.
