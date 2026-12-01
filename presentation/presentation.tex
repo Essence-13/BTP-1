@@ -331,22 +331,22 @@
             arrow/.style={->, >=Stealth, thick, color=arcblue},
             dep/.style={->, >=Stealth, thick, color=arcteal}
         ]
-            \node[box] (init) at (0, 0) {\textbf{Initialize System}\\ $t = 0,\; X = 0$\\ Next arrival $\sim \text{Exp}(\lambda)$};
-            \node[box] (clock) at (3.65, 0) {\textbf{Next-Event Clock}\\ Advance $t$ to\\ $\min(\text{arr},\, \text{dep})$};
-            \node[accent1] (arr) at (7.45, 0.92) {\textbf{Arrival Event}\\ Draw $u \sim U(0,1)$\\ If $u < 1/(X+1)$: $X \leftarrow X+1$\\ else count balk};
-            \node[accent2] (dep) at (7.45, -0.92) {\textbf{Departure Event}\\ Reduce $X \leftarrow X - 1$;\\ Schedule $\text{Exp}(\mu)$\\ if $X > 0$};
-            \node[box] (steady) at (11.25, 0) {\textbf{Discard Warmup}\\ Measure fraction of time\\ $\hat{P}_n = \Delta t_n / T$ at state $n$};
-            \node[accent2] (sample) at (14.85, 0) {\textbf{Verify \& Sample}\\ Confirms $\text{Poisson}(\rho)$ $\implies$\\ Draw spaced i.i.d.\ batches\\ (\texttt{seed=42})};
+            \node[box] (init) at (0, 0) {\textbf{Initialize System}\\ $t = 0,\; X = 0$\\ Next arr $\sim \text{Exp}(\lambda),\; \text{dep} = \infty$};
+            \node[box] (clock) at (3.45, 0) {\textbf{Next-Event Clock}\\ Advance $t$ to\\ $\min(\text{arr},\, \text{dep})$};
+            \node[accent1, minimum width=3.9cm] (arr) at (7.75, 1.02) {\textbf{Arrival Event}\\ Draw $u \sim U(0,1)$; join if $u < 1/(X+1)$:\\ $X \leftarrow X+1$ (dep $\text{Exp}(\mu)$ if $X=1$)\\ \textbf{Schedule next arr} $\leftarrow t + \text{Exp}(\lambda)$};
+            \node[accent2, minimum width=3.9cm] (dep) at (7.75, -1.02) {\textbf{Departure Event}\\ Reduce $X \leftarrow X - 1$;\\ If $X > 0$: next $\text{dep} \leftarrow t + \text{Exp}(\mu)$\\ (else next $\text{dep} \leftarrow \infty$)};
+            \node[box] (steady) at (12.40, 0) {\textbf{Discard Warmup}\\ Measure fraction of time\\ $\hat{P}_n = \Delta t_n / T$ at state $n$};
+            \node[accent2] (sample) at (16.10, 0) {\textbf{Verify \& Sample}\\ Confirms $\text{Poisson}(\rho)$ $\implies$\\ Draw spaced i.i.d.\ batches\\ (\texttt{seed=42})};
 
             \draw[->, >=Stealth, thick, color=pureblack] (init) -- (clock);
-            \draw[thick, color=pureblack] (clock.east) -- (5.50, 0);
-            \draw[arrow] (5.50, 0) |- (arr.west);
-            \draw[dep] (5.50, 0) |- (dep.west);
-            \draw[thick, color=arcblue] (arr.east) -| (9.40, 0);
-            \draw[thick, color=arcteal] (dep.east) -| (9.40, 0);
-            \draw[->, >=Stealth, thick, color=pureblack] (9.40, 0) -- (steady.west);
+            \draw[thick, color=pureblack] (clock.east) -- (5.05, 0);
+            \draw[arrow] (5.05, 0) |- (arr.west);
+            \draw[dep] (5.05, 0) |- (dep.west);
+            \draw[thick, color=arcblue] (arr.east) -| (10.45, 0);
+            \draw[thick, color=arcteal] (dep.east) -| (10.45, 0);
+            \draw[->, >=Stealth, thick, color=pureblack] (10.45, 0) -- (steady.west);
             \draw[->, >=Stealth, thick, color=pureblack] (steady) -- (sample);
-            \draw[dashed, ->, >=Stealth, color=pureblack] (9.40, 0) -- (9.40, -1.88) -| node[below, pos=0.25, font=\scriptsize, text=pureblack] {Repeat next-event loop until warmup $+$ $N$ events complete} (clock.south);
+            \draw[dashed, ->, >=Stealth, color=pureblack] (10.45, 0) -- (10.45, -2.04) -| node[below, pos=0.25, font=\scriptsize, text=pureblack] {Repeat next-event loop until warmup $+$ $N$ events complete} (clock.south);
         \end{tikzpicture}
         }
     \end{center}
